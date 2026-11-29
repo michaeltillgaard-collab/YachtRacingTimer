@@ -15,6 +15,8 @@ import {
   Sun,
 } from 'lucide-react';
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
+import { LicenseAdminModal } from './components/LicenseAdminModal';
+import { LicenseGateScreen } from './components/LicenseGateScreen';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
@@ -22,6 +24,7 @@ import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
 import { StartGuideView } from './components/StartGuideView';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
+import { useLicenseGate } from './hooks/useLicenseGate';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
@@ -201,6 +204,8 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const license = useLicenseGate();
 
   const [activeMode, setActiveMode] = useState<StartMode>(() => {
     const savedMode = loadStorage(STORE.mode);
@@ -914,6 +919,48 @@ export default function App() {
     ? 'border-[#dc2626] bg-white text-[#dc2626] caret-[#dc2626] focus:outline-slate-900'
     : 'border-[#ff2a1f] bg-black text-[#ff2a1f] caret-[#ff2a1f] focus:outline-white';
 
+  if (license.status === 'checking' && target === null) {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center font-sans text-sm ${
+          isDay ? 'bg-slate-50 text-slate-600' : 'bg-[#080e12] text-neutral-400'
+        }`}
+      >
+        {t.licenseChecking}
+      </div>
+    );
+  }
+
+  if (license.status === 'expired' && target === null) {
+    return (
+      <>
+        <LicenseGateScreen
+          offlineFirstRun={license.offlineFirstRun}
+          onActivateCode={license.activateCode}
+          onRetryStatus={license.refreshLicense}
+          onOpenAdmin={() => setAdminOpen(true)}
+          theme={theme}
+          onChangeTheme={(next) => {
+            setTheme(next);
+            saveStorage(STORE.theme, next);
+          }}
+          lang={lang}
+          onChangeLanguage={(next) => {
+            setLang(next);
+            saveStorage(STORE.lang, next);
+          }}
+          t={t}
+        />
+        <LicenseAdminModal
+          open={adminOpen}
+          onClose={() => setAdminOpen(false)}
+          theme={theme}
+          t={t}
+        />
+      </>
+    );
+  }
+
   return (
     <div className={`relative flex h-full w-full flex-col font-sans ${bgPage}`}>
       {/* Top Bar */}
@@ -1461,6 +1508,20 @@ export default function App() {
               </button>
             </div>
 
+            {license.status === 'trial' && license.trialDaysLeft <= 5 && (
+              <button
+                type="button"
+                onClick={() => setSettingsOpen(true)}
+                className={`mt-2 w-full rounded-xl border px-3 py-2 text-center text-xs font-semibold transition ${
+                  isDay
+                    ? 'border-amber-300 bg-amber-50 text-amber-800 active:bg-amber-100'
+                    : 'border-amber-500/40 bg-amber-950/30 text-amber-300 active:bg-amber-950/50'
+                }`}
+              >
+                {t.licenseTrialBanner(license.trialDaysLeft)}
+              </button>
+            )}
+
             <footer
               className={`mt-3 text-center text-[11px] tracking-wide ${
                 isDay ? 'text-slate-400' : 'text-neutral-600'
@@ -1788,6 +1849,18 @@ export default function App() {
           setLang(next);
           saveStorage(STORE.lang, next);
         }}
+        licenseStatus={license.status}
+        trialDaysLeft={license.trialDaysLeft}
+        licenseCodeHint={license.codeHint}
+        onActivateLicenseCode={license.activateCode}
+        onOpenAdmin={() => setAdminOpen(true)}
+        t={t}
+      />
+
+      <LicenseAdminModal
+        open={adminOpen}
+        onClose={() => setAdminOpen(false)}
+        theme={theme}
         t={t}
       />
 

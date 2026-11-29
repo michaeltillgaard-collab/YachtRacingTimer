@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Flag, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Flag, KeyRound, Shield, X } from 'lucide-react';
+import type { LicenseStatus } from '../hooks/useLicenseGate';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
 
@@ -25,6 +26,11 @@ interface SettingsModalProps {
   onChangeTheme: (theme: DisplayTheme) => void;
   lang: Language;
   onChangeLanguage: (lang: Language) => void;
+  licenseStatus: LicenseStatus;
+  trialDaysLeft: number;
+  licenseCodeHint: string | null;
+  onActivateLicenseCode: (code: string) => Promise<{ ok: boolean; error?: string }>;
+  onOpenAdmin: () => void;
   t: Translations;
 }
 
@@ -54,9 +60,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeTheme,
   lang,
   onChangeLanguage,
+  licenseStatus,
+  trialDaysLeft,
+  licenseCodeHint,
+  onActivateLicenseCode,
+  onOpenAdmin,
   t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
+  const [showCodeEntry, setShowCodeEntry] = useState(false);
+  const [codeInput, setCodeInput] = useState('');
+  const [codeBusy, setCodeBusy] = useState(false);
+  const [codeFeedback, setCodeFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
   const [pullDown, setPullDown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef<{
@@ -69,6 +84,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (!open) {
       setShowGuide(false);
+      setShowCodeEntry(false);
+      setCodeInput('');
+      setCodeFeedback(null);
       setPullDown(false);
     }
   }, [open]);
@@ -455,6 +473,109 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </button>
                 ))}
               </div>
+            </div>
+
+            {/* License & Access */}
+            <div className="py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">{t.licenseRowTitle}</div>
+                  <div className={`text-xs ${subCls}`}>
+                    {licenseStatus === 'licensed'
+                      ? t.licenseActiveStatus(licenseCodeHint)
+                      : licenseStatus === 'trial'
+                      ? t.licenseTrialStatus(trialDaysLeft)
+                      : licenseStatus === 'expired'
+                      ? t.licenseExpiredStatus
+                      : t.licenseChecking}
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  {licenseStatus !== 'licensed' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowCodeEntry((v) => !v);
+                        setCodeFeedback(null);
+                      }}
+                      className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                    >
+                      <KeyRound className="h-3.5 w-3.5" />
+                      {t.licenseEnterCodeBtn}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onOpenAdmin();
+                    }}
+                    className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                  >
+                    <Shield className="h-3.5 w-3.5" />
+                    {t.licenseAdminBtn}
+                  </button>
+                </div>
+              </div>
+
+              {showCodeEntry && (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!codeInput.trim() || codeBusy) return;
+                    setCodeBusy(true);
+                    setCodeFeedback(null);
+                    const res = await onActivateLicenseCode(codeInput);
+                    setCodeBusy(false);
+                    if (res.ok) {
+                      setCodeInput('');
+                      setCodeFeedback({ ok: true, msg: t.licenseSuccessMsg });
+                      setShowCodeEntry(false);
+                    } else {
+                      setCodeFeedback({
+                        ok: false,
+                        msg:
+                          res.error === 'NETWORK_OFFLINE'
+                            ? t.licenseOfflineErr
+                            : t.licenseInvalidCodeErr,
+                      });
+                    }
+                  }}
+                  className="mt-2.5 flex items-center gap-2"
+                >
+                  <input
+                    type="text"
+                    autoCapitalize="characters"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    placeholder={t.licenseCodePlaceholder}
+                    value={codeInput}
+                    onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
+                    className={`min-w-0 flex-1 rounded-xl border px-3 py-2 font-mono text-xs font-bold tracking-wider uppercase focus:outline-none ${
+                      isDay
+                        ? 'border-slate-300 bg-slate-50 text-slate-900'
+                        : 'border-neutral-700 bg-black text-white'
+                    }`}
+                  />
+                  <button
+                    type="submit"
+                    disabled={!codeInput.trim() || codeBusy}
+                    className="min-h-[36px] shrink-0 rounded-xl bg-[#22c55e] px-3 py-1.5 text-xs font-bold text-black disabled:opacity-50"
+                  >
+                    {codeBusy ? t.licenseActivatingBtn : t.licenseActivateBtn}
+                  </button>
+                </form>
+              )}
+
+              {codeFeedback && (
+                <p
+                  className={`mt-1.5 mb-0 text-xs font-medium ${
+                    codeFeedback.ok ? 'text-[#22c55e]' : 'text-red-500'
+                  }`}
+                >
+                  {codeFeedback.msg}
+                </p>
+              )}
             </div>
 
             {/* App Guide */}

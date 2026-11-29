@@ -217,6 +217,67 @@ export interface Translations {
   lineDistMeters: (meters: number) => string;
   lineOcsMeters: (meters: number) => string;
   lineAcquiringGps: (meters: number) => string;
+
+  // License Gate & Trial
+  licenseTrialBanner: (days: number) => string;
+  licenseChecking: string;
+  licenseExpiredTitle: string;
+  licenseExpiredDesc: string;
+  licenseOfflineFirstRunTitle: string;
+  licenseOfflineFirstRunDesc: string;
+  licenseCodeLabel: string;
+  licenseCodePlaceholder: string;
+  licenseActivateBtn: string;
+  licenseActivatingBtn: string;
+  licenseRetryBtn: string;
+  licenseOfflineErr: string;
+  licenseInvalidCodeErr: string;
+  licenseSuccessMsg: string;
+  licenseRowTitle: string;
+  licenseTrialStatus: (days: number) => string;
+  licenseActiveStatus: (hint: string | null) => string;
+  licenseExpiredStatus: string;
+  licenseEnterCodeBtn: string;
+  licenseAdminBtn: string;
+
+  // License Admin Modal
+  adminTitle: string;
+  adminSubtitle: string;
+  adminSetupTitle: string;
+  adminSetupDesc: string;
+  adminSetupPasscodeLabel: string;
+  adminSetupConfirmLabel: string;
+  adminSetupSubmitBtn: string;
+  adminSetupMismatchErr: string;
+  adminSetupTooShortErr: string;
+  adminLoginTitle: string;
+  adminLoginDesc: string;
+  adminPasscodePlaceholder: string;
+  adminLoginBtn: string;
+  adminEnvBadge: string;
+  adminSignOutBtn: string;
+  adminStatTrials: string;
+  adminStatLicensed: string;
+  adminStatCodes: string;
+  adminNewCodeHeading: string;
+  adminLabelPlaceholder: string;
+  adminDuration365: string;
+  adminDuration30: string;
+  adminDurationLifetime: string;
+  adminUses1: string;
+  adminUses5: string;
+  adminUsesUnlimited: string;
+  adminGenerateBtn: string;
+  adminNoCodes: string;
+  adminCopyBtn: string;
+  adminCopiedBtn: string;
+  adminRevokeBtn: string;
+  adminRestoreBtn: string;
+  adminDeleteBtn: string;
+  adminRevokedBadge: string;
+  adminUsesLabel: (used: number, max: number) => string;
+  adminLifetimeLabel: string;
+  adminDaysLabel: (days: number) => string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -565,6 +626,71 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m to line`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Line ${meters} m · Acquiring GPS…`,
+
+    licenseTrialBanner: (days) =>
+      `Free trial: ${days} ${days === 1 ? 'day' : 'days'} left · Enter license code`,
+    licenseChecking: 'Checking access…',
+    licenseExpiredTitle: '30-Day Free Trial Ended',
+    licenseExpiredDesc:
+      'Your free 30-day trial on this device has expired. Enter a license code to unlock YachtRacing Timer.',
+    licenseOfflineFirstRunTitle: 'Connection Needed First Time',
+    licenseOfflineFirstRunDesc:
+      'Connect briefly to the internet to start your 30-day free trial or verify a license code. Once verified, the app works offline on the water.',
+    licenseCodeLabel: 'License code',
+    licenseCodePlaceholder: 'YR-XXXX-XXXX',
+    licenseActivateBtn: 'Activate license',
+    licenseActivatingBtn: 'Activating…',
+    licenseRetryBtn: 'Check status again',
+    licenseOfflineErr: 'No connection to the license server right now. Please try again online.',
+    licenseInvalidCodeErr: 'Invalid, expired, or already used license code.',
+    licenseSuccessMsg: 'License activated!',
+    licenseRowTitle: 'License & access',
+    licenseTrialStatus: (days) =>
+      `Free trial · ${days} ${days === 1 ? 'day' : 'days'} left`,
+    licenseActiveStatus: (hint) =>
+      hint ? `Active license · ${hint}` : 'Active license',
+    licenseExpiredStatus: 'Trial ended · License required',
+    licenseEnterCodeBtn: 'Enter code',
+    licenseAdminBtn: 'Admin',
+
+    adminTitle: 'License Admin',
+    adminSubtitle: 'Issue, inspect & revoke access codes',
+    adminSetupTitle: 'Set Admin Passcode',
+    adminSetupDesc:
+      'No admin passcode is set yet. Choose a passcode (min. 8 characters) to lock license administration.',
+    adminSetupPasscodeLabel: 'New admin passcode',
+    adminSetupConfirmLabel: 'Confirm passcode',
+    adminSetupSubmitBtn: 'Save passcode & unlock',
+    adminSetupMismatchErr: 'Passcodes do not match.',
+    adminSetupTooShortErr: 'Passcode must be at least 8 characters.',
+    adminLoginTitle: 'Admin Sign In',
+    adminLoginDesc: 'Enter the admin passcode to manage license codes.',
+    adminPasscodePlaceholder: 'Admin passcode',
+    adminLoginBtn: 'Sign in',
+    adminEnvBadge: 'Protected via ADMIN_PASSCODE secret',
+    adminSignOutBtn: 'Lock',
+    adminStatTrials: 'Active trials',
+    adminStatLicensed: 'Licensed',
+    adminStatCodes: 'Codes',
+    adminNewCodeHeading: 'Generate new license code',
+    adminLabelPlaceholder: 'Note / boat / skipper (optional)',
+    adminDuration365: '1 year (365d)',
+    adminDuration30: '30 days',
+    adminDurationLifetime: 'Lifetime',
+    adminUses1: '1 device',
+    adminUses5: '5 devices',
+    adminUsesUnlimited: 'Unlimited',
+    adminGenerateBtn: 'Generate code',
+    adminNoCodes: 'No license codes created yet.',
+    adminCopyBtn: 'Copy',
+    adminCopiedBtn: 'Copied',
+    adminRevokeBtn: 'Revoke',
+    adminRestoreBtn: 'Restore',
+    adminDeleteBtn: 'Delete',
+    adminRevokedBadge: 'Revoked',
+    adminUsesLabel: (used, max) => (max === 0 ? `${used} / ∞` : `${used} / ${max}`),
+    adminLifetimeLabel: 'Lifetime',
+    adminDaysLabel: (days) => `${days}d`,
   },
 
   da: {
@@ -912,6 +1038,70 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m til linje`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linje ${meters} m · Søger GPS…`,
+
+    licenseTrialBanner: (days) =>
+      `Gratis prøveperiode: ${days} ${days === 1 ? 'dag' : 'dage'} tilbage · Indtast licenskode`,
+    licenseChecking: 'Tjekker adgang…',
+    licenseExpiredTitle: '30 dages prøveperiode er udløbet',
+    licenseExpiredDesc:
+      'Din gratis prøveperiode på 30 dage er slut på denne enhed. Indtast en licenskode for at bruge YachtRacing Timer videre.',
+    licenseOfflineFirstRunTitle: 'Kræver forbindelse første gang',
+    licenseOfflineFirstRunDesc:
+      'Opret kortvarig internetforbindelse for at starte din 30 dages prøveperiode eller aktivere en licenskode. Derefter virker appen offline på vandet.',
+    licenseCodeLabel: 'Licenskode',
+    licenseCodePlaceholder: 'YR-XXXX-XXXX',
+    licenseActivateBtn: 'Aktivér licens',
+    licenseActivatingBtn: 'Aktiverer…',
+    licenseRetryBtn: 'Tjek status igen',
+    licenseOfflineErr: 'Ingen forbindelse til licensserveren lige nu. Prøv igen med net.',
+    licenseInvalidCodeErr: 'Ugyldig, spærret eller opbrugt licenskode.',
+    licenseSuccessMsg: 'Licens aktiveret!',
+    licenseRowTitle: 'Licens & adgang',
+    licenseTrialStatus: (days) =>
+      `Prøveperiode · ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
+    licenseActiveStatus: (hint) => (hint ? `Aktiv licens · ${hint}` : 'Aktiv licens'),
+    licenseExpiredStatus: 'Prøveperiode udløbet',
+    licenseEnterCodeBtn: 'Indtast kode',
+    licenseAdminBtn: 'Admin',
+
+    adminTitle: 'Licensadministration',
+    adminSubtitle: 'Opret, kopiér og spær licenskoder',
+    adminSetupTitle: 'Opret admin-adgangskode',
+    adminSetupDesc:
+      'Der er endnu ikke sat en admin-kode. Vælg en adgangskode (min. 8 tegn) for at sikre licensadministrationen.',
+    adminSetupPasscodeLabel: 'Ny admin-adgangskode',
+    adminSetupConfirmLabel: 'Bekræft adgangskode',
+    adminSetupSubmitBtn: 'Gem kode & lås op',
+    adminSetupMismatchErr: 'Adgangskoderne er ikke ens.',
+    adminSetupTooShortErr: 'Adgangskoden skal være mindst 8 tegn.',
+    adminLoginTitle: 'Admin-login',
+    adminLoginDesc: 'Indtast admin-adgangskoden for at administrere licenskoder.',
+    adminPasscodePlaceholder: 'Admin-adgangskode',
+    adminLoginBtn: 'Log ind',
+    adminEnvBadge: 'Sikret via ADMIN_PASSCODE-secret',
+    adminSignOutBtn: 'Lås',
+    adminStatTrials: 'Aktive prøver',
+    adminStatLicensed: 'Licenserede',
+    adminStatCodes: 'Koder',
+    adminNewCodeHeading: 'Opret ny licenskode',
+    adminLabelPlaceholder: 'Note / båd / navn (valgfri)',
+    adminDuration365: '1 år (365 dage)',
+    adminDuration30: '30 dage',
+    adminDurationLifetime: 'Ubegrænset',
+    adminUses1: '1 enhed',
+    adminUses5: '5 enheder',
+    adminUsesUnlimited: 'Ubegrænset',
+    adminGenerateBtn: 'Opret kode',
+    adminNoCodes: 'Ingen licenskoder oprettet endnu.',
+    adminCopyBtn: 'Kopiér',
+    adminCopiedBtn: 'Kopieret',
+    adminRevokeBtn: 'Spær',
+    adminRestoreBtn: 'Genaktivér',
+    adminDeleteBtn: 'Slet',
+    adminRevokedBadge: 'Spærret',
+    adminUsesLabel: (used, max) => (max === 0 ? `${used} / ∞` : `${used} / ${max}`),
+    adminLifetimeLabel: 'Ubegrænset',
+    adminDaysLabel: (days) => `${days} d`,
   },
 
   de: {
@@ -1259,6 +1449,71 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m zur Linie`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linie ${meters} m · GPS wird gesucht…`,
+
+    licenseTrialBanner: (days) =>
+      `Testphase: noch ${days} ${days === 1 ? 'Tag' : 'Tage'} · Lizenzcode eingeben`,
+    licenseChecking: 'Zugriff wird geprüft…',
+    licenseExpiredTitle: '30-Tage-Testphase abgelaufen',
+    licenseExpiredDesc:
+      'Deine kostenlose 30-Tage-Testphase auf diesem Gerät ist abgelaufen. Gib einen Lizenzcode ein, um YachtRacing Timer weiter zu nutzen.',
+    licenseOfflineFirstRunTitle: 'Verbindung beim ersten Start nötig',
+    licenseOfflineFirstRunDesc:
+      'Stelle kurz eine Internetverbindung her, um deine 30-Tage-Testphase zu starten oder einen Code zu aktivieren. Danach funktioniert die App offline auf dem Wasser.',
+    licenseCodeLabel: 'Lizenzcode',
+    licenseCodePlaceholder: 'YR-XXXX-XXXX',
+    licenseActivateBtn: 'Lizenz aktivieren',
+    licenseActivatingBtn: 'Wird aktiviert…',
+    licenseRetryBtn: 'Status erneut prüfen',
+    licenseOfflineErr: 'Keine Verbindung zum Lizenzserver. Bitte online erneut versuchen.',
+    licenseInvalidCodeErr: 'Ungültiger, gesperrter oder aufgebrauchter Lizenzcode.',
+    licenseSuccessMsg: 'Lizenz aktiviert!',
+    licenseRowTitle: 'Lizenz & Zugang',
+    licenseTrialStatus: (days) =>
+      `Testphase · noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
+    licenseActiveStatus: (hint) =>
+      hint ? `Aktive Lizenz · ${hint}` : 'Aktive Lizenz',
+    licenseExpiredStatus: 'Testphase abgelaufen',
+    licenseEnterCodeBtn: 'Code eingeben',
+    licenseAdminBtn: 'Admin',
+
+    adminTitle: 'Lizenzverwaltung',
+    adminSubtitle: 'Lizenzcodes erstellen, kopieren & sperren',
+    adminSetupTitle: 'Admin-Passcode festlegen',
+    adminSetupDesc:
+      'Es ist noch kein Admin-Passcode festgelegt. Wähle einen Passcode (mind. 8 Zeichen), um die Lizenzverwaltung zu schützen.',
+    adminSetupPasscodeLabel: 'Neuer Admin-Passcode',
+    adminSetupConfirmLabel: 'Passcode bestätigen',
+    adminSetupSubmitBtn: 'Speichern & entsperren',
+    adminSetupMismatchErr: 'Die Passcodes stimmen nicht überein.',
+    adminSetupTooShortErr: 'Der Passcode muss mindestens 8 Zeichen lang sein.',
+    adminLoginTitle: 'Admin-Anmeldung',
+    adminLoginDesc: 'Admin-Passcode eingeben, um Lizenzcodes zu verwalten.',
+    adminPasscodePlaceholder: 'Admin-Passcode',
+    adminLoginBtn: 'Anmelden',
+    adminEnvBadge: 'Geschützt über ADMIN_PASSCODE',
+    adminSignOutBtn: 'Sperren',
+    adminStatTrials: 'Aktive Tests',
+    adminStatLicensed: 'Lizenziert',
+    adminStatCodes: 'Codes',
+    adminNewCodeHeading: 'Neuen Lizenzcode erstellen',
+    adminLabelPlaceholder: 'Notiz / Boot / Name (optional)',
+    adminDuration365: '1 Jahr (365 Tage)',
+    adminDuration30: '30 Tage',
+    adminDurationLifetime: 'Unbegrenzt',
+    adminUses1: '1 Gerät',
+    adminUses5: '5 Geräte',
+    adminUsesUnlimited: 'Unbegrenzt',
+    adminGenerateBtn: 'Code erstellen',
+    adminNoCodes: 'Noch keine Lizenzcodes erstellt.',
+    adminCopyBtn: 'Kopieren',
+    adminCopiedBtn: 'Kopiert',
+    adminRevokeBtn: 'Sperren',
+    adminRestoreBtn: 'Freigeben',
+    adminDeleteBtn: 'Löschen',
+    adminRevokedBadge: 'Gesperrt',
+    adminUsesLabel: (used, max) => (max === 0 ? `${used} / ∞` : `${used} / ${max}`),
+    adminLifetimeLabel: 'Unbegrenzt',
+    adminDaysLabel: (days) => `${days} T`,
   },
 };
 
