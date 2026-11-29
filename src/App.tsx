@@ -26,6 +26,13 @@ import { TRANSLATIONS, type Language } from './i18n/translations';
 
 type StartMode = 'fleet' | 'clock';
 type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
+const SCREEN_ORDER: SetupScreen[] = [
+  'choose',
+  'fleet-setup',
+  'clock-setup',
+  'race-log',
+  'start-guide',
+];
 type ClockError =
   | null
   | { type: 'fill-digits' }
@@ -595,13 +602,14 @@ export default function App() {
     const targetEl = e.target as HTMLElement | null;
     if (targetEl?.closest('input, textarea, select, [data-no-swipe]')) return;
 
+    const screenIdx = SCREEN_ORDER.indexOf(setupScreen);
     swipeRef.current = {
       startX: e.touches[0].clientX,
       startY: e.touches[0].clientY,
       startTime: Date.now(),
       locked: null,
-      canBack: setupScreen !== 'choose',
-      canForward: setupScreen === 'choose',
+      canBack: screenIdx > 0,
+      canForward: screenIdx >= 0 && screenIdx < SCREEN_ORDER.length - 1,
     };
   };
 
@@ -663,11 +671,15 @@ export default function App() {
 
     suppressClickUntilRef.current = Date.now() + 260;
 
-    if (dx > 0 && state.canBack) {
-      navigateTo('choose', 'back');
-    } else if (dx < 0 && state.canForward) {
-      ensureAudioReady();
-      navigateTo(activeMode === 'fleet' ? 'fleet-setup' : 'clock-setup', 'forward');
+    const screenIdx = SCREEN_ORDER.indexOf(setupScreen);
+    if (dx > 0 && state.canBack && screenIdx > 0) {
+      navigateTo(SCREEN_ORDER[screenIdx - 1], 'back');
+    } else if (dx < 0 && state.canForward && screenIdx >= 0 && screenIdx < SCREEN_ORDER.length - 1) {
+      const nextScreen = SCREEN_ORDER[screenIdx + 1];
+      if (nextScreen === 'fleet-setup' || nextScreen === 'clock-setup') {
+        ensureAudioReady();
+      }
+      navigateTo(nextScreen, 'forward');
     }
   };
 
