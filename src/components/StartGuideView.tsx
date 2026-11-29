@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowDown, ArrowRight, ArrowUp, Info, Volume2 } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUp, Info, Volume2, Wind } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 
 interface StartGuideViewProps {
@@ -291,6 +291,20 @@ export const StartGuideView: React.FC<StartGuideViewProps> = ({ onBackToTimer, i
               </div>
             ))}
           </div>
+        </section>
+
+        {/* Live Wind & Weather Data Source */}
+        <section className={`flex flex-col gap-2 border-t pt-5 ${borderCls}`}>
+          <div className="flex items-center gap-2">
+            <Wind className={`h-4 w-4 shrink-0 ${accentTextCls}`} aria-hidden="true" />
+            <h2 className={`m-0 text-base font-bold tracking-tight ${titleCls}`}>
+              {t.sgWeatherTitle}
+            </h2>
+          </div>
+          <p className={`m-0 text-sm leading-relaxed ${bodyCls}`}>
+            <strong className={`font-semibold ${titleCls}`}>{t.sgWeatherLead}</strong>{' '}
+            {t.sgWeatherBody}
+          </p>
         </section>
       </div>
     </main>

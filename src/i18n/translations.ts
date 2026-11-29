@@ -182,6 +182,9 @@ export interface Translations {
   sgRowTitle: string;
   sgRowSubtitle: string;
   sgRowRules: Array<{ rule: string; body: string }>;
+  sgWeatherTitle: string;
+  sgWeatherLead: string;
+  sgWeatherBody: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -489,6 +492,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Rule 18 (mark-room) does not apply at a starting mark surrounded by navigable water until boats pass it. Boats barging above the committee boat have no right to room.',
       },
     ],
+    sgWeatherTitle: 'Live Wind & Weather Source',
+    sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
+    sgWeatherBody:
+      'Local wind speed, gusts, and direction at 10 m height are fetched for your GPS position and automatically use the best regional model available (such as DMI HARMONIE in Denmark, DWD ICON in Europe, or ECMWF), refreshing every 5 minutes.',
   },
 
   da: {
@@ -795,6 +802,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Regel 18 (mærkeplads) gælder ikke ved et startmærke omgivet af sejlbart farvand, før bådene har passeret det. Både der "barger" over dommerbåden har ingen ret til plads.',
       },
     ],
+    sgWeatherTitle: 'Vind & Vejrdatakilde',
+    sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
+    sgWeatherBody:
+      'Lokal vindhastighed, vindstød og vindretning i 10 meters højde hentes ud fra din GPS-position via den bedst egnede regionale vejrmodel (f.eks. DMI HARMONIE i Danmark, DWD ICON i Europa eller ECMWF) og opdateres automatisk hvert 5. minut.',
   },
 
   de: {
@@ -1101,6 +1112,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Regel 18 (Bahnmarkenraum) gilt nicht an einer von schiffbarem Wasser umgebenen Startmarke, bis die Boote sie passiert haben. Luv-Drängler am Startschiff haben keinen Anspruch auf Raum.',
       },
     ],
+    sgWeatherTitle: 'Wind- & Wetterdatenquelle',
+    sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
+    sgWeatherBody:
+      'Lokale Windgeschwindigkeit, Böen und Windrichtung in 10 m Höhe werden per GPS-Position über das jeweils beste Regionalmodell (z. B. DWD ICON in Europa, DMI HARMONIE in Dänemark oder ECMWF) abgerufen und alle 5 Minuten aktualisiert.',
   },
 };
 
