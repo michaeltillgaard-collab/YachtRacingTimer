@@ -49,6 +49,9 @@ export interface Translations {
   minuteAria: string;
   secondAria: string;
   startCountdownBtn: string;
+  quickNextMin: string;
+  quickPlus5: string;
+  quickPlus10: string;
   errFillDigits: string;
   errInvalidTime: string;
   errTimePassed: (clock: string) => string;
@@ -58,6 +61,7 @@ export interface Translations {
   staggeredStartLabel: (clock: string) => string;
   sync4: string;
   sync1: string;
+  finishAndLog: string;
   holdToCancel: string;
 
   // Wind
@@ -99,6 +103,9 @@ export interface Translations {
   flashAtStartLabel: string;
   flashAtStartDesc: string;
   toggleFlashAria: string;
+  vibrationLabel: string;
+  vibrationDesc: string;
+  toggleVibrationAria: string;
   windUnitLabel: string;
   windUnitDesc: string;
   displayLabel: string;
@@ -137,6 +144,8 @@ export interface Translations {
   windCondPlaceholder: string;
   resultLabel: string;
   resultPlaceholder: string;
+  elapsedTimeLabel: string;
+  elapsedTimePlaceholder: string;
   notesLabel: string;
   notesPlaceholder: string;
   cancelBtn: string;
@@ -150,6 +159,7 @@ export interface Translations {
   shareAriaPrefix: string;
   shareCopiedLabel: string;
   shareResultLabel: string;
+  shareElapsedLabel: string;
   shareBoatLabel: string;
   shareStartLabel: string;
   shareWindLabel: string;
@@ -242,6 +252,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     minuteAria: 'Minute',
     secondAria: 'Second',
     startCountdownBtn: 'Start countdown',
+    quickNextMin: 'Next :00',
+    quickPlus5: '+5 min',
+    quickPlus10: '+10 min',
     errFillDigits: 'Fill in hours, minutes and seconds (two digits each).',
     errInvalidTime: 'Invalid time.',
     errTimePassed: (clock) => `That time has already passed – it is now ${clock}.`,
@@ -250,6 +263,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Sync 4:00',
     sync1: 'Sync 1:00',
+    finishAndLog: 'Finish & Log',
     holdToCancel: 'Hold to cancel',
 
     gustLabel: 'gust',
@@ -288,6 +302,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     flashAtStartLabel: 'Flash at start',
     flashAtStartDesc: 'Flash green START! for the 5-second start window.',
     toggleFlashAria: 'Toggle flash at start',
+    vibrationLabel: 'Vibration',
+    vibrationDesc: 'Tactile pulse at 4:00, 1:00, final 5s & start.',
+    toggleVibrationAria: 'Toggle vibration',
     windUnitLabel: 'Wind speed unit',
     windUnitDesc: 'Local wind measured at your current position.',
     displayLabel: 'Display',
@@ -351,6 +368,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     windCondPlaceholder: 'e.g. 6.5 m/s NW (gust 8.2)',
     resultLabel: 'Result / Position',
     resultPlaceholder: 'e.g. 3 / 16',
+    elapsedTimeLabel: 'Elapsed time',
+    elapsedTimePlaceholder: 'e.g. 42:18',
     notesLabel: 'Course & tactical notes',
     notesPlaceholder: 'Favored end of line, current, sail choice, start execution...',
     cancelBtn: 'Cancel',
@@ -364,6 +383,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     shareAriaPrefix: 'Share',
     shareCopiedLabel: 'Copied',
     shareResultLabel: 'Result',
+    shareElapsedLabel: 'Elapsed',
     shareBoatLabel: 'Boat / Class',
     shareStartLabel: 'Start',
     shareWindLabel: 'Wind',
@@ -373,6 +393,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Race Name',
       'Start Mode',
       'Start Time',
+      'Elapsed Time',
       'Boat / Class',
       'Wind',
       'Result',
@@ -559,6 +580,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     minuteAria: 'Minutter',
     secondAria: 'Sekunder',
     startCountdownBtn: 'Start nedtælling',
+    quickNextMin: 'Næste :00',
+    quickPlus5: '+5 min',
+    quickPlus10: '+10 min',
     errFillDigits: 'Udfyld timer, minutter og sekunder (to cifre i hvert felt).',
     errInvalidTime: 'Ugyldigt klokkeslæt.',
     errTimePassed: (clock) => `Det tidspunkt er allerede passeret – klokken er nu ${clock}.`,
@@ -567,6 +591,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Synk 4:00',
     sync1: 'Synk 1:00',
+    finishAndLog: 'Mål & Log',
     holdToCancel: 'Hold for at annullere',
 
     gustLabel: 'stød',
@@ -605,6 +630,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     flashAtStartLabel: 'Blink ved start',
     flashAtStartDesc: 'Blink grønt START! i de første 5 sekunder efter start.',
     toggleFlashAria: 'Slå blink ved start til eller fra',
+    vibrationLabel: 'Vibration',
+    vibrationDesc: 'Taktil vibration ved 4:00, 1:00, sidste 5 sek. & start.',
+    toggleVibrationAria: 'Slå vibration til eller fra',
     windUnitLabel: 'Vindenhed',
     windUnitDesc: 'Lokal vind målt på din aktuelle position.',
     displayLabel: 'Visning',
@@ -668,6 +696,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     windCondPlaceholder: 'f.eks. 6,5 m/s NV (stød 8,2)',
     resultLabel: 'Resultat / Placering',
     resultPlaceholder: 'f.eks. 3 / 16',
+    elapsedTimeLabel: 'Sejltid',
+    elapsedTimePlaceholder: 'f.eks. 42:18',
     notesLabel: 'Bane & taktiske noter',
     notesPlaceholder: 'Fordelagtig ende af linjen, strøm, sejlvalg, startafvikling...',
     cancelBtn: 'Annuller',
@@ -681,6 +711,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     shareAriaPrefix: 'Del',
     shareCopiedLabel: 'Kopieret',
     shareResultLabel: 'Resultat',
+    shareElapsedLabel: 'Sejltid',
     shareBoatLabel: 'Båd / Klasse',
     shareStartLabel: 'Start',
     shareWindLabel: 'Vind',
@@ -690,6 +721,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Sejlads',
       'Starttype',
       'Starttid',
+      'Sejltid',
       'Båd / Klasse',
       'Vind',
       'Resultat',
@@ -876,6 +908,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     minuteAria: 'Minuten',
     secondAria: 'Sekunden',
     startCountdownBtn: 'Countdown starten',
+    quickNextMin: 'Nächste :00',
+    quickPlus5: '+5 Min',
+    quickPlus10: '+10 Min',
     errFillDigits: 'Bitte Stunden, Minuten und Sekunden zweistellig eingeben.',
     errInvalidTime: 'Ungültige Uhrzeit.',
     errTimePassed: (clock) => `Diese Zeit ist bereits vorbei – es ist jetzt ${clock}.`,
@@ -884,6 +919,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Sync 4:00',
     sync1: 'Sync 1:00',
+    finishAndLog: 'Ziel & Log',
     holdToCancel: 'Zum Abbrechen halten',
 
     gustLabel: 'Böen',
@@ -922,6 +958,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     flashAtStartLabel: 'Blinken beim Start',
     flashAtStartDesc: 'Grünes START!-Blinken für 5 Sekunden ab Startsignal.',
     toggleFlashAria: 'Blinken beim Start umschalten',
+    vibrationLabel: 'Vibration',
+    vibrationDesc: 'Haptisches Signal bei 4:00, 1:00, letzten 5s & Start.',
+    toggleVibrationAria: 'Vibration umschalten',
     windUnitLabel: 'Windeinheit',
     windUnitDesc: 'Lokaler Wind an deiner aktuellen Position.',
     displayLabel: 'Darstellung',
@@ -985,6 +1024,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     windCondPlaceholder: 'z. B. 6,5 m/s NW (Böen 8,2)',
     resultLabel: 'Ergebnis / Platzierung',
     resultPlaceholder: 'z. B. 3 / 16',
+    elapsedTimeLabel: 'Laufzeit',
+    elapsedTimePlaceholder: 'z. B. 42:18',
     notesLabel: 'Kurs & taktische Notizen',
     notesPlaceholder: 'Bevorzugte Seite der Linie, Strömung, Segelwahl, Startausführung...',
     cancelBtn: 'Abbrechen',
@@ -998,6 +1039,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     shareAriaPrefix: 'Teilen',
     shareCopiedLabel: 'Kopiert',
     shareResultLabel: 'Ergebnis',
+    shareElapsedLabel: 'Laufzeit',
     shareBoatLabel: 'Boot / Klasse',
     shareStartLabel: 'Start',
     shareWindLabel: 'Wind',
@@ -1007,6 +1049,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Wettfahrt',
       'Startmodus',
       'Startzeit',
+      'Laufzeit',
       'Boot / Klasse',
       'Wind',
       'Ergebnis',

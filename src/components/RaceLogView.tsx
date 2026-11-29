@@ -8,12 +8,20 @@ export interface RaceLogEntry {
   raceName: string;
   date: string;
   startTime: string;
+  elapsedTime?: string;
   startMode: 'fleet' | 'clock';
   boatClass: string;
   windSummary: string;
   result: string;
   notes: string;
   createdAt: number;
+}
+
+export interface RaceLogDraft {
+  startMode: 'fleet' | 'clock';
+  startTime: string;
+  elapsedTime: string;
+  windSummary: string;
 }
 
 interface RaceLogViewProps {
@@ -24,6 +32,8 @@ interface RaceLogViewProps {
   windUnit: WindUnit;
   defaultStartMode: 'fleet' | 'clock';
   defaultStartTime: string;
+  draftEntry?: RaceLogDraft | null;
+  onClearDraft?: () => void;
   isDay: boolean;
   lang: Language;
   t: Translations;
@@ -45,17 +55,20 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   windUnit,
   defaultStartMode,
   defaultStartTime,
+  draftEntry = null,
+  onClearDraft,
   isDay,
   lang,
   t,
 }) => {
-  const [formOpen, setFormOpen] = useState(entries.length === 0);
+  const [formOpen, setFormOpen] = useState(entries.length === 0 || !!draftEntry);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
 
   const [raceName, setRaceName] = useState('');
   const [date, setDate] = useState(todayISO);
   const [startTime, setStartTime] = useState(defaultStartTime);
+  const [elapsedTime, setElapsedTime] = useState('');
   const [startMode, setStartMode] = useState<'fleet' | 'clock'>(defaultStartMode);
   const [boatClass, setBoatClass] = useState('');
   const [windSummary, setWindSummary] = useState('');
@@ -85,17 +98,35 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     return base;
   }, [currentWind, windUnit, lang, t.gustLabel]);
 
+  useEffect(() => {
+    if (!draftEntry) return;
+    setEditingId(null);
+    setRaceName('');
+    setDate(todayISO());
+    setStartTime(draftEntry.startTime);
+    setElapsedTime(draftEntry.elapsedTime);
+    setStartMode(draftEntry.startMode);
+    setBoatClass('');
+    setWindSummary(draftEntry.windSummary || currentWindText);
+    setResult('');
+    setNotes('');
+    setFormError('');
+    setFormOpen(true);
+  }, [draftEntry, currentWindText]);
+
   const resetForm = () => {
     setEditingId(null);
     setRaceName('');
     setDate(todayISO());
     setStartTime(defaultStartTime);
+    setElapsedTime('');
     setStartMode(defaultStartMode);
     setBoatClass('');
     setWindSummary(currentWindText);
     setResult('');
     setNotes('');
     setFormError('');
+    onClearDraft?.();
   };
 
   const openNewForm = () => {
@@ -108,6 +139,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setRaceName(entry.raceName);
     setDate(entry.date);
     setStartTime(entry.startTime);
+    setElapsedTime(entry.elapsedTime ?? '');
     setStartMode(entry.startMode);
     setBoatClass(entry.boatClass);
     setWindSummary(entry.windSummary);
@@ -130,6 +162,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       raceName: trimmedName,
       date: date || todayISO(),
       startTime: startTime.trim(),
+      elapsedTime: elapsedTime.trim(),
       startMode,
       boatClass: boatClass.trim(),
       windSummary: windSummary.trim(),
@@ -171,6 +204,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
         r.raceName,
         r.startMode === 'fleet' ? t.fleetModeBtn : t.staggeredModeBtn,
         r.startTime,
+        r.elapsedTime || '',
         r.boatClass,
         r.windSummary,
         r.result,
@@ -192,6 +226,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const formatShareText = (entry: RaceLogEntry) => {
     const lines = [`${entry.raceName} · ${entry.date}`];
     if (entry.result) lines.push(`${t.shareResultLabel}: ${entry.result}`);
+    if (entry.elapsedTime) lines.push(`${t.shareElapsedLabel}: ${entry.elapsedTime}`);
     if (entry.boatClass) lines.push(`${t.shareBoatLabel}: ${entry.boatClass}`);
     const modeText = entry.startMode === 'fleet' ? t.fleetModeBtn : t.staggeredModeBtn;
     lines.push(
@@ -442,6 +477,19 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                 />
               </div>
 
+              <div>
+                <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                  {t.elapsedTimeLabel}
+                </label>
+                <input
+                  type="text"
+                  value={elapsedTime}
+                  onChange={(e) => setElapsedTime(e.target.value)}
+                  placeholder={t.elapsedTimePlaceholder}
+                  className={`w-full rounded-xl border px-3 py-2.5 font-mono text-sm focus:outline-none ${inputCls}`}
+                />
+              </div>
+
               <div className="sm:col-span-2">
                 <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
                   {t.notesLabel}
@@ -528,6 +576,14 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                         <>
                           <span aria-hidden="true">·</span>
                           <span className="font-mono tabular-nums">{entry.startTime}</span>
+                        </>
+                      )}
+                      {entry.elapsedTime && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="font-mono tabular-nums">
+                            {t.shareElapsedLabel} {entry.elapsedTime}
+                          </span>
                         </>
                       )}
                       <span aria-hidden="true">·</span>

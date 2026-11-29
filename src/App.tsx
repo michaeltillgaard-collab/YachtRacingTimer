@@ -17,12 +17,12 @@ import {
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { RaceLogView, type RaceLogEntry } from './components/RaceLogView';
+import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
 import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
 import { StartGuideView } from './components/StartGuideView';
 import { WindBadge } from './components/WindBadge';
-import { useLocalWind, type WindUnit } from './hooks/useLocalWind';
-import { TRANSLATIONS, type Language } from './i18n/translations';
+import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
+import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
 
 type StartMode = 'fleet' | 'clock';
 type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
@@ -51,6 +51,7 @@ const STORE = {
   fleetMin: 'racetimer.fleetMin',
   horn: 'racetimer.horn',
   flash: 'racetimer.flash',
+  vibration: 'racetimer.vibration',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
   lang: 'racetimer.lang',
@@ -173,6 +174,10 @@ export default function App() {
     return loadStorage(STORE.flash) !== '0';
   });
 
+  const [vibrationEnabled, setVibrationEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.vibration) !== '0';
+  });
+
   const [windUnit, setWindUnit] = useState<WindUnit>(() => {
     return loadStorage(STORE.windUnit) === 'kts' ? 'kts' : 'ms';
   });
@@ -198,6 +203,8 @@ export default function App() {
   const [setupScreen, setSetupScreen] = useState<SetupScreen>('choose');
   const [navDirection, setNavDirection] = useState<'forward' | 'back' | null>(null);
   const [swipeBucket, setSwipeBucket] = useState<-3 | -2 | -1 | 0 | 1 | 2 | 3>(0);
+
+  const [raceLogDraft, setRaceLogDraft] = useState<RaceLogDraft | null>(null);
 
   const [raceLogEntries, setRaceLogEntries] = useState<RaceLogEntry[]>(() => {
     try {
@@ -258,6 +265,7 @@ export default function App() {
 
   const audioCtxRef = useRef<AudioContext | null>(null);
   const scheduledRef = useRef<Set<string>>(new Set());
+  const vibratedRef = useRef<Set<string>>(new Set());
   const activeNodesRef = useRef<OscillatorNode[]>([]);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -355,47 +363,79 @@ export default function App() {
     });
     activeNodesRef.current = [];
     scheduledRef.current.clear();
+    vibratedRef.current.clear();
   }, []);
 
   const scheduleAudio = useCallback(
     (now: number, currentTarget: number, mode: StartMode) => {
-      if (!hornEnabled) return;
       const ctx = audioCtxRef.current;
-      if (!ctx || ctx.state !== 'running') return;
-      const latency =
-        (ctx as AudioContext & { outputLatency?: number }).outputLatency ||
-        ctx.baseLatency ||
-        0;
+      const canPlayAudio = hornEnabled && !!ctx && ctx.state === 'running';
+      const canVibrate =
+        vibrationEnabled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+      if (!canPlayAudio && !canVibrate) return;
 
-      const cues: Array<{ sec: number; duration: number; freq: number; vol: number }> = [];
+      const latency = canPlayAudio
+        ? (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0
+        : 0;
+
+      const cues: Array<{
+        sec: number;
+        duration: number;
+        freq: number;
+        vol: number;
+        vibrate?: number | number[];
+      }> = [];
 
       if (mode === 'fleet') {
         cues.push(
-          { sec: 240, duration: 0.35, freq: 880, vol: 0.55 },
-          { sec: 60, duration: 0.35, freq: 880, vol: 0.55 },
+          { sec: 240, duration: 0.35, freq: 880, vol: 0.55, vibrate: 180 },
+          { sec: 60, duration: 0.35, freq: 880, vol: 0.55, vibrate: 180 },
           { sec: 50, duration: 0.12, freq: 1000, vol: 0.4 },
           { sec: 40, duration: 0.12, freq: 1000, vol: 0.4 },
-          { sec: 30, duration: 0.12, freq: 1000, vol: 0.45 },
+          { sec: 30, duration: 0.12, freq: 1000, vol: 0.45, vibrate: 80 },
           { sec: 20, duration: 0.12, freq: 1000, vol: 0.45 },
-          { sec: 10, duration: 0.15, freq: 1000, vol: 0.5 }
+          { sec: 10, duration: 0.15, freq: 1000, vol: 0.5, vibrate: 100 }
+        );
+      } else {
+        cues.push(
+          { sec: 60, duration: 0.35, freq: 880, vol: 0.55, vibrate: 180 },
+          { sec: 30, duration: 0.12, freq: 1000, vol: 0.45, vibrate: 80 },
+          { sec: 10, duration: 0.15, freq: 1000, vol: 0.5, vibrate: 100 }
         );
       }
 
       for (let n = BEEP_LAST_SEC; n >= 1; n--) {
-        cues.push({ sec: n, duration: 0.12, freq: 1000, vol: 0.5 });
+        cues.push({ sec: n, duration: 0.12, freq: 1000, vol: 0.5, vibrate: 60 });
       }
-      cues.push({ sec: 0, duration: 1.0, freq: 1500, vol: 0.7 });
+      cues.push({ sec: 0, duration: 1.0, freq: 1500, vol: 0.7, vibrate: [260, 80, 260] });
 
       for (const cue of cues) {
         const key = `${currentTarget}:${cue.sec}`;
         const dt = currentTarget - cue.sec * 1000 - now;
-        if (dt < -80 || dt > 400 || scheduledRef.current.has(key)) continue;
-        scheduledRef.current.add(key);
-        const at = Math.max(ctx.currentTime, ctx.currentTime + dt / 1000 - latency);
-        playBeep(at, cue.duration, cue.freq, cue.vol);
+
+        if (canPlayAudio && ctx && dt >= -80 && dt <= 400 && !scheduledRef.current.has(key)) {
+          scheduledRef.current.add(key);
+          const at = Math.max(ctx.currentTime, ctx.currentTime + dt / 1000 - latency);
+          playBeep(at, cue.duration, cue.freq, cue.vol);
+        }
+
+        if (
+          canVibrate &&
+          cue.vibrate &&
+          dt >= -80 &&
+          dt <= 75 &&
+          !vibratedRef.current.has(key)
+        ) {
+          vibratedRef.current.add(key);
+          try {
+            navigator.vibrate(cue.vibrate);
+          } catch {
+            // Ignore vibration restrictions
+          }
+        }
       }
     },
-    [hornEnabled, playBeep]
+    [hornEnabled, playBeep, vibrationEnabled]
   );
 
   const requestWakeLock = useCallback(async () => {
@@ -586,6 +626,47 @@ export default function App() {
     setNavDirection(direction);
     setSwipeBucket(0);
     setSetupScreen(screen);
+  }, []);
+
+  const finishAndLogRace = useCallback(() => {
+    if (target === null) return;
+    const elapsedSec = Math.max(0, Math.floor((Date.now() - target) / 1000));
+    const startClock = formatClock(new Date(target));
+    const windText = wind
+      ? `${formatWindSpeed(wind.speedMs, windUnit)} ${formatCompassLocalized(
+          wind.directionDeg,
+          lang
+        )}${
+          wind.gustsMs !== null
+            ? ` (${t.gustLabel} ${formatWindSpeed(wind.gustsMs, windUnit)})`
+            : ''
+        }`
+      : '';
+
+    setRaceLogDraft({
+      startMode: activeMode,
+      startTime: startClock,
+      elapsedTime: formatTimer(elapsedSec, false),
+      windSummary: windText,
+    });
+    setTarget(null);
+    saveStorage(STORE.target, null);
+    stopAllAudio();
+    setHoldingCancel(false);
+    navigateTo('race-log', 'forward');
+  }, [activeMode, lang, navigateTo, stopAllAudio, t.gustLabel, target, wind, windUnit]);
+
+  const applyQuickClockOffset = useCallback((mode: 'next-min' | 5 | 10) => {
+    const d = new Date();
+    if (mode === 'next-min') {
+      d.setMinutes(d.getMinutes() + 1, 0, 0);
+    } else {
+      d.setMinutes(d.getMinutes() + mode, 0, 0);
+    }
+    setHours(pad(d.getHours()));
+    setMinutes(pad(d.getMinutes()));
+    setSeconds('00');
+    setError(null);
   }, []);
 
   const chooseMode = (mode: StartMode) => {
@@ -1041,6 +1122,21 @@ export default function App() {
               </div>
             )}
 
+            {timerPhase === 'after' && (
+              <button
+                type="button"
+                onClick={finishAndLogRace}
+                className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 px-4 text-sm font-bold sm:flex-1 sm:text-[0.95rem] ${
+                  isDay
+                    ? 'border-[#16a34a] bg-[#16a34a] text-white active:bg-[#15803d]'
+                    : 'border-[#18ff4d] bg-[#18ff4d] text-black active:bg-[#4ade80]'
+                }`}
+              >
+                <BookOpen className="h-4 w-4 shrink-0" />
+                <span>{t.finishAndLog}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onPointerDown={handleStopPointerDown}
@@ -1346,6 +1442,8 @@ export default function App() {
           defaultStartTime={
             hours && minutes && seconds ? `${hours}:${minutes}:${seconds}` : ''
           }
+          draftEntry={raceLogDraft}
+          onClearDraft={() => setRaceLogDraft(null)}
           isDay={isDay}
           lang={lang}
           t={t}
@@ -1507,6 +1605,30 @@ export default function App() {
               />
             </div>
 
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => applyQuickClockOffset('next-min')}
+                className={`min-h-[38px] rounded-xl border px-3 font-mono text-xs font-semibold transition ${iconBtnCls}`}
+              >
+                {t.quickNextMin}
+              </button>
+              <button
+                type="button"
+                onClick={() => applyQuickClockOffset(5)}
+                className={`min-h-[38px] rounded-xl border px-3 font-mono text-xs font-semibold transition ${iconBtnCls}`}
+              >
+                {t.quickPlus5}
+              </button>
+              <button
+                type="button"
+                onClick={() => applyQuickClockOffset(10)}
+                className={`min-h-[38px] rounded-xl border px-3 font-mono text-xs font-semibold transition ${iconBtnCls}`}
+              >
+                {t.quickPlus10}
+              </button>
+            </div>
+
             <p
               role="alert"
               className={`m-0 min-h-[1.1em] text-center text-xs sm:text-sm ${
@@ -1560,6 +1682,19 @@ export default function App() {
           const next = !startFlashEnabled;
           setStartFlashEnabled(next);
           saveStorage(STORE.flash, next ? '1' : '0');
+        }}
+        vibrationEnabled={vibrationEnabled}
+        onToggleVibration={() => {
+          const next = !vibrationEnabled;
+          setVibrationEnabled(next);
+          saveStorage(STORE.vibration, next ? '1' : '0');
+          if (next && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            try {
+              navigator.vibrate(70);
+            } catch {
+              // Ignore vibration restrictions
+            }
+          }
         }}
         windUnit={windUnit}
         onChangeWindUnit={(unit) => {
