@@ -984,48 +984,44 @@ export default function App() {
 
           {/* Controls & Live Telemetry Section positioned directly under Hero */}
           <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-3 pt-2.5 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pt-4 sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
-            {/* Live Clock, Wind & Readiness Row */}
+            {/* Wind & Readiness Row */}
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-              <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <LiveClock isDay={isDay} compact label={t.timeNow} />
-
-                <div className="flex items-center gap-2.5 text-xs">
-                  <button
-                    type="button"
-                    onClick={requestWakeLock}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
-                      wakeLockActive ? mutedText : warnText
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <button
+                  type="button"
+                  onClick={requestWakeLock}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
+                    wakeLockActive ? mutedText : warnText
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      wakeLockActive ? 'bg-[#18ff4d]' : 'bg-[#ffb020]'
                     }`}
-                  >
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        wakeLockActive ? 'bg-[#18ff4d]' : 'bg-[#ffb020]'
-                      }`}
-                    />
-                    <span>{wakeLockActive ? t.screenOnFront : t.wakeLockOffFront}</span>
-                  </button>
+                  />
+                  <span>{wakeLockActive ? t.screenOnFront : t.wakeLockOffFront}</span>
+                </button>
 
-                  <button
-                    type="button"
-                    onClick={ensureAudioReady}
-                    className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
-                      !hornEnabled || soundReady ? mutedText : warnText
+                <button
+                  type="button"
+                  onClick={ensureAudioReady}
+                  className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
+                    !hornEnabled || soundReady ? mutedText : warnText
+                  }`}
+                >
+                  <span
+                    className={`h-2 w-2 rounded-full ${
+                      !hornEnabled
+                        ? 'bg-neutral-500'
+                        : soundReady
+                        ? 'bg-[#18ff4d]'
+                        : 'bg-[#ffb020]'
                     }`}
-                  >
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        !hornEnabled
-                          ? 'bg-neutral-500'
-                          : soundReady
-                          ? 'bg-[#18ff4d]'
-                          : 'bg-[#ffb020]'
-                      }`}
-                    />
-                    <span>
-                      {!hornEnabled ? t.muted : soundReady ? t.soundReady : t.soundTapFront}
-                    </span>
-                  </button>
-                </div>
+                  />
+                  <span>
+                    {!hornEnabled ? t.muted : soundReady ? t.soundReady : t.soundTapFront}
+                  </span>
+                </button>
               </div>
 
               <div className="w-full md:w-auto md:min-w-[260px]">
