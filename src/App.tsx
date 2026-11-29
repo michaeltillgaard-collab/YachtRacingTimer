@@ -54,6 +54,7 @@ const STORE = {
   horn: 'racetimer.horn',
   flash: 'racetimer.flash',
   vibration: 'racetimer.vibration',
+  startLinePing: 'racetimer.startLinePing',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
   lang: 'racetimer.lang',
@@ -180,6 +181,10 @@ export default function App() {
     return loadStorage(STORE.vibration) !== '0';
   });
 
+  const [startLinePingEnabled, setStartLinePingEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.startLinePing) !== '0';
+  });
+
   const [windUnit, setWindUnit] = useState<WindUnit>(() => {
     return loadStorage(STORE.windUnit) === 'kts' ? 'kts' : 'ms';
   });
@@ -260,7 +265,7 @@ export default function App() {
 
   const { wind, loading: windLoading, statusError: windError, refreshWind } = useLocalWind();
   const linePing = useStartLinePing(
-    target !== null && target > countdownNowMs,
+    startLinePingEnabled && target !== null && target > countdownNowMs,
     wind?.directionDeg ?? null
   );
 
@@ -1095,7 +1100,7 @@ export default function App() {
               >
                 {displayText}
               </div>
-              {remainingMs > 0 && linePing.lineReady && (
+              {startLinePingEnabled && remainingMs > 0 && linePing.lineReady && (
                 <div
                   className={`mt-2 text-center font-mono text-sm tabular-nums sm:text-base ${
                     linePing.telemetry?.isOcs ? `font-bold ${warnText}` : `font-medium ${mutedText}`
@@ -1554,19 +1559,21 @@ export default function App() {
               {t.fleetHelperText}
             </p>
 
-            <StartLinePingBar
-              boatEnd={linePing.boatEnd}
-              pinEnd={linePing.pinEnd}
-              lineLengthM={linePing.lineLengthM}
-              lineReady={linePing.lineReady}
-              pinging={linePing.pinging}
-              pingError={linePing.pingError}
-              onPingBoat={linePing.pingBoat}
-              onPingPin={linePing.pingPin}
-              onClearLine={linePing.clearLine}
-              isDay={isDay}
-              t={t}
-            />
+            {startLinePingEnabled && (
+              <StartLinePingBar
+                boatEnd={linePing.boatEnd}
+                pinEnd={linePing.pinEnd}
+                lineLengthM={linePing.lineLengthM}
+                lineReady={linePing.lineReady}
+                pinging={linePing.pinging}
+                pingError={linePing.pingError}
+                onPingBoat={linePing.pingBoat}
+                onPingPin={linePing.pingPin}
+                onClearLine={linePing.clearLine}
+                isDay={isDay}
+                t={t}
+              />
+            )}
           </div>
         </main>
       ) : (
@@ -1704,19 +1711,21 @@ export default function App() {
               {t.startCountdownBtn}
             </button>
 
-            <StartLinePingBar
-              boatEnd={linePing.boatEnd}
-              pinEnd={linePing.pinEnd}
-              lineLengthM={linePing.lineLengthM}
-              lineReady={linePing.lineReady}
-              pinging={linePing.pinging}
-              pingError={linePing.pingError}
-              onPingBoat={linePing.pingBoat}
-              onPingPin={linePing.pingPin}
-              onClearLine={linePing.clearLine}
-              isDay={isDay}
-              t={t}
-            />
+            {startLinePingEnabled && (
+              <StartLinePingBar
+                boatEnd={linePing.boatEnd}
+                pinEnd={linePing.pinEnd}
+                lineLengthM={linePing.lineLengthM}
+                lineReady={linePing.lineReady}
+                pinging={linePing.pinging}
+                pingError={linePing.pingError}
+                onPingBoat={linePing.pingBoat}
+                onPingPin={linePing.pingPin}
+                onClearLine={linePing.clearLine}
+                isDay={isDay}
+                t={t}
+              />
+            )}
           </div>
         </main>
           )}
@@ -1757,6 +1766,12 @@ export default function App() {
               // Ignore vibration restrictions
             }
           }
+        }}
+        startLinePingEnabled={startLinePingEnabled}
+        onToggleStartLinePing={() => {
+          const next = !startLinePingEnabled;
+          setStartLinePingEnabled(next);
+          saveStorage(STORE.startLinePing, next ? '1' : '0');
         }}
         windUnit={windUnit}
         onChangeWindUnit={(unit) => {

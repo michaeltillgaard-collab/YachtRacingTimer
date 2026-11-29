@@ -106,6 +106,9 @@ export interface Translations {
   vibrationLabel: string;
   vibrationDesc: string;
   toggleVibrationAria: string;
+  startLinePingLabel: string;
+  startLinePingDesc: string;
+  toggleStartLinePingAria: string;
   windUnitLabel: string;
   windUnitDesc: string;
   displayLabel: string;
@@ -317,6 +320,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Tactile pulse at 4:00, 1:00, final 5s & start.',
     toggleVibrationAria: 'Toggle vibration',
+    startLinePingLabel: 'Start line (GPS ping)',
+    startLinePingDesc: 'Ping boat & pin end to show distance and ETA to line.',
+    toggleStartLinePingAria: 'Toggle GPS start line ping',
     windUnitLabel: 'Wind speed unit',
     windUnitDesc: 'Local wind measured at your current position.',
     displayLabel: 'Display',
@@ -656,6 +662,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Taktil vibration ved 4:00, 1:00, sidste 5 sek. & start.',
     toggleVibrationAria: 'Slå vibration til eller fra',
+    startLinePingLabel: 'Startlinje (GPS-ping)',
+    startLinePingDesc: 'Ping båd og læmærke for afstand og tid til linjen.',
+    toggleStartLinePingAria: 'Slå GPS-startlinje til eller fra',
     windUnitLabel: 'Vindenhed',
     windUnitDesc: 'Lokal vind målt på din aktuelle position.',
     displayLabel: 'Visning',
@@ -995,6 +1004,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Haptisches Signal bei 4:00, 1:00, letzten 5s & Start.',
     toggleVibrationAria: 'Vibration umschalten',
+    startLinePingLabel: 'Startlinie (GPS-Ping)',
+    startLinePingDesc: 'Schiff & Tonne pingen für Abstand und Zeit zur Linie.',
+    toggleStartLinePingAria: 'GPS-Startlinie umschalten',
     windUnitLabel: 'Windeinheit',
     windUnitDesc: 'Lokaler Wind an deiner aktuellen Position.',
     displayLabel: 'Darstellung',

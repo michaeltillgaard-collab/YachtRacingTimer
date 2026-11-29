@@ -17,6 +17,8 @@ interface SettingsModalProps {
   onToggleStartFlash: () => void;
   vibrationEnabled: boolean;
   onToggleVibration: () => void;
+  startLinePingEnabled: boolean;
+  onToggleStartLinePing: () => void;
   windUnit: WindUnit;
   onChangeWindUnit: (unit: WindUnit) => void;
   theme: DisplayTheme;
@@ -44,6 +46,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleStartFlash,
   vibrationEnabled,
   onToggleVibration,
+  startLinePingEnabled,
+  onToggleStartLinePing,
   windUnit,
   onChangeWindUnit,
   theme,
@@ -324,6 +328,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                     vibrationEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Start line GPS ping */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.startLinePingLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.startLinePingDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={startLinePingEnabled}
+                aria-label={t.toggleStartLinePingAria}
+                onClick={onToggleStartLinePing}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  startLinePingEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    startLinePingEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>
