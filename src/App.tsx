@@ -72,10 +72,10 @@ const loadStorage = (key: string): string | null => {
 };
 
 function getDigitSizeClass(length: number): string {
-  if (length <= 5) return 'text-[min(29.6vw,48vh)]';
-  if (length === 6) return 'text-[min(24.7vw,48vh)]';
-  if (length <= 8) return 'text-[min(18.5vw,48vh)]';
-  return 'text-[min(16.4vw,48vh)]';
+  if (length <= 5) return 'text-[min(28vw,36vh)]';
+  if (length === 6) return 'text-[min(24vw,35vh)]';
+  if (length <= 8) return 'text-[min(18vw,34vh)]';
+  return 'text-[min(16vw,32vh)]';
 }
 
 const YachtLogoMark: React.FC<{ className?: string; isDay?: boolean }> = ({
@@ -838,62 +838,64 @@ export default function App() {
 
       {/* Active Countdown Screen */}
       {target !== null ? (
-        <main className="flex min-h-0 flex-1 flex-col justify-between pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
-          <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
-            <div className={`mb-[1vh] text-[1rem] ${mutedText}`}>
-              {activeMode === 'fleet'
-                ? `Fleet start · ${formatClock(new Date(target))}`
-                : `Start ${formatClock(new Date(target))}`}
-            </div>
-            <div
-              className={`text-center font-mono leading-none font-bold whitespace-nowrap tabular-nums ${getDigitSizeClass(
-                displayText.length
-              )} ${
-                timerPhase === 'go'
-                  ? startFlashEnabled
-                    ? 'flash-txt text-[#18ff4d]'
+        <main className="flex min-h-0 flex-1 flex-col justify-between pt-2 pb-[calc(12px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
+          <div className="flex min-h-0 flex-1 flex-col items-center overflow-y-auto py-1">
+            <div className="my-auto flex flex-col items-center">
+              <div className={`mb-2 text-center text-sm font-medium sm:text-base ${mutedText}`}>
+                {activeMode === 'fleet'
+                  ? `Fleet start · ${formatClock(new Date(target))}`
+                  : `Start · ${formatClock(new Date(target))}`}
+              </div>
+              <div
+                className={`text-center font-mono leading-none font-bold whitespace-nowrap tabular-nums ${getDigitSizeClass(
+                  displayText.length
+                )} ${
+                  timerPhase === 'go'
+                    ? startFlashEnabled
+                      ? 'flash-txt text-[#18ff4d]'
+                      : isDay
+                      ? 'text-[#16a34a]'
+                      : 'text-[#18ff4d]'
+                    : timerPhase === 'after'
+                    ? isDay
+                      ? 'text-[#16a34a]'
+                      : 'text-[#18ff4d]'
                     : isDay
-                    ? 'text-[#16a34a]'
-                    : 'text-[#18ff4d]'
-                  : timerPhase === 'after'
-                  ? isDay
-                    ? 'text-[#16a34a]'
-                    : 'text-[#18ff4d]'
-                  : isDay
-                  ? 'text-[#dc2626]'
-                  : 'text-[#ff2a1f] [text-shadow:0_0_0.1em_rgba(255,42,31,0.55)]'
-              }`}
-            >
-              {displayText}
+                    ? 'text-[#dc2626]'
+                    : 'text-[#ff2a1f] [text-shadow:0_0_0.1em_rgba(255,42,31,0.55)]'
+                }`}
+              >
+                {displayText}
+              </div>
             </div>
           </div>
 
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-2.5 sm:gap-3">
+          <div className="mx-auto flex w-full max-w-3xl shrink-0 flex-col gap-2 sm:flex-row sm:items-stretch sm:gap-2.5">
             {activeMode === 'fleet' && remainingMs > 0 && (
-              <div className="flex gap-3">
+              <div className="flex flex-1 gap-2 sm:gap-2.5">
                 <button
                   type="button"
                   onPointerDown={() => startFleetCountdown(4)}
-                  className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold sm:min-h-[54px] ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-sm font-semibold sm:min-h-[48px] sm:text-[0.95rem] ${
                     isDay
                       ? 'border-amber-600 bg-white text-amber-700 active:bg-amber-50'
                       : 'border-[#ffb020]/70 bg-black text-[#ffb020] active:bg-[#2a1c05]'
                   }`}
                 >
-                  <RefreshCw className="h-4 w-4" />
-                  Sync 4:00
+                  <RefreshCw className="h-4 w-4 shrink-0" />
+                  <span>Sync 4:00</span>
                 </button>
                 <button
                   type="button"
                   onPointerDown={() => startFleetCountdown(1)}
-                  className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold sm:min-h-[54px] ${
+                  className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-1.5 rounded-xl border-2 px-3 text-sm font-semibold sm:min-h-[48px] sm:text-[0.95rem] ${
                     isDay
                       ? 'border-amber-600 bg-white text-amber-700 active:bg-amber-50'
                       : 'border-[#ffb020]/70 bg-black text-[#ffb020] active:bg-[#2a1c05]'
                   }`}
                 >
-                  <RefreshCw className="h-4 w-4" />
-                  Sync 1:00
+                  <RefreshCw className="h-4 w-4 shrink-0" />
+                  <span>Sync 1:00</span>
                 </button>
               </div>
             )}
@@ -904,7 +906,7 @@ export default function App() {
               onPointerUp={handleStopPointerClear}
               onPointerLeave={handleStopPointerClear}
               onPointerCancel={handleStopPointerClear}
-              className={`relative min-h-[64px] overflow-hidden rounded-[14px] border-2 px-[18px] text-[1.05rem] font-semibold sm:min-h-[72px] sm:text-[1.1rem] ${
+              className={`relative min-h-[48px] overflow-hidden rounded-xl border-2 px-4 text-sm font-semibold sm:min-h-[48px] sm:flex-1 sm:text-[0.95rem] ${
                 isDay
                   ? 'border-slate-400 bg-white text-slate-700'
                   : 'border-[#555] bg-black text-[#9a9a9a]'
