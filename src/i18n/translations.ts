@@ -344,22 +344,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '02.',
         title: 'Staggered Start (Clock time)',
-        body: 'For pursuit or staggered starts, enter your assigned hh:mm:ss start time and tap Start countdown. The timer counts down accurately to your boat’s exact clock time.',
+        body: 'For pursuit or staggered starts, enter your assigned hh:mm:ss start time (or use Next :00, +5 min, +10 min) and tap Start countdown. The timer counts down accurately to your boat’s exact clock time.',
       },
       {
         num: '03.',
-        title: 'Sound, Screen Wake Lock & Live Wind',
-        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock phone audio, and tap Screen to keep the display awake. Live wind speed, gusts, and direction update automatically via GPS.',
+        title: 'Sound, Vibration, Screen Lock & Wind',
+        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. Vibration cues and live GPS wind can be configured above.',
       },
       {
         num: '04.',
-        title: 'Start Window & Hold to Cancel',
-        body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. Press and hold Hold to cancel for ~1 second to stop safely without accidental taps.',
+        title: 'Start Line Ping (GPS)',
+        body: 'Enable Start line (GPS ping) in Settings above to show the line bar on setup screens. Sail past each end and tap Ping Boat and Ping Pin; during the countdown the timer displays distance in meters, estimated ETA to the line, or OCS +m if early. Tap × to clear.',
       },
       {
         num: '05.',
-        title: 'Race Log, Start Guide & Offline PWA',
-        body: 'Save regatta notes, wind snapshots, and results in Race Log (with CSV export), review RRS Rule 26 flags in Start Guide, and install the app to your home screen for reliable offline use on the water.',
+        title: 'Start Window, Finish & Log & Cancel',
+        body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. Tap Finish & Log after crossing the finish to save the race directly, or press and hold Hold to cancel (~1s) to stop.',
+      },
+      {
+        num: '06.',
+        title: 'Race Log, Start Guide & Swipe Navigation',
+        body: 'Swipe sideways between screens (locked during active countdown). Log results, share entries, or export CSV in Race Log, review Rule 26 flags in Start Guide, and install the app to your home screen for offline use on the water.',
       },
     ],
 
@@ -686,22 +691,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '02.',
         title: 'Forskudt start (Klokkeslæt)',
-        body: 'Ved jagtstart eller forskudte starter indtaster du dit faste starttidspunkt (tt:mm:ss) og trykker Start nedtælling. Timeren tæller præcist ned til din båds klokkeslæt.',
+        body: 'Ved jagtstart eller forskudte starter indtaster du dit faste starttidspunkt (tt:mm:ss) eller bruger Næste :00, +5 min eller +10 min og trykker Start nedtælling. Timeren tæller præcist ned til din båds klokkeslæt.',
       },
       {
         num: '03.',
-        title: 'Lyd, Skærmlås & Lokal Vind',
-        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), så telefonens lyd er aktiveret, og tryk på Skærm for at holde displayet vågent. Lokal vind og stød hentes via GPS.',
+        title: 'Lyd, Vibration, Skærmlås & Vind',
+        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Vibration og lokal GPS-vind indstilles herover.',
       },
       {
         num: '04.',
-        title: 'Startvindue & Hold for at annullere',
-        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejlet tid. Hold knappen Hold for at annullere nede i ca. 1 sekund for at stoppe sikkert.',
+        title: 'Startlinje via GPS-ping',
+        body: 'Slå Startlinje (GPS-ping) til i Indstillinger for at vise linjeværktøjet før start. Sejl forbi hver ende og tryk Ping Båd og Ping Læmærke; under nedtællingen vises afstand i meter, beregnet tid til linjen (ETA) eller OCS +m ved tyvstart. Tryk × for at rydde.',
       },
       {
         num: '05.',
-        title: 'Race Log, Start Guide & Offline PWA',
-        body: 'Gem sejladsnoter, vinddata og placeringer i Race Log (med CSV-eksport), læs om RRS Regel 26-flag i Start Guide, og installer appen på hjemmeskærmen til stabil brug offline på vandet.',
+        title: 'Startvindue, Mål & Log & Annullering',
+        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Tryk Mål & Log efter målgang for at gemme sejladsen direkte, eller hold Hold for at annullere nede (~1 sek.) for at stoppe.',
+      },
+      {
+        num: '06.',
+        title: 'Race Log, Start Guide & Swipe',
+        body: 'Swipe sidelæns mellem skærmene (låst under aktiv nedtælling). Gem og del sejladser eller eksportér CSV i Race Log, slå RRS Regel 26-flag op i Start Guide, og installer appen på hjemmeskærmen til stabil brug offline på vandet.',
       },
     ],
 
@@ -1028,22 +1038,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '02.',
         title: 'Versetzter Start (Uhrzeit)',
-        body: 'Für Verfolgungs- oder Känguru-Starts gibst du deine feste Startzeit (hh:mm:ss) ein und tippst auf Countdown starten. Der Timer zählt sekundengenau bis zu deiner Startuhrzeit.',
+        body: 'Für Verfolgungs- oder Känguru-Starts gibst du deine feste Startzeit (hh:mm:ss) ein oder nutzt Nächste :00, +5 Min bzw. +10 Min und tippst auf Countdown starten. Der Timer zählt sekundengenau bis zu deiner Startuhrzeit.',
       },
       {
         num: '03.',
-        title: 'Ton, Displaysperre & Lokalwind',
-        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Lokalwind wird per GPS aktualisiert.',
+        title: 'Ton, Vibration, Displaysperre & Wind',
+        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Vibration und GPS-Lokalwind lassen sich oben einstellen.',
       },
       {
         num: '04.',
-        title: 'Startfenster & Abbrechen',
-        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als gesegelte Zeit. Halte Zum Abbrechen halten ca. 1 Sekunde gedrückt, um sicher zu stoppen.',
+        title: 'Startlinie per GPS-Ping',
+        body: 'Aktiviere Startlinie (GPS-Ping) in den Einstellungen, um die Linienleiste vor dem Start einzublenden. Fahre beide Enden ab und tippe auf Ping Schiff und Ping Tonne; im Countdown erscheinen Abstand in Metern, geschätzte Zeit bis zur Linie (ETA) oder OCS +m. Mit × löschst du die Linie.',
       },
       {
         num: '05.',
-        title: 'Regattalog, Start Guide & Offline-PWA',
-        body: 'Speichere Läufe, Windwerte und Notizen im Regattalog (inkl. CSV-Export), schlage Regel-26-Flaggen im Start Guide nach und installiere die App auf dem Startbildschirm für zuverlässigen Offline-Einsatz auf dem Wasser.',
+        title: 'Startfenster, Ziel & Log & Abbruch',
+        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Tippe im Ziel auf Ziel & Log, um den Lauf direkt zu speichern, oder halte Zum Abbrechen halten ca. 1 Sekunde gedrückt.',
+      },
+      {
+        num: '06.',
+        title: 'Regattalog, Start Guide & Wischen',
+        body: 'Wische seitlich zwischen den Ansichten (während aktivem Countdown gesperrt). Speichere und teile Läufe oder exportiere CSV im Regattalog, schlage Regel-26-Flaggen im Start Guide nach und installiere die App für den Offline-Einsatz.',
       },
     ],
 
