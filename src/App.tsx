@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeftRight,
+  BookOpen,
   Clock,
   Flag,
   Maximize2,
@@ -13,12 +14,13 @@ import {
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { RaceLogView, type RaceLogEntry } from './components/RaceLogView';
 import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
 import { WindBadge } from './components/WindBadge';
 import { useLocalWind, type WindUnit } from './hooks/useLocalWind';
 
 type StartMode = 'fleet' | 'clock';
-type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup';
+type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log';
 
 const START_SHOWN_MS = 5000;
 const BEEP_LAST_SEC = 5;
@@ -34,6 +36,7 @@ const STORE = {
   flash: 'racetimer.flash',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
+  raceLog: 'racetimer.raceLog',
 } as const;
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -161,6 +164,36 @@ export default function App() {
   });
 
   const [setupScreen, setSetupScreen] = useState<SetupScreen>('choose');
+
+  const [raceLogEntries, setRaceLogEntries] = useState<RaceLogEntry[]>(() => {
+    try {
+      const raw = loadStorage(STORE.raceLog);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? (parsed as RaceLogEntry[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleSaveRaceLogEntry = useCallback((entry: RaceLogEntry) => {
+    setRaceLogEntries((prev) => {
+      const exists = prev.some((item) => item.id === entry.id);
+      const next = exists
+        ? prev.map((item) => (item.id === entry.id ? entry : item))
+        : [entry, ...prev];
+      saveStorage(STORE.raceLog, JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
+  const handleDeleteRaceLogEntry = useCallback((id: string) => {
+    setRaceLogEntries((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveStorage(STORE.raceLog, JSON.stringify(next));
+      return next;
+    });
+  }, []);
 
   const [target, setTarget] = useState<number | null>(() => {
     const storedTarget = Number(loadStorage(STORE.target));
@@ -880,8 +913,8 @@ export default function App() {
         </main>
       ) : setupScreen === 'choose' ? (
         /* Screen 1: YachtRacing Timer Editorial Front Page */
-        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
-          {/* Hero Banner inspired by reference */}
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
+          {/* Compact Hero Banner */}
           <section className="relative w-full shrink-0 overflow-hidden border-b border-neutral-800/80 bg-gradient-to-br from-[#0b1318] via-[#122027] to-[#080d11]">
             {heroLoaded && (
               <img
@@ -894,36 +927,36 @@ export default function App() {
             )}
             <div className="absolute inset-0 bg-gradient-to-r from-[#081014]/95 via-[#081014]/75 to-[#081014]/25" />
 
-            <div className="relative z-10 mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-12">
-              <div className="flex items-center gap-2.5">
-                <span className="h-[2px] w-5 bg-[#ff5a47]" aria-hidden="true" />
-                <span className="text-[11px] font-semibold tracking-[0.2em] text-slate-300 uppercase">
+            <div className="relative z-10 mx-auto max-w-5xl px-4 py-3.5 sm:px-6 sm:py-6">
+              <div className="flex items-center gap-2">
+                <span className="h-[2px] w-4 bg-[#ff5a47]" aria-hidden="true" />
+                <span className="text-[10px] font-semibold tracking-[0.2em] text-slate-300 uppercase sm:text-[11px]">
                   Your moment starts here
                 </span>
               </div>
 
-              <h1 className="mt-2.5 mb-0 text-3xl leading-[1.08] font-extrabold tracking-tight text-white text-balance sm:text-5xl">
+              <h1 className="mt-1.5 mb-0 text-2xl leading-[1.08] font-extrabold tracking-tight text-white text-balance sm:text-4xl">
                 YachtRacing Timer<span className="text-[#ff5a47]">.</span>
               </h1>
 
-              <p className="mt-2 mb-0 max-w-xl text-sm leading-relaxed text-slate-300 sm:text-base">
+              <p className="mt-1 mb-0 max-w-xl text-xs leading-relaxed text-slate-300 sm:text-sm">
                 Eyes on the water. Confidence on the line.
               </p>
             </div>
           </section>
 
-          {/* Controls & Live Telemetry Section */}
-          <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center gap-4 px-4 pt-4 sm:px-6 sm:pt-6">
+          {/* Controls & Live Telemetry Section positioned directly under Hero */}
+          <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-3 px-4 pt-2.5 sm:px-6 sm:pt-4">
             {/* Live Clock, Wind & Readiness Row */}
-            <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <LiveClock isDay={isDay} compact />
 
-                <div className="flex items-center gap-3 text-xs">
+                <div className="flex items-center gap-2.5 text-xs">
                   <button
                     type="button"
                     onClick={requestWakeLock}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
                       wakeLockActive ? mutedText : warnText
                     }`}
                   >
@@ -938,7 +971,7 @@ export default function App() {
                   <button
                     type="button"
                     onClick={ensureAudioReady}
-                    className={`inline-flex min-h-[36px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
+                    className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
                       !hornEnabled || soundReady ? mutedText : warnText
                     }`}
                   >
@@ -970,26 +1003,26 @@ export default function App() {
               </div>
             </div>
 
-            {/* Start Mode Selection */}
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {/* Start Mode Selection + Race Log */}
+            <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
               <button
                 type="button"
                 onClick={() => chooseMode('fleet')}
-                className={`flex min-h-[88px] items-center gap-4 rounded-2xl border-2 px-5 py-4 text-left transition ${primaryFillBtn}`}
+                className={`flex min-h-[74px] items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left transition sm:min-h-[82px] sm:px-5 ${primaryFillBtn}`}
               >
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
                     isDay ? 'bg-white/20' : 'bg-black/15'
                   }`}
                 >
-                  <Flag className={`h-6 w-6 ${isDay ? 'text-white' : 'text-black'}`} />
+                  <Flag className={`h-5 w-5 ${isDay ? 'text-white' : 'text-black'}`} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[1.15rem] font-bold leading-tight">
+                  <div className="text-[1.08rem] font-bold leading-tight sm:text-[1.15rem]">
                     Fleet Start ({fleetMinutes} min signal)
                   </div>
                   <div
-                    className={`mt-1 text-[0.88rem] leading-snug ${
+                    className={`mt-0.5 text-[0.84rem] leading-snug ${
                       isDay ? 'text-white/90' : 'text-black/80'
                     }`}
                   >
@@ -1001,29 +1034,75 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => chooseMode('clock')}
-                className={`flex min-h-[88px] items-center gap-4 rounded-2xl border px-5 py-4 text-left transition ${primaryOutlineBtn}`}
+                className={`flex min-h-[74px] items-center gap-4 rounded-2xl border px-4 py-3 text-left transition sm:min-h-[82px] sm:px-5 ${primaryOutlineBtn}`}
               >
                 <div
-                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                     isDay
                       ? 'border-red-200 bg-red-50'
                       : 'border-[#ff5a47]/40 bg-[#ff5a47]/10'
                   }`}
                 >
-                  <Clock className={`h-6 w-6 ${isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'}`} />
+                  <Clock className={`h-5 w-5 ${isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'}`} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[1.15rem] font-bold leading-tight">
+                  <div className="text-[1.08rem] font-bold leading-tight sm:text-[1.15rem]">
                     Staggered Start (Clock time)
                   </div>
-                  <div className={`mt-1 text-[0.88rem] leading-snug ${mutedText}`}>
+                  <div className={`mt-0.5 text-[0.84rem] leading-snug ${mutedText}`}>
                     Pursuit / individual start at fixed hh:mm:ss
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSetupScreen('race-log')}
+                className={`flex min-h-[70px] items-center gap-4 rounded-2xl border px-4 py-3 text-left transition md:col-span-2 sm:min-h-[76px] sm:px-5 ${primaryOutlineBtn}`}
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                    isDay
+                      ? 'border-slate-200 bg-slate-100'
+                      : 'border-neutral-700 bg-neutral-900'
+                  }`}
+                >
+                  <BookOpen className={`h-5 w-5 ${isDay ? 'text-slate-700' : 'text-slate-200'}`} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="text-[1.08rem] font-bold leading-tight sm:text-[1.15rem]">
+                      Race Log
+                    </span>
+                    <span className={`font-mono text-xs tabular-nums ${mutedText}`}>
+                      {raceLogEntries.length === 0
+                        ? '0 races'
+                        : `${raceLogEntries.length} ${
+                            raceLogEntries.length === 1 ? 'race' : 'races'
+                          }`}
+                    </span>
+                  </div>
+                  <div className={`mt-0.5 text-[0.84rem] leading-snug ${mutedText}`}>
+                    Log regatta details, wind conditions, results &amp; notes
                   </div>
                 </div>
               </button>
             </div>
           </section>
         </main>
+      ) : setupScreen === 'race-log' ? (
+        <RaceLogView
+          entries={raceLogEntries}
+          onSaveEntry={handleSaveRaceLogEntry}
+          onDeleteEntry={handleDeleteRaceLogEntry}
+          currentWind={wind}
+          windUnit={windUnit}
+          defaultStartMode={activeMode}
+          defaultStartTime={
+            hours && minutes && seconds ? `${hours}:${minutes}:${seconds}` : ''
+          }
+          isDay={isDay}
+        />
       ) : setupScreen === 'fleet-setup' ? (
         /* Screen 2: Fleet Start (5-4-1-0 Committee Boat Signal) */
         <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-center overflow-y-auto px-4 pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">

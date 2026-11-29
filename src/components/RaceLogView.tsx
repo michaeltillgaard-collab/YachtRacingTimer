@@ -1,0 +1,532 @@
+import React, { useMemo, useState } from 'react';
+import { Download, Pencil, Plus, Trash2, Wind, X } from 'lucide-react';
+import { formatCompass, formatWindSpeed, type WindReading, type WindUnit } from '../hooks/useLocalWind';
+
+export interface RaceLogEntry {
+  id: string;
+  raceName: string;
+  date: string;
+  startTime: string;
+  startMode: 'fleet' | 'clock';
+  boatClass: string;
+  windSummary: string;
+  result: string;
+  notes: string;
+  createdAt: number;
+}
+
+interface RaceLogViewProps {
+  entries: RaceLogEntry[];
+  onSaveEntry: (entry: RaceLogEntry) => void;
+  onDeleteEntry: (id: string) => void;
+  currentWind: WindReading | null;
+  windUnit: WindUnit;
+  defaultStartMode: 'fleet' | 'clock';
+  defaultStartTime: string;
+  isDay: boolean;
+}
+
+const todayISO = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+export const RaceLogView: React.FC<RaceLogViewProps> = ({
+  entries,
+  onSaveEntry,
+  onDeleteEntry,
+  currentWind,
+  windUnit,
+  defaultStartMode,
+  defaultStartTime,
+  isDay,
+}) => {
+  const [formOpen, setFormOpen] = useState(entries.length === 0);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+
+  const [raceName, setRaceName] = useState('');
+  const [date, setDate] = useState(todayISO);
+  const [startTime, setStartTime] = useState(defaultStartTime);
+  const [startMode, setStartMode] = useState<'fleet' | 'clock'>(defaultStartMode);
+  const [boatClass, setBoatClass] = useState('');
+  const [windSummary, setWindSummary] = useState('');
+  const [result, setResult] = useState('');
+  const [notes, setNotes] = useState('');
+  const [formError, setFormError] = useState('');
+
+  const currentWindText = useMemo(() => {
+    if (!currentWind) return '';
+    const base = `${formatWindSpeed(currentWind.speedMs, windUnit)} ${formatCompass(
+      currentWind.directionDeg
+    )}`;
+    if (currentWind.gustsMs !== null) {
+      return `${base} (gust ${formatWindSpeed(currentWind.gustsMs, windUnit)})`;
+    }
+    return base;
+  }, [currentWind, windUnit]);
+
+  const resetForm = () => {
+    setEditingId(null);
+    setRaceName('');
+    setDate(todayISO());
+    setStartTime(defaultStartTime);
+    setStartMode(defaultStartMode);
+    setBoatClass('');
+    setWindSummary(currentWindText);
+    setResult('');
+    setNotes('');
+    setFormError('');
+  };
+
+  const openNewForm = () => {
+    resetForm();
+    setFormOpen(true);
+  };
+
+  const openEditForm = (entry: RaceLogEntry) => {
+    setEditingId(entry.id);
+    setRaceName(entry.raceName);
+    setDate(entry.date);
+    setStartTime(entry.startTime);
+    setStartMode(entry.startMode);
+    setBoatClass(entry.boatClass);
+    setWindSummary(entry.windSummary);
+    setResult(entry.result);
+    setNotes(entry.notes);
+    setFormError('');
+    setFormOpen(true);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedName = raceName.trim();
+    if (!trimmedName) {
+      setFormError('Please enter a regatta or race name.');
+      return;
+    }
+
+    const entry: RaceLogEntry = {
+      id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      raceName: trimmedName,
+      date: date || todayISO(),
+      startTime: startTime.trim(),
+      startMode,
+      boatClass: boatClass.trim(),
+      windSummary: windSummary.trim(),
+      result: result.trim(),
+      notes: notes.trim(),
+      createdAt: editingId
+        ? entries.find((item) => item.id === editingId)?.createdAt ?? Date.now()
+        : Date.now(),
+    };
+
+    onSaveEntry(entry);
+    setFormOpen(false);
+    resetForm();
+  };
+
+  const filteredEntries = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const sorted = [...entries].sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return b.createdAt - a.createdAt;
+    });
+    if (!q) return sorted;
+    return sorted.filter(
+      (item) =>
+        item.raceName.toLowerCase().includes(q) ||
+        item.boatClass.toLowerCase().includes(q) ||
+        item.windSummary.toLowerCase().includes(q) ||
+        item.result.toLowerCase().includes(q) ||
+        item.notes.toLowerCase().includes(q)
+    );
+  }, [entries, query]);
+
+  const handleExportCSV = () => {
+    if (entries.length === 0) return;
+    const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const headers = [
+      'Date',
+      'Race Name',
+      'Start Mode',
+      'Start Time',
+      'Boat / Class',
+      'Wind',
+      'Result',
+      'Notes',
+    ];
+    const rows = entries.map((r) =>
+      [
+        r.date,
+        r.raceName,
+        r.startMode === 'fleet' ? 'Fleet Start' : 'Staggered Start',
+        r.startTime,
+        r.boatClass,
+        r.windSummary,
+        r.result,
+        r.notes,
+      ]
+        .map(escape)
+        .join(',')
+    );
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `yachtracing-log-${todayISO()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const cardCls = isDay
+    ? 'border-slate-200 bg-white text-slate-900'
+    : 'border-neutral-800 bg-[#0d151b] text-white';
+  const inputCls = isDay
+    ? 'border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#dc2626]'
+    : 'border-neutral-700 bg-black text-white placeholder:text-neutral-500 focus:border-[#ff5a47]';
+  const mutedCls = isDay ? 'text-slate-600' : 'text-[#9a9a9a]';
+  const primaryBtnCls = isDay
+    ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
+    : 'border-[#ff5a47] bg-[#ff5a47] text-black active:bg-[#ff7a6b]';
+  const mutedBtnCls = isDay
+    ? 'border-slate-300 bg-white text-slate-700 active:bg-slate-100'
+    : 'border-neutral-700 bg-black text-neutral-300 active:bg-neutral-900';
+
+  return (
+    <main className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-y-auto px-4 pt-3 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:px-6">
+      {/* Header row */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+        <div>
+          <h1 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">Race Log</h1>
+          <p className={`m-0 mt-0.5 text-xs ${mutedCls}`}>
+            {entries.length === 0
+              ? 'Record race details, wind conditions, start times & tactics'
+              : `${entries.length} ${entries.length === 1 ? 'race' : 'races'} logged`}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {entries.length > 0 && (
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${mutedBtnCls}`}
+            >
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </button>
+          )}
+
+          {!formOpen && (
+            <button
+              type="button"
+              onClick={openNewForm}
+              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-bold transition ${primaryBtnCls}`}
+            >
+              <Plus className="h-4 w-4" />
+              New Race
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Add / Edit Race Form */}
+      {formOpen && (
+        <form
+          onSubmit={handleSubmit}
+          className={`mb-4 rounded-2xl border p-4 sm:p-5 ${cardCls}`}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="m-0 text-base font-bold">
+              {editingId ? 'Edit Race Entry' : 'New Race Entry'}
+            </h2>
+            <button
+              type="button"
+              onClick={() => {
+                setFormOpen(false);
+                resetForm();
+              }}
+              aria-label="Close race form"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border ${mutedBtnCls}`}
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                Regatta / Race name *
+              </label>
+              <input
+                type="text"
+                value={raceName}
+                onChange={(e) => {
+                  setRaceName(e.target.value);
+                  setFormError('');
+                }}
+                placeholder="e.g. Wednesday Club Race #4"
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div>
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>Date</label>
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div>
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                Start time (optional)
+              </label>
+              <input
+                type="text"
+                value={startTime}
+                onChange={(e) => setStartTime(e.target.value)}
+                placeholder="e.g. 18:15:00"
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm font-mono focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div>
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>Start mode</label>
+              <div
+                className={`grid grid-cols-2 gap-1 rounded-xl border p-1 ${
+                  isDay ? 'border-slate-300 bg-slate-100' : 'border-neutral-700 bg-black'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setStartMode('fleet')}
+                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                    startMode === 'fleet'
+                      ? isDay
+                        ? 'bg-[#dc2626] text-white'
+                        : 'bg-[#ff5a47] text-black'
+                      : mutedCls
+                  }`}
+                >
+                  Fleet Start
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setStartMode('clock')}
+                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                    startMode === 'clock'
+                      ? isDay
+                        ? 'bg-[#dc2626] text-white'
+                        : 'bg-[#ff5a47] text-black'
+                      : mutedCls
+                  }`}
+                >
+                  Staggered
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                Boat / Class (optional)
+              </label>
+              <input
+                type="text"
+                value={boatClass}
+                onChange={(e) => setBoatClass(e.target.value)}
+                placeholder="e.g. J/70, X-35, H-Boat"
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <label className={`text-xs font-medium ${mutedCls}`}>Wind conditions</label>
+                {currentWindText && (
+                  <button
+                    type="button"
+                    onClick={() => setWindSummary(currentWindText)}
+                    className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                      isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                    }`}
+                  >
+                    <Wind className="h-3 w-3" />
+                    Use live wind
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                value={windSummary}
+                onChange={(e) => setWindSummary(e.target.value)}
+                placeholder="e.g. 6.5 m/s NW (gust 8.2)"
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div>
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                Result / Position
+              </label>
+              <input
+                type="text"
+                value={result}
+                onChange={(e) => setResult(e.target.value)}
+                placeholder="e.g. 3 / 16"
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+                Course &amp; tactical notes
+              </label>
+              <textarea
+                rows={3}
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Favored end of line, current, sail choice, start execution..."
+                className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
+              />
+            </div>
+          </div>
+
+          {formError && (
+            <p role="alert" className="mt-2 mb-0 text-xs font-medium text-[#ff5a47]">
+              {formError}
+            </p>
+          )}
+
+          <div className="mt-4 flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setFormOpen(false);
+                resetForm();
+              }}
+              className={`min-h-[44px] rounded-xl border px-4 text-sm font-semibold ${mutedBtnCls}`}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className={`min-h-[44px] rounded-xl border px-5 text-sm font-bold ${primaryBtnCls}`}
+            >
+              {editingId ? 'Save Changes' : 'Save Race'}
+            </button>
+          </div>
+        </form>
+      )}
+
+      {/* Search filter when entries exist */}
+      {entries.length > 2 && (
+        <div className="mb-3">
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search race name, boat, wind, or notes..."
+            className={`w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none ${inputCls}`}
+          />
+        </div>
+      )}
+
+      {/* Race Entries List */}
+      {filteredEntries.length === 0 ? (
+        <div
+          className={`rounded-2xl border p-6 text-center text-sm ${cardCls} ${mutedCls}`}
+        >
+          {entries.length === 0
+            ? 'No races logged yet. Fill in the form above after your race.'
+            : 'No matching races found.'}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-3">
+          {filteredEntries.map((entry) => (
+            <article key={entry.id} className={`rounded-2xl border p-4 ${cardCls}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                    <h3 className="m-0 text-base font-bold leading-snug">{entry.raceName}</h3>
+                    {entry.result && (
+                      <span
+                        className={`font-mono text-xs font-bold ${
+                          isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                        }`}
+                      >
+                        {entry.result}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${mutedCls}`}>
+                    <span className="font-mono tabular-nums">{entry.date}</span>
+                    {entry.startTime && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">{entry.startTime}</span>
+                      </>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span>{entry.startMode === 'fleet' ? 'Fleet Start' : 'Staggered Start'}</span>
+                    {entry.boatClass && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{entry.boatClass}</span>
+                      </>
+                    )}
+                    {entry.windSummary && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{entry.windSummary}</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEditForm(entry)}
+                    aria-label={`Edit ${entry.raceName}`}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDeleteEntry(entry.id)}
+                    aria-label={`Delete ${entry.raceName}`}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              {entry.notes && (
+                <p
+                  className={`mt-2.5 mb-0 border-t pt-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                    isDay
+                      ? 'border-slate-200 text-slate-700'
+                      : 'border-neutral-800 text-neutral-300'
+                  }`}
+                >
+                  {entry.notes}
+                </p>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
+    </main>
+  );
+};
