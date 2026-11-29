@@ -1043,24 +1043,22 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => chooseMode('fleet')}
-                className={`flex min-h-[74px] items-center gap-4 rounded-2xl border-2 px-4 py-3 text-left transition sm:min-h-[82px] sm:px-5 ${primaryFillBtn}`}
+                className={`flex min-h-[74px] items-center gap-4 rounded-2xl border px-4 py-3 text-left transition sm:min-h-[82px] sm:px-5 ${primaryOutlineBtn}`}
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-                    isDay ? 'bg-white/20' : 'bg-black/15'
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                    isDay
+                      ? 'border-red-200 bg-red-50'
+                      : 'border-[#ff5a47]/40 bg-[#ff5a47]/10'
                   }`}
                 >
-                  <Flag className={`h-5 w-5 ${isDay ? 'text-white' : 'text-black'}`} />
+                  <Flag className={`h-5 w-5 ${isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'}`} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[1.08rem] font-bold leading-tight sm:text-[1.15rem]">
                     {t.fleetStartTitle(fleetMinutes)}
                   </div>
-                  <div
-                    className={`mt-0.5 text-[0.84rem] leading-snug ${
-                      isDay ? 'text-white/90' : 'text-black/80'
-                    }`}
-                  >
+                  <div className={`mt-0.5 text-[0.84rem] leading-snug ${mutedText}`}>
                     {t.fleetStartDesc}
                   </div>
                 </div>
