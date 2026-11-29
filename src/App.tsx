@@ -1083,7 +1083,7 @@ export default function App() {
                     </span>
                   </div>
                   <div className={`mt-0.5 text-[0.84rem] leading-snug ${mutedText}`}>
-                    Log regatta details, wind conditions, results &amp; notes
+                    Log race details, wind conditions, results &amp; notes
                   </div>
                 </div>
               </button>
