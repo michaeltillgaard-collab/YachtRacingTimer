@@ -1,15 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#000000" />
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M100 385 Q145 375 190 385 T280 385" fill="none" stroke="#5a0b07" stroke-width="10" />
-    <path d="M250 328 Q295 318 340 328 T395 328" fill="none" stroke="#5a0b07" stroke-width="10" />
-    <!-- Red Sailboat -->
-    <polygon points="100,332 292,354 268,380 116,366" fill="#ff2a1f" />
-    <polygon points="116,320 206,192 192,330" fill="#ff2a1f" />
-    <polygon points="214,226 276,342 204,332" fill="#ff2a1f" />
-    <!-- Green Sailboat -->
-    <polygon points="218,266 410,288 386,314 234,300" fill="#18ff4d" />
-    <polygon points="234,254 324,126 310,264" fill="#18ff4d" />
-    <polygon points="332,160 394,276 322,266" fill="#18ff4d" />
-  </g>
+  <defs>
+    <radialGradient id="oceanGlow" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#14242d" />
+      <stop offset="100%" stop-color="#070c10" />
+    </radialGradient>
+  </defs>
+
+  <!-- Deep Ocean Slate Canvas -->
+  <rect width="512" height="512" fill="url(#oceanGlow)" />
+
+  <!-- Subtle Outer Cardinal Dial Ticks (3, 6, 9) -->
+  <line x1="436" y1="256" x2="454" y2="256" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+  <line x1="256" y1="436" x2="256" y2="454" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+  <line x1="58" y1="256" x2="76" y2="256" stroke="#334155" stroke-width="7" stroke-linecap="round" />
+
+  <!-- Chronometer Track Ring -->
+  <circle cx="256" cy="256" r="168" fill="none" stroke="#1e313d" stroke-width="12" />
+
+  <!-- 5-Minute Countdown Arc -->
+  <path
+    d="M 299.5 93.7 A 168 168 0 1 1 137.2 137.2"
+    fill="none"
+    stroke="#ff5a47"
+    stroke-width="14"
+    stroke-linecap="round"
+  />
+
+  <!-- 12 O'Clock Start Gun Marker -->
+  <line x1="256" y1="68" x2="256" y2="102" stroke="#18ff4d" stroke-width="12" stroke-linecap="round" />
+
+  <!-- Racing Yacht Mark -->
+  <polygon points="252,138 172,294 252,294" fill="#ff5a47" />
+  <polygon points="268,170 268,294 342,294" fill="#f8fafc" />
+  <polygon points="154,310 360,310 330,342 174,342" fill="#ff5a47" />
 </svg>

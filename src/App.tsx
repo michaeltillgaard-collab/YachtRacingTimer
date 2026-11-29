@@ -78,10 +78,13 @@ function getDigitSizeClass(length: number): string {
   return 'text-[min(16.4vw,48vh)]';
 }
 
-const YachtLogoMark: React.FC<{ className?: string }> = ({ className = 'h-7 w-7' }) => (
+const YachtLogoMark: React.FC<{ className?: string; isDay?: boolean }> = ({
+  className = 'h-7 w-7',
+  isDay = false,
+}) => (
   <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-    <path d="M16 4L7 22h9V4z" fill="#ff5a47" />
-    <path d="M18 9l8 13h-8V9z" fill="#ff5a47" opacity="0.85" />
+    <path d="M15.5 4L6.5 22h9V4z" fill="#ff5a47" />
+    <path d="M17.5 9l8 13h-8V9z" fill={isDay ? '#0f172a' : '#f8fafc'} />
     <path d="M4 24h24l-3 4H7l-3-4z" fill="#ff5a47" />
   </svg>
 );
@@ -697,7 +700,7 @@ export default function App() {
         {isFrontPage ? (
           /* Front page brand lockup matching the screenshot */
           <div className="flex min-w-0 items-center gap-2.5">
-            <YachtLogoMark className="h-7 w-7 shrink-0" />
+            <YachtLogoMark className="h-7 w-7 shrink-0" isDay={isDay} />
             <div className="min-w-0">
               <div
                 className={`truncate text-base leading-tight font-bold tracking-tight sm:text-lg ${
