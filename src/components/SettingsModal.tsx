@@ -1,5 +1,5 @@
-import React from 'react';
-import { Flag, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, BookOpen, Flag, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 
 export type DisplayTheme = 'night' | 'day';
@@ -20,6 +20,34 @@ interface SettingsModalProps {
   onChangeTheme: (theme: DisplayTheme) => void;
 }
 
+const APP_GUIDE_STEPS = [
+  {
+    num: '01.',
+    title: 'Fleet Start & Live Sync',
+    body: 'Choose 5:00, 4:00, or 3:00 and tap START NOW on the warning signal. If you started slightly late, tap Sync 4:00 or Sync 1:00 during the countdown to snap cleanly to the next flag signal.',
+  },
+  {
+    num: '02.',
+    title: 'Staggered Start (Clock time)',
+    body: 'For pursuit or staggered starts, enter your assigned hh:mm:ss start time and tap Start countdown. The timer counts down accurately to your boat’s exact clock time.',
+  },
+  {
+    num: '03.',
+    title: 'Sound, Screen Wake Lock & Live Wind',
+    body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock phone audio, and tap Screen to keep the display awake. Live wind speed, gusts, and direction update automatically via GPS.',
+  },
+  {
+    num: '04.',
+    title: 'Start Window & Hold to Cancel',
+    body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. Press and hold Hold to cancel for ~1 second to stop safely without accidental taps.',
+  },
+  {
+    num: '05.',
+    title: 'Race Log, Start Guide & Offline PWA',
+    body: 'Save regatta notes, wind snapshots, and results in Race Log (with CSV export), review RRS Rule 26 flags in Start Guide, and install the app to your home screen for reliable offline use on the water.',
+  },
+] as const;
+
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   onClose,
@@ -35,6 +63,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   theme,
   onChangeTheme,
 }) => {
+  const [showGuide, setShowGuide] = useState(false);
+
+  useEffect(() => {
+    if (!open) setShowGuide(false);
+  }, [open]);
+
   if (!open) return null;
 
   const isDay = theme === 'day';
@@ -55,18 +89,37 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border shadow-2xl ${panelCls}`}
+        className={`max-h-[90dvh] w-full overflow-y-auto rounded-2xl border shadow-2xl ${
+          showGuide ? 'max-w-xl' : 'max-w-lg'
+        } ${panelCls}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className={`flex items-center justify-between border-b px-4 py-3.5 ${dividerCls}`}>
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#18ff4d]/40 bg-[#18ff4d]/10 text-[#18ff4d]">
-              <Flag className="h-4 w-4" />
-            </div>
+            {showGuide ? (
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                aria-label="Back to setup"
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border ${btnMutedCls}`}
+              >
+                <ArrowLeft className="h-4 w-4" />
+              </button>
+            ) : (
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#18ff4d]/40 bg-[#18ff4d]/10 text-[#18ff4d]">
+                <Flag className="h-4 w-4" />
+              </div>
+            )}
             <div>
-              <h2 className="m-0 text-base font-bold leading-tight">YachtRacing Timer</h2>
-              <p className={`m-0 text-xs ${subCls}`}>Timer, sound, wind &amp; display setup</p>
+              <h2 className="m-0 text-base font-bold leading-tight">
+                {showGuide ? 'App Guide' : 'YachtRacing Timer'}
+              </h2>
+              <p className={`m-0 text-xs ${subCls}`}>
+                {showGuide
+                  ? 'How to use timers, sync & race tools'
+                  : 'Timer, sound, wind & display setup'}
+              </p>
             </div>
           </div>
 
@@ -80,7 +133,45 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        {/* Rows */}
+        {showGuide ? (
+          <div className={`divide-y px-4 ${dividerCls}`}>
+            {APP_GUIDE_STEPS.map((step) => (
+              <div key={step.num} className="py-3.5">
+                <div className="flex items-baseline gap-2">
+                  <span
+                    className={`font-mono text-xs font-bold tabular-nums ${
+                      isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                    }`}
+                  >
+                    {step.num}
+                  </span>
+                  <h3 className="m-0 text-sm font-bold">{step.title}</h3>
+                </div>
+                <p className={`mt-1 mb-0 text-xs leading-relaxed sm:text-[13px] ${subCls}`}>
+                  {step.body}
+                </p>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-3 py-3.5">
+              <button
+                type="button"
+                onClick={() => setShowGuide(false)}
+                className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${btnMutedCls}`}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to setup
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex min-h-[40px] items-center rounded-xl bg-[#22c55e] px-4 py-2 text-xs font-bold text-black"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        ) : (
+        /* Rows */
         <div className={`divide-y px-4 ${dividerCls}`}>
           {/* Fleet countdown */}
           <div className="flex items-center justify-between gap-4 py-3.5">
@@ -242,7 +333,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
           </div>
+
+          {/* App Guide */}
+          <div className="flex items-center justify-between gap-4 py-3.5">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold">App guide</div>
+              <div className={`text-xs ${subCls}`}>
+                Short walkthrough of timers, live sync &amp; tools.
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowGuide(true)}
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+            >
+              <BookOpen className="h-3.5 w-3.5" />
+              Open guide
+            </button>
+          </div>
         </div>
+        )}
       </div>
     </div>
   );
