@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   BookOpen,
   Clock,
+  Compass,
   Flag,
   Maximize2,
   Minimize2,
@@ -16,11 +17,12 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RaceLogView, type RaceLogEntry } from './components/RaceLogView';
 import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
+import { StartGuideView } from './components/StartGuideView';
 import { WindBadge } from './components/WindBadge';
 import { useLocalWind, type WindUnit } from './hooks/useLocalWind';
 
 type StartMode = 'fleet' | 'clock';
-type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log';
+type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
 
 const START_SHOWN_MS = 5000;
 const BEEP_LAST_SEC = 5;
@@ -1065,7 +1067,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSetupScreen('race-log')}
-                className={`flex min-h-[70px] items-center gap-4 rounded-2xl border px-4 py-3 text-left transition md:col-span-2 sm:min-h-[76px] sm:px-5 ${primaryOutlineBtn}`}
+                className={`flex min-h-[66px] items-center gap-4 rounded-2xl border px-4 py-2.5 text-left transition md:col-span-2 sm:min-h-[72px] sm:px-5 ${primaryOutlineBtn}`}
               >
                 <div
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
@@ -1078,7 +1080,7 @@ export default function App() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-[1.08rem] font-bold leading-tight sm:text-[1.15rem]">
+                    <span className="text-[1.06rem] font-bold leading-tight sm:text-[1.12rem]">
                       Race Log
                     </span>
                     <span className={`font-mono text-xs tabular-nums ${mutedText}`}>
@@ -1089,8 +1091,32 @@ export default function App() {
                           }`}
                     </span>
                   </div>
-                  <div className={`mt-0.5 text-[0.84rem] leading-snug ${mutedText}`}>
+                  <div className={`mt-0.5 text-[0.83rem] leading-snug ${mutedText}`}>
                     Log race details, wind conditions, results &amp; notes
+                  </div>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSetupScreen('start-guide')}
+                className={`flex min-h-[66px] items-center gap-4 rounded-2xl border px-4 py-2.5 text-left transition md:col-span-2 sm:min-h-[72px] sm:px-5 ${primaryOutlineBtn}`}
+              >
+                <div
+                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
+                    isDay
+                      ? 'border-slate-200 bg-slate-100'
+                      : 'border-neutral-700 bg-neutral-900'
+                  }`}
+                >
+                  <Compass className={`h-5 w-5 ${isDay ? 'text-slate-700' : 'text-slate-200'}`} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-[1.06rem] font-bold leading-tight sm:text-[1.12rem]">
+                    Start Guide
+                  </div>
+                  <div className={`mt-0.5 text-[0.83rem] leading-snug ${mutedText}`}>
+                    Rule 26 start signals, flags &amp; RRS starting rules
                   </div>
                 </div>
               </button>
@@ -1110,6 +1136,8 @@ export default function App() {
           }
           isDay={isDay}
         />
+      ) : setupScreen === 'start-guide' ? (
+        <StartGuideView onBackToTimer={() => setSetupScreen('choose')} isDay={isDay} />
       ) : setupScreen === 'fleet-setup' ? (
         /* Screen 2: Fleet Start (5-4-1-0 Committee Boat Signal) */
         <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
