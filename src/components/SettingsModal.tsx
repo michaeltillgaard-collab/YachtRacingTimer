@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Flag, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
@@ -49,12 +49,67 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
+  const [pullDown, setPullDown] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{
+    x: number;
+    y: number;
+    t: number;
+    atTop: boolean;
+  } | null>(null);
 
   useEffect(() => {
-    if (!open) setShowGuide(false);
+    if (!open) {
+      setShowGuide(false);
+      setPullDown(false);
+    }
   }, [open]);
 
   if (!open) return null;
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    const scrollTop = panelRef.current?.scrollTop ?? 0;
+    touchRef.current = {
+      x: e.touches[0].clientX,
+      y: e.touches[0].clientY,
+      t: Date.now(),
+      atTop: scrollTop <= 2,
+    };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchRef.current || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - touchRef.current.x;
+    const dy = e.touches[0].clientY - touchRef.current.y;
+    if (touchRef.current.atTop && dy > 28 && dy > Math.abs(dx) * 1.4) {
+      setPullDown(true);
+    } else if (dy <= 10) {
+      setPullDown(false);
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchRef.current || e.changedTouches.length === 0) {
+      setPullDown(false);
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - touchRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchRef.current.y;
+    const dt = Date.now() - touchRef.current.t;
+    const wasAtTop = touchRef.current.atTop;
+    touchRef.current = null;
+    setPullDown(false);
+
+    if (showGuide && dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.35 && dt < 500) {
+      setShowGuide(false);
+      return;
+    }
+
+    if (wasAtTop && dy > 75 && dy > Math.abs(dx) * 1.35) {
+      onClose();
+    }
+  };
 
   const isDay = theme === 'day';
   const overlayCls = isDay ? 'bg-slate-900/50' : 'bg-black/80';
@@ -72,15 +127,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 ${overlayCls}`}
+      className={`fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-5 ${overlayCls}`}
       onClick={onClose}
     >
       <div
-        className={`max-h-[90dvh] w-full overflow-y-auto rounded-2xl border shadow-2xl ${
-          showGuide ? 'max-w-xl' : 'max-w-lg'
-        } ${panelCls}`}
+        ref={panelRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className={`animate-sheet-up max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border shadow-2xl transition-transform duration-150 sm:rounded-2xl ${
+          pullDown ? 'translate-y-4' : 'translate-y-0'
+        } ${showGuide ? 'max-w-xl' : 'max-w-lg'} ${panelCls}`}
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="flex justify-center pt-2 pb-0.5 sm:hidden" aria-hidden="true">
+          <span
+            className={`h-1 w-10 rounded-full ${isDay ? 'bg-slate-300' : 'bg-neutral-700'}`}
+          />
+        </div>
         {/* Header */}
         <div className={`flex items-center justify-between border-b px-4 py-3.5 ${dividerCls}`}>
           <div className="flex items-center gap-3">

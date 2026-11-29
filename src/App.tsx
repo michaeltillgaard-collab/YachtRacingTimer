@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Compass,
   Flag,
@@ -187,6 +189,8 @@ export default function App() {
   });
 
   const [setupScreen, setSetupScreen] = useState<SetupScreen>('choose');
+  const [navDirection, setNavDirection] = useState<'forward' | 'back' | null>(null);
+  const [swipeBucket, setSwipeBucket] = useState<-3 | -2 | -1 | 0 | 1 | 2 | 3>(0);
 
   const [raceLogEntries, setRaceLogEntries] = useState<RaceLogEntry[]>(() => {
     try {
@@ -251,6 +255,15 @@ export default function App() {
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastFleetTriggerRef = useRef<number>(0);
+  const swipeRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    locked: 'horizontal' | 'vertical' | null;
+    canBack: boolean;
+    canForward: boolean;
+  } | null>(null);
+  const suppressClickUntilRef = useRef<number>(0);
 
   const isDay = theme === 'day';
   const isFrontPage = target === null && setupScreen === 'choose';
@@ -562,12 +575,105 @@ export default function App() {
     setSetupScreen(activeMode === 'fleet' ? 'fleet-setup' : 'clock-setup');
   }, [activeMode, stopAllAudio]);
 
+  const navigateTo = useCallback((screen: SetupScreen, direction: 'forward' | 'back') => {
+    setNavDirection(direction);
+    setSwipeBucket(0);
+    setSetupScreen(screen);
+  }, []);
+
   const chooseMode = (mode: StartMode) => {
+    if (Date.now() < suppressClickUntilRef.current) return;
     ensureAudioReady();
     setError(null);
     setActiveMode(mode);
     saveStorage(STORE.mode, mode);
-    setSetupScreen(mode === 'fleet' ? 'fleet-setup' : 'clock-setup');
+    navigateTo(mode === 'fleet' ? 'fleet-setup' : 'clock-setup', 'forward');
+  };
+
+  const handleScreenTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (target !== null || settingsOpen || e.touches.length !== 1) return;
+    const targetEl = e.target as HTMLElement | null;
+    if (targetEl?.closest('input, textarea, select, [data-no-swipe]')) return;
+
+    swipeRef.current = {
+      startX: e.touches[0].clientX,
+      startY: e.touches[0].clientY,
+      startTime: Date.now(),
+      locked: null,
+      canBack: setupScreen !== 'choose',
+      canForward: setupScreen === 'choose',
+    };
+  };
+
+  const handleScreenTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const state = swipeRef.current;
+    if (!state || e.touches.length !== 1) return;
+
+    const dx = e.touches[0].clientX - state.startX;
+    const dy = e.touches[0].clientY - state.startY;
+
+    if (state.locked === null) {
+      if (Math.abs(dy) > 12 && Math.abs(dy) >= Math.abs(dx)) {
+        state.locked = 'vertical';
+        setSwipeBucket(0);
+        return;
+      }
+      if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+        if ((dx > 0 && state.canBack) || (dx < 0 && state.canForward)) {
+          state.locked = 'horizontal';
+        } else {
+          state.locked = 'vertical';
+          setSwipeBucket(0);
+          return;
+        }
+      } else {
+        return;
+      }
+    }
+
+    if (state.locked !== 'horizontal') return;
+
+    if (dx > 0 && state.canBack) {
+      const next: 1 | 2 | 3 = dx >= 72 ? 3 : dx >= 40 ? 2 : 1;
+      setSwipeBucket(next);
+    } else if (dx < 0 && state.canForward) {
+      const adx = -dx;
+      const next: -1 | -2 | -3 = adx >= 72 ? -3 : adx >= 40 ? -2 : -1;
+      setSwipeBucket(next);
+    } else {
+      setSwipeBucket(0);
+    }
+  };
+
+  const handleScreenTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const state = swipeRef.current;
+    swipeRef.current = null;
+    setSwipeBucket(0);
+
+    if (!state || state.locked !== 'horizontal' || e.changedTouches.length === 0) return;
+
+    const dx = e.changedTouches[0].clientX - state.startX;
+    const dy = e.changedTouches[0].clientY - state.startY;
+    const elapsed = Date.now() - state.startTime;
+
+    if (Math.abs(dx) <= Math.abs(dy) * 1.2) return;
+
+    const passedThreshold = Math.abs(dx) >= 72 || (Math.abs(dx) >= 42 && elapsed < 260);
+    if (!passedThreshold) return;
+
+    suppressClickUntilRef.current = Date.now() + 260;
+
+    if (dx > 0 && state.canBack) {
+      navigateTo('choose', 'back');
+    } else if (dx < 0 && state.canForward) {
+      ensureAudioReady();
+      navigateTo(activeMode === 'fleet' ? 'fleet-setup' : 'clock-setup', 'forward');
+    }
+  };
+
+  const handleScreenTouchCancel = () => {
+    swipeRef.current = null;
+    setSwipeBucket(0);
   };
 
   const handleFieldFocus = (idx: 0 | 1 | 2, el: HTMLInputElement) => {
@@ -743,7 +849,7 @@ export default function App() {
             {target === null && (
               <button
                 type="button"
-                onClick={() => setSetupScreen('choose')}
+                onClick={() => navigateTo('choose', 'back')}
                 aria-label={t.backToSelectionAria}
                 title={t.backToSelectionTitle}
                 className={`inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2 transition sm:px-2.5 ${iconBtnCls}`}
@@ -948,7 +1054,67 @@ export default function App() {
             </button>
           </div>
         </main>
-      ) : setupScreen === 'choose' ? (
+      ) : (
+        <div
+          key={setupScreen}
+          onTouchStart={handleScreenTouchStart}
+          onTouchMove={handleScreenTouchMove}
+          onTouchEnd={handleScreenTouchEnd}
+          onTouchCancel={handleScreenTouchCancel}
+          className={`relative flex min-h-0 flex-1 flex-col transition-transform duration-150 ease-out ${
+            swipeBucket === 3
+              ? 'translate-x-12'
+              : swipeBucket === 2
+              ? 'translate-x-7'
+              : swipeBucket === 1
+              ? 'translate-x-3'
+              : swipeBucket === -3
+              ? '-translate-x-12'
+              : swipeBucket === -2
+              ? '-translate-x-7'
+              : swipeBucket === -1
+              ? '-translate-x-3'
+              : navDirection === 'forward'
+              ? 'animate-slide-right'
+              : navDirection === 'back'
+              ? 'animate-slide-left'
+              : ''
+          }`}
+        >
+          {swipeBucket > 0 && (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none fixed top-1/2 left-2.5 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-lg transition ${
+                swipeBucket === 3
+                  ? isDay
+                    ? 'border-[#dc2626] bg-[#dc2626] text-white'
+                    : 'border-[#ff5a47] bg-[#ff5a47] text-black'
+                  : isDay
+                  ? 'border-slate-300 bg-white/95 text-slate-700'
+                  : 'border-neutral-700 bg-[#0d151b]/95 text-neutral-200'
+              }`}
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </div>
+          )}
+          {swipeBucket < 0 && (
+            <div
+              aria-hidden="true"
+              className={`pointer-events-none fixed top-1/2 right-2.5 z-40 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border shadow-lg transition ${
+                swipeBucket === -3
+                  ? isDay
+                    ? 'border-[#dc2626] bg-[#dc2626] text-white'
+                    : 'border-[#ff5a47] bg-[#ff5a47] text-black'
+                  : isDay
+                  ? 'border-slate-300 bg-white/95 text-slate-700'
+                  : 'border-neutral-700 bg-[#0d151b]/95 text-neutral-200'
+              }`}
+            >
+              <ChevronRight className="h-5 w-5" />
+            </div>
+          )}
+
+          {setupScreen === 'choose' ? (
         /* Screen 1: YachtRacing Timer Editorial Front Page */
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
           {/* Compact Hero Banner */}
@@ -1090,7 +1256,10 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setSetupScreen('race-log')}
+                onClick={() => {
+                  if (Date.now() < suppressClickUntilRef.current) return;
+                  navigateTo('race-log', 'forward');
+                }}
                 className={`flex min-h-[66px] items-center gap-4 rounded-2xl border px-4 py-2.5 text-left transition md:col-span-2 sm:min-h-[72px] sm:px-5 ${primaryOutlineBtn}`}
               >
                 <div
@@ -1119,7 +1288,10 @@ export default function App() {
 
               <button
                 type="button"
-                onClick={() => setSetupScreen('start-guide')}
+                onClick={() => {
+                  if (Date.now() < suppressClickUntilRef.current) return;
+                  navigateTo('start-guide', 'forward');
+                }}
                 className={`flex min-h-[66px] items-center gap-4 rounded-2xl border px-4 py-2.5 text-left transition md:col-span-2 sm:min-h-[72px] sm:px-5 ${primaryOutlineBtn}`}
               >
                 <div
@@ -1167,7 +1339,7 @@ export default function App() {
           t={t}
         />
       ) : setupScreen === 'start-guide' ? (
-        <StartGuideView onBackToTimer={() => setSetupScreen('choose')} isDay={isDay} t={t} />
+        <StartGuideView onBackToTimer={() => navigateTo('choose', 'back')} isDay={isDay} t={t} />
       ) : setupScreen === 'fleet-setup' ? (
         /* Screen 2: Fleet Start (5-4-1-0 Committee Boat Signal) */
         <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
@@ -1222,6 +1394,7 @@ export default function App() {
 
             <button
               type="button"
+              data-no-swipe="true"
               onPointerDown={() => startFleetCountdown(fleetMinutes)}
               onClick={() => startFleetCountdown(fleetMinutes)}
               className={`min-h-[82px] rounded-2xl border-2 px-5 text-[1.45rem] font-extrabold tracking-wide sm:min-h-[72px] sm:text-[1.55rem] md:min-h-[88px] ${
@@ -1350,6 +1523,8 @@ export default function App() {
             </button>
           </div>
         </main>
+          )}
+        </div>
       )}
 
       <SettingsModal
