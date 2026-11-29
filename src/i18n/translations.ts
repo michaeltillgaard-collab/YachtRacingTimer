@@ -202,6 +202,18 @@ export interface Translations {
   sgWeatherTitle: string;
   sgWeatherLead: string;
   sgWeatherBody: string;
+
+  // GPS Start Line Ping
+  startLineGpsLabel: string;
+  lineReadyMeters: (meters: number) => string;
+  lineNotPinned: string;
+  pingBoatBtn: string;
+  pingPinBtn: string;
+  clearLineAria: string;
+  lineTooShort: string;
+  lineDistMeters: (meters: number) => string;
+  lineOcsMeters: (meters: number) => string;
+  lineAcquiringGps: (meters: number) => string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -531,6 +543,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
     sgWeatherBody:
       'Local wind speed, gusts, and direction at 10 m height are fetched for your GPS position and automatically use the best regional model available (such as DMI HARMONIE in Denmark, DWD ICON in Europe, or ECMWF), refreshing every 5 minutes.',
+
+    startLineGpsLabel: 'Start line (GPS)',
+    lineReadyMeters: (meters) => `Line ready · ${meters} m`,
+    lineNotPinned: 'Optional',
+    pingBoatBtn: 'Ping Boat',
+    pingPinBtn: 'Ping Pin',
+    clearLineAria: 'Clear pinged start line',
+    lineTooShort: 'Points too close',
+    lineDistMeters: (meters) => `${meters} m to line`,
+    lineOcsMeters: (meters) => `OCS +${meters} m`,
+    lineAcquiringGps: (meters) => `Line ${meters} m · Acquiring GPS…`,
   },
 
   da: {
@@ -859,6 +882,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
     sgWeatherBody:
       'Lokal vindhastighed, vindstød og vindretning i 10 meters højde hentes ud fra din GPS-position via den bedst egnede regionale vejrmodel (f.eks. DMI HARMONIE i Danmark, DWD ICON i Europa eller ECMWF) og opdateres automatisk hvert 5. minut.',
+
+    startLineGpsLabel: 'Startlinje (GPS)',
+    lineReadyMeters: (meters) => `Linje klar · ${meters} m`,
+    lineNotPinned: 'Valgfri',
+    pingBoatBtn: 'Ping Båd',
+    pingPinBtn: 'Ping Læmærke',
+    clearLineAria: 'Ryd pinget startlinje',
+    lineTooShort: 'Punkter for tæt på hinanden',
+    lineDistMeters: (meters) => `${meters} m til linje`,
+    lineOcsMeters: (meters) => `OCS +${meters} m`,
+    lineAcquiringGps: (meters) => `Linje ${meters} m · Søger GPS…`,
   },
 
   de: {
@@ -1187,6 +1221,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     sgWeatherLead: 'Open-Meteo (api.open-meteo.com).',
     sgWeatherBody:
       'Lokale Windgeschwindigkeit, Böen und Windrichtung in 10 m Höhe werden per GPS-Position über das jeweils beste Regionalmodell (z. B. DWD ICON in Europa, DMI HARMONIE in Dänemark oder ECMWF) abgerufen und alle 5 Minuten aktualisiert.',
+
+    startLineGpsLabel: 'Startlinie (GPS)',
+    lineReadyMeters: (meters) => `Linie bereit · ${meters} m`,
+    lineNotPinned: 'Optional',
+    pingBoatBtn: 'Ping Schiff',
+    pingPinBtn: 'Ping Tonne',
+    clearLineAria: 'Startlinie löschen',
+    lineTooShort: 'Punkte zu nah beieinander',
+    lineDistMeters: (meters) => `${meters} m zur Linie`,
+    lineOcsMeters: (meters) => `OCS +${meters} m`,
+    lineAcquiringGps: (meters) => `Linie ${meters} m · GPS wird gesucht…`,
   },
 };
 

@@ -20,8 +20,10 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
 import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
 import { StartGuideView } from './components/StartGuideView';
+import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
+import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
 
 type StartMode = 'fleet' | 'clock';
@@ -257,6 +259,10 @@ export default function App() {
   const [heroLoaded, setHeroLoaded] = useState(true);
 
   const { wind, loading: windLoading, statusError: windError, refreshWind } = useLocalWind();
+  const linePing = useStartLinePing(
+    target !== null && target > countdownNowMs,
+    wind?.directionDeg ?? null
+  );
 
   const hourRef = useRef<HTMLInputElement>(null);
   const minuteRef = useRef<HTMLInputElement>(null);
@@ -1089,6 +1095,34 @@ export default function App() {
               >
                 {displayText}
               </div>
+              {remainingMs > 0 && linePing.lineReady && (
+                <div
+                  className={`mt-2 text-center font-mono text-sm tabular-nums sm:text-base ${
+                    linePing.telemetry?.isOcs ? `font-bold ${warnText}` : `font-medium ${mutedText}`
+                  }`}
+                >
+                  {linePing.telemetry ? (
+                    linePing.telemetry.isOcs ? (
+                      <>
+                        {t.lineOcsMeters(linePing.telemetry.distanceM)}
+                        {linePing.telemetry.speedKn !== null
+                          ? ` · ${linePing.telemetry.speedKn.toFixed(1)} kn`
+                          : ''}
+                      </>
+                    ) : (
+                      <>
+                        {t.lineDistMeters(linePing.telemetry.distanceM)}
+                        {linePing.telemetry.etaSec !== null ? ` · ~${linePing.telemetry.etaSec}s` : ''}
+                        {linePing.telemetry.speedKn !== null
+                          ? ` @ ${linePing.telemetry.speedKn.toFixed(1)} kn`
+                          : ''}
+                      </>
+                    )
+                  ) : linePing.lineLengthM !== null ? (
+                    t.lineAcquiringGps(linePing.lineLengthM)
+                  ) : null}
+                </div>
+              )}
             </div>
           </div>
 
@@ -1519,6 +1553,20 @@ export default function App() {
             <p className={`m-0 text-center text-[0.82rem] leading-[1.35] ${mutedText}`}>
               {t.fleetHelperText}
             </p>
+
+            <StartLinePingBar
+              boatEnd={linePing.boatEnd}
+              pinEnd={linePing.pinEnd}
+              lineLengthM={linePing.lineLengthM}
+              lineReady={linePing.lineReady}
+              pinging={linePing.pinging}
+              pingError={linePing.pingError}
+              onPingBoat={linePing.pingBoat}
+              onPingPin={linePing.pingPin}
+              onClearLine={linePing.clearLine}
+              isDay={isDay}
+              t={t}
+            />
           </div>
         </main>
       ) : (
@@ -1655,6 +1703,20 @@ export default function App() {
             >
               {t.startCountdownBtn}
             </button>
+
+            <StartLinePingBar
+              boatEnd={linePing.boatEnd}
+              pinEnd={linePing.pinEnd}
+              lineLengthM={linePing.lineLengthM}
+              lineReady={linePing.lineReady}
+              pinging={linePing.pinging}
+              pingError={linePing.pingError}
+              onPingBoat={linePing.pingBoat}
+              onPingPin={linePing.pingPin}
+              onClearLine={linePing.clearLine}
+              isDay={isDay}
+              t={t}
+            />
           </div>
         </main>
           )}
