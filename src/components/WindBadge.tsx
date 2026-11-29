@@ -1,19 +1,22 @@
 import React from 'react';
 import { RefreshCw, Wind } from 'lucide-react';
 import {
-  formatCompass,
   formatWindSpeed,
+  type WindErrorCode,
   type WindReading,
   type WindUnit,
 } from '../hooks/useLocalWind';
+import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
 
 interface WindBadgeProps {
   wind: WindReading | null;
   unit: WindUnit;
   loading: boolean;
-  statusError: string | null;
+  statusError: WindErrorCode | null;
   onRefresh: () => void;
   isDay: boolean;
+  lang: Language;
+  t: Translations;
 }
 
 export const WindBadge: React.FC<WindBadgeProps> = ({
@@ -23,6 +26,8 @@ export const WindBadge: React.FC<WindBadgeProps> = ({
   statusError,
   onRefresh,
   isDay,
+  lang,
+  t,
 }) => {
   const cardCls = isDay
     ? 'border-slate-300 bg-white text-slate-900'
@@ -30,11 +35,24 @@ export const WindBadge: React.FC<WindBadgeProps> = ({
   const mutedCls = isDay ? 'text-slate-500' : 'text-[#9a9a9a]';
   const accentCls = isDay ? 'text-[#dc2626]' : 'text-[#ff2a1f]';
 
+  const errorText =
+    statusError === 'gps-unsupported'
+      ? t.gpsUnsupported
+      : statusError === 'wind-unavailable'
+      ? t.windUnavailable
+      : statusError === 'offline'
+      ? t.offlineLabel
+      : statusError === 'location-denied'
+      ? t.allowLocation
+      : statusError === 'location-unavailable'
+      ? t.locationUnavailable
+      : null;
+
   return (
     <button
       type="button"
       onClick={onRefresh}
-      aria-label="Refresh local wind speed"
+      aria-label={t.refreshWindAria}
       className={`flex w-full items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2 text-left transition active:opacity-80 ${cardCls}`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
@@ -46,7 +64,7 @@ export const WindBadge: React.FC<WindBadgeProps> = ({
             </span>
             {wind.gustsMs !== null && (
               <span className={`font-mono text-xs tabular-nums ${mutedCls}`}>
-                gust {formatWindSpeed(wind.gustsMs, unit)}
+                {t.gustLabel} {formatWindSpeed(wind.gustsMs, unit)}
               </span>
             )}
             <span className={`inline-flex items-center gap-1 text-xs font-medium ${mutedCls}`}>
@@ -66,12 +84,12 @@ export const WindBadge: React.FC<WindBadgeProps> = ({
                   />
                 </g>
               </svg>
-              {formatCompass(wind.directionDeg)} {Math.round(wind.directionDeg)}°
+              {formatCompassLocalized(wind.directionDeg, lang)} {Math.round(wind.directionDeg)}°
             </span>
           </div>
         ) : (
           <span className={`text-xs ${mutedCls}`}>
-            {loading ? 'Fetching local wind…' : statusError || 'Tap for local wind'}
+            {loading ? t.fetchingWind : errorText || t.tapForWind}
           </span>
         )}
       </div>

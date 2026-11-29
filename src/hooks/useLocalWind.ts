@@ -47,14 +47,21 @@ export function formatCompass(deg: number): string {
   return dirs[Math.round((((deg % 360) + 360) % 360) / 22.5) % 16];
 }
 
+export type WindErrorCode =
+  | 'gps-unsupported'
+  | 'wind-unavailable'
+  | 'offline'
+  | 'location-denied'
+  | 'location-unavailable';
+
 export function useLocalWind() {
   const [wind, setWind] = useState<WindReading | null>(() => loadCachedWind());
   const [loading, setLoading] = useState(false);
-  const [statusError, setStatusError] = useState<string | null>(null);
+  const [statusError, setStatusError] = useState<WindErrorCode | null>(null);
 
   const fetchWind = useCallback(() => {
     if (!('geolocation' in navigator)) {
-      setStatusError('GPS unsupported');
+      setStatusError('gps-unsupported');
       return;
     }
 
@@ -96,7 +103,7 @@ export function useLocalWind() {
           saveCachedWind(reading);
           setStatusError(null);
         } catch {
-          setStatusError(navigator.onLine ? 'Wind unavailable' : 'Offline');
+          setStatusError(navigator.onLine ? 'wind-unavailable' : 'offline');
         } finally {
           setLoading(false);
         }
@@ -104,9 +111,9 @@ export function useLocalWind() {
       (err) => {
         setLoading(false);
         if (err.code === err.PERMISSION_DENIED) {
-          setStatusError('Tap to allow location');
+          setStatusError('location-denied');
         } else {
-          setStatusError('Location unavailable');
+          setStatusError('location-unavailable');
         }
       },
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 180000 }

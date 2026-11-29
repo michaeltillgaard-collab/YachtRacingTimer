@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, Flag, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
+import type { Language, Translations } from '../i18n/translations';
 
 export type DisplayTheme = 'night' | 'day';
 
@@ -18,35 +19,16 @@ interface SettingsModalProps {
   onChangeWindUnit: (unit: WindUnit) => void;
   theme: DisplayTheme;
   onChangeTheme: (theme: DisplayTheme) => void;
+  lang: Language;
+  onChangeLanguage: (lang: Language) => void;
+  t: Translations;
 }
 
-const APP_GUIDE_STEPS = [
-  {
-    num: '01.',
-    title: 'Fleet Start & Live Sync',
-    body: 'Choose 5:00, 4:00, or 3:00 and tap START NOW on the warning signal. If you started slightly late, tap Sync 4:00 or Sync 1:00 during the countdown to snap cleanly to the next flag signal.',
-  },
-  {
-    num: '02.',
-    title: 'Staggered Start (Clock time)',
-    body: 'For pursuit or staggered starts, enter your assigned hh:mm:ss start time and tap Start countdown. The timer counts down accurately to your boat’s exact clock time.',
-  },
-  {
-    num: '03.',
-    title: 'Sound, Screen Wake Lock & Live Wind',
-    body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock phone audio, and tap Screen to keep the display awake. Live wind speed, gusts, and direction update automatically via GPS.',
-  },
-  {
-    num: '04.',
-    title: 'Start Window & Hold to Cancel',
-    body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. Press and hold Hold to cancel for ~1 second to stop safely without accidental taps.',
-  },
-  {
-    num: '05.',
-    title: 'Race Log, Start Guide & Offline PWA',
-    body: 'Save regatta notes, wind snapshots, and results in Race Log (with CSV export), review RRS Rule 26 flags in Start Guide, and install the app to your home screen for reliable offline use on the water.',
-  },
-] as const;
+const LANGUAGES: Array<{ code: Language; short: string; label: string }> = [
+  { code: 'en', short: 'EN', label: 'English' },
+  { code: 'da', short: 'DA', label: 'Dansk' },
+  { code: 'de', short: 'DE', label: 'Deutsch' },
+];
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
@@ -62,6 +44,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeWindUnit,
   theme,
   onChangeTheme,
+  lang,
+  onChangeLanguage,
+  t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
 
@@ -76,7 +61,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const panelCls = isDay
     ? 'border-slate-300 bg-white text-slate-900'
     : 'border-neutral-800 bg-[#0b0f10] text-neutral-100';
-  const dividerCls = isDay ? 'divide-slate-200 border-slate-200' : 'divide-neutral-800/80 border-neutral-800';
+  const dividerCls = isDay
+    ? 'divide-slate-200 border-slate-200'
+    : 'divide-neutral-800/80 border-neutral-800';
   const subCls = isDay ? 'text-slate-500' : 'text-neutral-400';
   const btnMutedCls = isDay
     ? 'border-slate-300 bg-slate-100 text-slate-800 active:bg-slate-200'
@@ -101,7 +88,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowGuide(false)}
-                aria-label="Back to setup"
+                aria-label={t.backToSetup}
                 className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border ${btnMutedCls}`}
               >
                 <ArrowLeft className="h-4 w-4" />
@@ -113,12 +100,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
             <div>
               <h2 className="m-0 text-base font-bold leading-tight">
-                {showGuide ? 'App Guide' : 'YachtRacing Timer'}
+                {showGuide ? t.appGuideHeaderTitle : 'YachtRacing Timer'}
               </h2>
               <p className={`m-0 text-xs ${subCls}`}>
-                {showGuide
-                  ? 'How to use timers, sync & race tools'
-                  : 'Timer, sound, wind & display setup'}
+                {showGuide ? t.appGuideHeaderSubtitle : t.settingsSubtitle}
               </p>
             </div>
           </div>
@@ -126,7 +111,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close settings"
+            aria-label={t.closeSettingsAria}
             className={`inline-flex h-9 w-9 items-center justify-center rounded-xl border ${btnMutedCls}`}
           >
             <X className="h-4 w-4" />
@@ -135,7 +120,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
         {showGuide ? (
           <div className={`divide-y px-4 ${dividerCls}`}>
-            {APP_GUIDE_STEPS.map((step) => (
+            {t.appGuideSteps.map((step) => (
               <div key={step.num} className="py-3.5">
                 <div className="flex items-baseline gap-2">
                   <span
@@ -159,199 +144,215 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${btnMutedCls}`}
               >
                 <ArrowLeft className="h-3.5 w-3.5" />
-                Back to setup
+                {t.backToSetup}
               </button>
               <button
                 type="button"
                 onClick={onClose}
                 className="inline-flex min-h-[40px] items-center rounded-xl bg-[#22c55e] px-4 py-2 text-xs font-bold text-black"
               >
-                Done
+                {t.doneBtn}
               </button>
             </div>
           </div>
         ) : (
-        /* Rows */
-        <div className={`divide-y px-4 ${dividerCls}`}>
-          {/* Fleet countdown */}
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Fleet start warning</div>
-              <div className={`text-xs ${subCls}`}>
-                Countdown length for committee boat start.
+          /* Rows */
+          <div className={`divide-y px-4 ${dividerCls}`}>
+            {/* Fleet countdown */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.fleetStartWarningLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.fleetStartWarningDesc}</div>
               </div>
-            </div>
-            <select
-              aria-label="Fleet start warning"
-              value={fleetMinutes}
-              onChange={(e) => onChangeFleetMinutes(Number(e.target.value))}
-              className={`shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold focus:outline-none ${
-                isDay
-                  ? 'border-emerald-600 bg-white text-slate-900'
-                  : 'border-[#18ff4d]/70 bg-neutral-900 text-white'
-              }`}
-            >
-              <option value={5}>5 min</option>
-              <option value={4}>4 min</option>
-              <option value={3}>3 min</option>
-            </select>
-          </div>
-
-          {/* Horn + Test sound */}
-          <div className="flex items-center justify-between gap-3 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Horn</div>
-              <div className={`text-xs ${subCls}`}>
-                Audio signals at 4:00, 1:00, final 10s &amp; start gun.
-              </div>
-            </div>
-            <div className="flex shrink-0 items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onTestSound}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+              <select
+                aria-label={t.fleetStartWarningLabel}
+                value={fleetMinutes}
+                onChange={(e) => onChangeFleetMinutes(Number(e.target.value))}
+                className={`shrink-0 rounded-xl border px-3 py-2 text-sm font-semibold focus:outline-none ${
+                  isDay
+                    ? 'border-emerald-600 bg-white text-slate-900'
+                    : 'border-[#18ff4d]/70 bg-neutral-900 text-white'
+                }`}
               >
-                Test
-              </button>
+                <option value={5}>5 {t.minUnit}</option>
+                <option value={4}>4 {t.minUnit}</option>
+                <option value={3}>3 {t.minUnit}</option>
+              </select>
+            </div>
+
+            {/* Horn + Test sound */}
+            <div className="flex items-center justify-between gap-3 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.hornLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.hornDesc}</div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onTestSound}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                >
+                  {t.testBtn}
+                </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={hornEnabled}
+                  aria-label={t.toggleHornAria}
+                  onClick={onToggleHorn}
+                  className={`relative h-7 w-12 rounded-full transition-colors ${
+                    hornEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                      hornEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Start flash */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.flashAtStartLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.flashAtStartDesc}</div>
+              </div>
               <button
                 type="button"
                 role="switch"
-                aria-checked={hornEnabled}
-                aria-label="Toggle horn sound"
-                onClick={onToggleHorn}
-                className={`relative h-7 w-12 rounded-full transition-colors ${
-                  hornEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                aria-checked={startFlashEnabled}
+                aria-label={t.toggleFlashAria}
+                onClick={onToggleStartFlash}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  startFlashEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
                 }`}
               >
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                    hornEnabled ? 'translate-x-5' : 'translate-x-0'
+                    startFlashEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>
             </div>
-          </div>
 
-          {/* Start flash */}
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Flash at start</div>
-              <div className={`text-xs ${subCls}`}>
-                Flash green START! for the 5-second start window.
+            {/* Wind unit */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.windUnitLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.windUnitDesc}</div>
+              </div>
+              <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
+                <button
+                  type="button"
+                  onClick={() => onChangeWindUnit('ms')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    windUnit === 'ms'
+                      ? 'bg-[#22c55e] text-black'
+                      : isDay
+                      ? 'text-slate-600'
+                      : 'text-neutral-300'
+                  }`}
+                >
+                  m/s
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeWindUnit('kts')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    windUnit === 'kts'
+                      ? 'bg-[#22c55e] text-black'
+                      : isDay
+                      ? 'text-slate-600'
+                      : 'text-neutral-300'
+                  }`}
+                >
+                  kts
+                </button>
               </div>
             </div>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={startFlashEnabled}
-              aria-label="Toggle flash at start"
-              onClick={onToggleStartFlash}
-              className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-                startFlashEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
-              }`}
-            >
-              <span
-                className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                  startFlashEnabled ? 'translate-x-5' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
 
-          {/* Wind unit */}
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Wind speed unit</div>
-              <div className={`text-xs ${subCls}`}>
-                Local wind measured at your current position.
+            {/* Display Night / Day */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.displayLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.displayDesc}</div>
+              </div>
+              <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('night')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    theme === 'night'
+                      ? 'bg-[#22c55e] text-black'
+                      : isDay
+                      ? 'text-slate-600'
+                      : 'text-neutral-300'
+                  }`}
+                >
+                  {t.nightLabel}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onChangeTheme('day')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    theme === 'day'
+                      ? 'bg-[#22c55e] text-black'
+                      : isDay
+                      ? 'text-slate-600'
+                      : 'text-neutral-300'
+                  }`}
+                >
+                  {t.dayLabel}
+                </button>
               </div>
             </div>
-            <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
-              <button
-                type="button"
-                onClick={() => onChangeWindUnit('ms')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  windUnit === 'ms'
-                    ? 'bg-[#22c55e] text-black'
-                    : isDay
-                    ? 'text-slate-600'
-                    : 'text-neutral-300'
-                }`}
-              >
-                m/s
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeWindUnit('kts')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  windUnit === 'kts'
-                    ? 'bg-[#22c55e] text-black'
-                    : isDay
-                    ? 'text-slate-600'
-                    : 'text-neutral-300'
-                }`}
-              >
-                kts
-              </button>
-            </div>
-          </div>
 
-          {/* Display Night / Day */}
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">Display</div>
-              <div className={`text-xs ${subCls}`}>
-                Night OLED black or high-contrast Day mode.
+            {/* Language EN / DA / DE */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.languageLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.languageDesc}</div>
+              </div>
+              <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => onChangeLanguage(item.code)}
+                    aria-label={item.label}
+                    title={item.label}
+                    className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                      lang === item.code
+                        ? 'bg-[#22c55e] text-black'
+                        : isDay
+                        ? 'text-slate-600'
+                        : 'text-neutral-300'
+                    }`}
+                  >
+                    {item.short}
+                  </button>
+                ))}
               </div>
             </div>
-            <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
-              <button
-                type="button"
-                onClick={() => onChangeTheme('night')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  theme === 'night'
-                    ? 'bg-[#22c55e] text-black'
-                    : isDay
-                    ? 'text-slate-600'
-                    : 'text-neutral-300'
-                }`}
-              >
-                Night
-              </button>
-              <button
-                type="button"
-                onClick={() => onChangeTheme('day')}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                  theme === 'day'
-                    ? 'bg-[#22c55e] text-black'
-                    : isDay
-                    ? 'text-slate-600'
-                    : 'text-neutral-300'
-                }`}
-              >
-                Day
-              </button>
-            </div>
-          </div>
 
-          {/* App Guide */}
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <div className="min-w-0">
-              <div className="text-sm font-semibold">App guide</div>
-              <div className={`text-xs ${subCls}`}>
-                Short walkthrough of timers, live sync &amp; tools.
+            {/* App Guide */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.appGuideRowTitle}</div>
+                <div className={`text-xs ${subCls}`}>{t.appGuideRowDesc}</div>
               </div>
+              <button
+                type="button"
+                onClick={() => setShowGuide(true)}
+                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+              >
+                <BookOpen className="h-3.5 w-3.5" />
+                {t.openGuideBtn}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={() => setShowGuide(true)}
-              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Open guide
-            </button>
           </div>
-        </div>
         )}
       </div>
     </div>
