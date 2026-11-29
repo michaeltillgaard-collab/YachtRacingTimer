@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Download, Pencil, Plus, Trash2, Wind, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, Download, Pencil, Plus, Share2, Trash2, Wind, X } from 'lucide-react';
 import { formatWindSpeed, type WindReading, type WindUnit } from '../hooks/useLocalWind';
 import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
 
@@ -62,6 +62,16 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const [result, setResult] = useState('');
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
   const currentWindText = useMemo(() => {
     if (!currentWind) return '';
@@ -177,6 +187,54 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     a.download = `yachtracing-log-${todayISO()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const formatShareText = (entry: RaceLogEntry) => {
+    const lines = [`${entry.raceName} · ${entry.date}`];
+    if (entry.result) lines.push(`${t.shareResultLabel}: ${entry.result}`);
+    if (entry.boatClass) lines.push(`${t.shareBoatLabel}: ${entry.boatClass}`);
+    const modeText = entry.startMode === 'fleet' ? t.fleetModeBtn : t.staggeredModeBtn;
+    lines.push(
+      `${t.shareStartLabel}: ${entry.startTime ? `${modeText} (${entry.startTime})` : modeText}`
+    );
+    if (entry.windSummary) lines.push(`${t.shareWindLabel}: ${entry.windSummary}`);
+    if (entry.notes) lines.push(`${t.shareNotesLabel}: ${entry.notes}`);
+    lines.push('', 'YachtRacing Timer');
+    return lines.join('\n');
+  };
+
+  const handleShareEntry = async (entry: RaceLogEntry) => {
+    const shareText = formatShareText(entry);
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: entry.raceName,
+          text: shareText,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(shareText);
+        setCopiedId(entry.id);
+        if (copyTimerRef.current !== null) {
+          window.clearTimeout(copyTimerRef.current);
+        }
+        copyTimerRef.current = window.setTimeout(() => {
+          setCopiedId(null);
+          copyTimerRef.current = null;
+        }, 2000);
+      }
+    } catch {
+      // Ignore clipboard permission errors
+    }
   };
 
   const cardCls = isDay
@@ -494,8 +552,35 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                   <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
+                      onClick={() => handleShareEntry(entry)}
+                      aria-label={
+                        copiedId === entry.id
+                          ? `${t.shareCopiedLabel}: ${entry.raceName}`
+                          : `${t.shareAriaPrefix} ${entry.raceName}`
+                      }
+                      title={copiedId === entry.id ? t.shareCopiedLabel : t.shareAriaPrefix}
+                      className={`inline-flex h-9 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                        copiedId === entry.id
+                          ? isDay
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                            : 'border-[#18ff4d]/50 bg-[#18ff4d]/10 text-[#18ff4d]'
+                          : mutedBtnCls
+                      }`}
+                    >
+                      {copiedId === entry.id ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          <span>{t.shareCopiedLabel}</span>
+                        </>
+                      ) : (
+                        <Share2 className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => openEditForm(entry)}
                       aria-label={`${t.editAriaPrefix} ${entry.raceName}`}
+                      title={t.editAriaPrefix}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -504,6 +589,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                       type="button"
                       onClick={() => onDeleteEntry(entry.id)}
                       aria-label={`${t.deleteAriaPrefix} ${entry.raceName}`}
+                      title={t.deleteAriaPrefix}
                       className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
                     >
                       <Trash2 className="h-3.5 w-3.5" />

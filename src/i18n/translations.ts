@@ -147,6 +147,13 @@ export interface Translations {
   noMatchingRaces: string;
   editAriaPrefix: string;
   deleteAriaPrefix: string;
+  shareAriaPrefix: string;
+  shareCopiedLabel: string;
+  shareResultLabel: string;
+  shareBoatLabel: string;
+  shareStartLabel: string;
+  shareWindLabel: string;
+  shareNotesLabel: string;
   csvHeaders: string[];
 
   // Start Guide
@@ -354,6 +361,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'No matching races found.',
     editAriaPrefix: 'Edit',
     deleteAriaPrefix: 'Delete',
+    shareAriaPrefix: 'Share',
+    shareCopiedLabel: 'Copied',
+    shareResultLabel: 'Result',
+    shareBoatLabel: 'Boat / Class',
+    shareStartLabel: 'Start',
+    shareWindLabel: 'Wind',
+    shareNotesLabel: 'Notes',
     csvHeaders: [
       'Date',
       'Race Name',
@@ -664,6 +678,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'Ingen matchende sejladser fundet.',
     editAriaPrefix: 'Rediger',
     deleteAriaPrefix: 'Slet',
+    shareAriaPrefix: 'Del',
+    shareCopiedLabel: 'Kopieret',
+    shareResultLabel: 'Resultat',
+    shareBoatLabel: 'Båd / Klasse',
+    shareStartLabel: 'Start',
+    shareWindLabel: 'Vind',
+    shareNotesLabel: 'Noter',
     csvHeaders: [
       'Dato',
       'Sejlads',
@@ -974,6 +995,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'Keine passenden Läufe gefunden.',
     editAriaPrefix: 'Bearbeiten',
     deleteAriaPrefix: 'Löschen',
+    shareAriaPrefix: 'Teilen',
+    shareCopiedLabel: 'Kopiert',
+    shareResultLabel: 'Ergebnis',
+    shareBoatLabel: 'Boot / Klasse',
+    shareStartLabel: 'Start',
+    shareWindLabel: 'Wind',
+    shareNotesLabel: 'Notizen',
     csvHeaders: [
       'Datum',
       'Wettfahrt',
