@@ -1147,6 +1147,14 @@ export default function App() {
                 </div>
               </button>
             </div>
+
+            <footer
+              className={`mt-3 text-center text-[11px] tracking-wide ${
+                isDay ? 'text-slate-400' : 'text-neutral-600'
+              }`}
+            >
+              © 2026 Michael Tillgaard
+            </footer>
           </section>
         </main>
       ) : setupScreen === 'race-log' ? (

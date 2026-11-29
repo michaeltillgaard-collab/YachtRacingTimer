@@ -354,6 +354,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           </div>
         )}
+
+        <div
+          className={`border-t px-4 py-2.5 text-center text-[11px] tracking-wide ${dividerCls} ${subCls}`}
+        >
+          © 2026 Michael Tillgaard
+        </div>
       </div>
     </div>
   );
