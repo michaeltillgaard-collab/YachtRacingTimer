@@ -198,7 +198,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     : 'border-neutral-700 bg-black text-neutral-300 active:bg-neutral-900';
 
   return (
-    <main className="mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-y-auto px-4 pt-3 pb-[calc(20px+env(safe-area-inset-bottom,0px))] sm:px-6">
+    <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-3 pb-[calc(20px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
+      <div className="mx-auto flex w-full max-w-4xl flex-col">
       {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
         <div>
@@ -527,6 +528,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           ))}
         </div>
       )}
+      </div>
     </main>
   );
 };

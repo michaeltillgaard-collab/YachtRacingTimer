@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ArrowLeftRight,
+  ArrowLeft,
   BookOpen,
   Clock,
   Flag,
@@ -114,12 +114,12 @@ const LiveClock: React.FC<{ isDay: boolean; compact?: boolean }> = ({ isDay, com
   }
 
   return (
-    <div className="flex items-baseline justify-center gap-3">
-      <span className={`text-[0.95rem] ${isDay ? 'text-slate-600' : 'text-[#9a9a9a]'}`}>
+    <div className="flex items-baseline justify-center gap-2.5 sm:justify-start">
+      <span className={`text-sm font-medium sm:text-[0.95rem] ${isDay ? 'text-slate-600' : 'text-[#9a9a9a]'}`}>
         Time now
       </span>
       <span
-        className={`font-mono text-[min(8.5vw,7.5vh)] leading-none font-bold tabular-nums ${
+        className={`font-mono text-[min(8.5vw,7vh)] leading-none font-bold tabular-nums sm:text-3xl ${
           isDay ? 'text-[#dc2626]' : 'text-[#ff2a1f]'
         }`}
       >
@@ -684,7 +684,7 @@ export default function App() {
     <div className={`relative flex h-full w-full flex-col font-sans ${bgPage}`}>
       {/* Top Bar */}
       <header
-        className={`z-10 flex shrink-0 items-center justify-between gap-2 border-b px-3 pt-[calc(env(safe-area-inset-top,0px)+6px)] pb-2 sm:px-6 ${
+        className={`z-10 flex shrink-0 items-center justify-between gap-1.5 border-b pt-[calc(env(safe-area-inset-top,0px)+6px)] pb-2 pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] sm:gap-2 sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))] ${
           isDay
             ? 'border-slate-200 bg-white/95'
             : isFrontPage
@@ -714,12 +714,25 @@ export default function App() {
             </div>
           </div>
         ) : (
-          /* Timer / Countdown status bar */
-          <div className="flex min-w-0 items-center gap-1.5 text-[12px] sm:gap-2.5 sm:text-[13px]">
+          /* Timer / Countdown status bar with far-left back/switch button */
+          <div className="flex min-w-0 flex-1 items-center gap-1 text-[12px] sm:gap-2.5 sm:text-[13px]">
+            {target === null && (
+              <button
+                type="button"
+                onClick={() => setSetupScreen('choose')}
+                aria-label="Back to mode selection"
+                title="Back / Change start mode"
+                className={`inline-flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center gap-1.5 rounded-lg border px-2 transition sm:px-2.5 ${iconBtnCls}`}
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span className="hidden text-xs font-semibold sm:inline">Modes</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={requestWakeLock}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
+              className={`inline-flex min-h-[36px] min-w-0 items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
                 wakeLockActive ? mutedText : warnText
               }`}
             >
@@ -728,7 +741,10 @@ export default function App() {
                   wakeLockActive ? 'bg-[#18ff4d]' : 'bg-[#ffb020]'
                 }`}
               />
-              <span>
+              <span className="sm:hidden">
+                {!wakeLockSupported ? 'No lock' : wakeLockActive ? 'Awake' : 'Screen'}
+              </span>
+              <span className="hidden sm:inline">
                 {!wakeLockSupported
                   ? 'No wake lock'
                   : wakeLockActive
@@ -740,7 +756,7 @@ export default function App() {
             <button
               type="button"
               onClick={ensureAudioReady}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
+              className={`inline-flex min-h-[36px] min-w-0 items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
                 !hornEnabled || soundReady ? mutedText : warnText
               }`}
             >
@@ -753,22 +769,13 @@ export default function App() {
                     : 'bg-[#ffb020]'
                 }`}
               />
-              <span>
+              <span className="sm:hidden">
+                {!hornEnabled ? 'Muted' : soundReady ? 'Sound' : 'Tap'}
+              </span>
+              <span className="hidden sm:inline">
                 {!hornEnabled ? 'Muted' : soundReady ? 'Sound ready' : 'Sound: tap'}
               </span>
             </button>
-
-            {target === null && (
-              <button
-                type="button"
-                onClick={() => setSetupScreen('choose')}
-                aria-label="Change start mode"
-                title="Change start mode"
-                className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border px-2 transition ${iconBtnCls}`}
-              >
-                <ArrowLeftRight className="h-4 w-4" />
-              </button>
-            )}
           </div>
         )}
 
@@ -826,7 +833,7 @@ export default function App() {
 
       {/* Active Countdown Screen */}
       {target !== null ? (
-        <main className="flex min-h-0 flex-1 flex-col justify-between px-4 pt-2 pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+        <main className="flex min-h-0 flex-1 flex-col justify-between pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center">
             <div className={`mb-[1vh] text-[1rem] ${mutedText}`}>
               {activeMode === 'fleet'
@@ -856,13 +863,13 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-2.5 sm:gap-3">
             {activeMode === 'fleet' && remainingMs > 0 && (
               <div className="flex gap-3">
                 <button
                   type="button"
                   onPointerDown={() => startFleetCountdown(4)}
-                  className={`inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold ${
+                  className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold sm:min-h-[54px] ${
                     isDay
                       ? 'border-amber-600 bg-white text-amber-700 active:bg-amber-50'
                       : 'border-[#ffb020]/70 bg-black text-[#ffb020] active:bg-[#2a1c05]'
@@ -874,7 +881,7 @@ export default function App() {
                 <button
                   type="button"
                   onPointerDown={() => startFleetCountdown(1)}
-                  className={`inline-flex min-h-[54px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold ${
+                  className={`inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[14px] border-2 px-3 text-[1rem] font-semibold sm:min-h-[54px] ${
                     isDay
                       ? 'border-amber-600 bg-white text-amber-700 active:bg-amber-50'
                       : 'border-[#ffb020]/70 bg-black text-[#ffb020] active:bg-[#2a1c05]'
@@ -892,7 +899,7 @@ export default function App() {
               onPointerUp={handleStopPointerClear}
               onPointerLeave={handleStopPointerClear}
               onPointerCancel={handleStopPointerClear}
-              className={`relative min-h-[76px] overflow-hidden rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold ${
+              className={`relative min-h-[64px] overflow-hidden rounded-[14px] border-2 px-[18px] text-[1.05rem] font-semibold sm:min-h-[72px] sm:text-[1.1rem] ${
                 isDay
                   ? 'border-slate-400 bg-white text-slate-700'
                   : 'border-[#555] bg-black text-[#9a9a9a]'
@@ -927,7 +934,7 @@ export default function App() {
             )}
             <div className="absolute inset-0 bg-gradient-to-r from-[#081014]/95 via-[#081014]/75 to-[#081014]/25" />
 
-            <div className="relative z-10 mx-auto max-w-5xl px-4 py-3.5 sm:px-6 sm:py-6">
+            <div className="relative z-10 mx-auto max-w-5xl py-3.5 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:py-5 sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
               <div className="flex items-center gap-2">
                 <span className="h-[2px] w-4 bg-[#ff5a47]" aria-hidden="true" />
                 <span className="text-[10px] font-semibold tracking-[0.2em] text-slate-300 uppercase sm:text-[11px]">
@@ -946,7 +953,7 @@ export default function App() {
           </section>
 
           {/* Controls & Live Telemetry Section positioned directly under Hero */}
-          <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-3 px-4 pt-2.5 sm:px-6 sm:pt-4">
+          <section className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-start gap-3 pt-2.5 pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pt-4 sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
             {/* Live Clock, Wind & Readiness Row */}
             <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -1105,21 +1112,24 @@ export default function App() {
         />
       ) : setupScreen === 'fleet-setup' ? (
         /* Screen 2: Fleet Start (5-4-1-0 Committee Boat Signal) */
-        <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-center overflow-y-auto px-4 pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
-          <div className="flex flex-col gap-3.5">
-            <LiveClock isDay={isDay} />
-
-            <WindBadge
-              wind={wind}
-              unit={windUnit}
-              loading={windLoading}
-              statusError={windError}
-              onRefresh={refreshWind}
-              isDay={isDay}
-            />
+        <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
+          <div className="mx-auto my-auto flex w-full max-w-3xl flex-col gap-3 py-1 sm:gap-2.5">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <LiveClock isDay={isDay} />
+              <div className="w-full sm:w-auto sm:min-w-[270px]">
+                <WindBadge
+                  wind={wind}
+                  unit={windUnit}
+                  loading={windLoading}
+                  statusError={windError}
+                  onRefresh={refreshWind}
+                  isDay={isDay}
+                />
+              </div>
+            </div>
 
             <div>
-              <p className={`mb-2 text-center text-[0.9rem] ${mutedText}`}>
+              <p className={`mb-1.5 text-center text-[0.9rem] ${mutedText}`}>
                 Fleet countdown length
               </p>
               <div className="flex gap-3">
@@ -1133,7 +1143,7 @@ export default function App() {
                         setFleetMinutes(mins);
                         saveStorage(STORE.fleetMin, String(mins));
                       }}
-                      className={`min-h-[50px] flex-1 rounded-[14px] border-2 font-mono text-[1.2rem] font-bold transition ${
+                      className={`min-h-[48px] flex-1 rounded-[14px] border-2 font-mono text-[1.15rem] font-bold transition sm:min-h-[50px] sm:text-[1.2rem] ${
                         selected
                           ? isDay
                             ? 'border-[#dc2626] bg-red-50 text-[#dc2626]'
@@ -1154,7 +1164,7 @@ export default function App() {
               type="button"
               onPointerDown={() => startFleetCountdown(fleetMinutes)}
               onClick={() => startFleetCountdown(fleetMinutes)}
-              className={`min-h-[96px] rounded-2xl border-2 px-5 text-[1.55rem] font-extrabold tracking-wide ${
+              className={`min-h-[82px] rounded-2xl border-2 px-5 text-[1.45rem] font-extrabold tracking-wide sm:min-h-[72px] sm:text-[1.55rem] md:min-h-[88px] ${
                 isDay
                   ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
                   : 'border-[#ff2a1f] bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
@@ -1163,32 +1173,35 @@ export default function App() {
               START {fleetMinutes}:00 NOW
             </button>
 
-            <p className={`m-0 text-center text-[0.84rem] leading-[1.4] ${mutedText}`}>
+            <p className={`m-0 text-center text-[0.82rem] leading-[1.35] ${mutedText}`}>
               Triggers immediately on touch. Signals at 4:00, 1:00, every 10s in final minute, last 5s &amp; start gun.
             </p>
           </div>
         </main>
       ) : (
         /* Screen 3: Staggered Start (Clock time hh:mm:ss) */
-        <main className="mx-auto flex min-h-0 w-full max-w-xl flex-1 flex-col justify-center overflow-y-auto px-4 pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))]">
-          <div className="flex flex-col gap-3">
-            <LiveClock isDay={isDay} />
+        <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
+          <div className="mx-auto my-auto flex w-full max-w-3xl flex-col gap-2.5 py-1 sm:gap-2">
+            <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <LiveClock isDay={isDay} />
+              <div className="w-full sm:w-auto sm:min-w-[270px]">
+                <WindBadge
+                  wind={wind}
+                  unit={windUnit}
+                  loading={windLoading}
+                  statusError={windError}
+                  onRefresh={refreshWind}
+                  isDay={isDay}
+                />
+              </div>
+            </div>
 
-            <WindBadge
-              wind={wind}
-              unit={windUnit}
-              loading={windLoading}
-              statusError={windError}
-              onRefresh={refreshWind}
-              isDay={isDay}
-            />
-
-            <p className={`mt-1 mb-0 text-center text-[0.95rem] ${mutedText}`}>
+            <p className={`mt-0.5 mb-0 text-center text-[0.9rem] ${mutedText}`}>
               Start time (hh:mm:ss)
             </p>
 
             <div
-              className={`flex items-center justify-center gap-[1.5vw] font-mono font-bold ${
+              className={`flex items-center justify-center gap-2 font-mono font-bold sm:gap-3 ${
                 isDay ? 'text-[#dc2626]' : 'text-[#ff2a1f]'
               }`}
             >
@@ -1207,9 +1220,9 @@ export default function App() {
                 }
                 onBlur={(e) => handleFieldBlur(e.currentTarget.value, setHours)}
                 onKeyDown={(e) => handleFieldKeyDown(e, hours)}
-                className={`w-[26vw] max-w-[175px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(14vw,19vh)] font-bold focus:outline-3 focus:outline-offset-2 ${inputCls}`}
+                className={`w-[26vw] max-w-[165px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(13vw,16vh)] font-bold focus:outline-3 focus:outline-offset-2 sm:w-[22vw] sm:max-w-[180px] ${inputCls}`}
               />
-              <span className="text-[min(10vw,14vh)]">:</span>
+              <span className="text-[min(9vw,12vh)]">:</span>
               <input
                 ref={minuteRef}
                 type="text"
@@ -1225,9 +1238,9 @@ export default function App() {
                 }
                 onBlur={(e) => handleFieldBlur(e.currentTarget.value, setMinutes)}
                 onKeyDown={(e) => handleFieldKeyDown(e, minutes, hourRef)}
-                className={`w-[26vw] max-w-[175px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(14vw,19vh)] font-bold focus:outline-3 focus:outline-offset-2 ${inputCls}`}
+                className={`w-[26vw] max-w-[165px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(13vw,16vh)] font-bold focus:outline-3 focus:outline-offset-2 sm:w-[22vw] sm:max-w-[180px] ${inputCls}`}
               />
-              <span className="text-[min(10vw,14vh)]">:</span>
+              <span className="text-[min(9vw,12vh)]">:</span>
               <input
                 ref={secondRef}
                 type="text"
@@ -1243,13 +1256,13 @@ export default function App() {
                 }
                 onBlur={(e) => handleFieldBlur(e.currentTarget.value, setSeconds)}
                 onKeyDown={(e) => handleFieldKeyDown(e, seconds, minuteRef)}
-                className={`w-[26vw] max-w-[175px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(14vw,19vh)] font-bold focus:outline-3 focus:outline-offset-2 ${inputCls}`}
+                className={`w-[26vw] max-w-[165px] select-text rounded-xl border-2 py-[0.04em] text-center font-mono text-[min(13vw,16vh)] font-bold focus:outline-3 focus:outline-offset-2 sm:w-[22vw] sm:max-w-[180px] ${inputCls}`}
               />
             </div>
 
             <p
               role="alert"
-              className={`m-0 min-h-[1.2em] text-center text-sm ${
+              className={`m-0 min-h-[1.1em] text-center text-xs sm:text-sm ${
                 isDay ? 'text-slate-900' : 'text-white'
               }`}
             >
@@ -1259,7 +1272,7 @@ export default function App() {
             <button
               type="button"
               onClick={startClockCountdown}
-              className={`min-h-[58px] rounded-[14px] border-2 px-[18px] text-[1.15rem] font-semibold ${
+              className={`min-h-[54px] rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
                 isDay
                   ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
                   : 'border-[#ff2a1f] bg-[#ff2a1f] text-black active:bg-[#ff6a60]'

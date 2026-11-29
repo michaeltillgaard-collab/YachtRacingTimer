@@ -55,7 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`w-full max-w-lg overflow-hidden rounded-2xl border shadow-2xl ${panelCls}`}
+        className={`max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border shadow-2xl ${panelCls}`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

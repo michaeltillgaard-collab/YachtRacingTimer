@@ -35,7 +35,7 @@ export const WindBadge: React.FC<WindBadgeProps> = ({
       type="button"
       onClick={onRefresh}
       aria-label="Refresh local wind speed"
-      className={`mx-auto flex w-full max-w-md items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-left transition active:opacity-80 ${cardCls}`}
+      className={`flex w-full items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2 text-left transition active:opacity-80 ${cardCls}`}
     >
       <div className="flex min-w-0 items-center gap-2.5">
         <Wind className={`h-4 w-4 shrink-0 ${accentCls}`} />
