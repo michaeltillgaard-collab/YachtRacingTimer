@@ -1,6 +1,5 @@
 import crypto from 'crypto';
 import fs from 'fs';
-import http from 'http';
 import path from 'path';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
@@ -679,15 +678,10 @@ async function startServer(): Promise<void> {
     res.json({ ok: true });
   });
 
-  const httpServer = http.createServer(app);
-
   if (!IS_PROD) {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
-      server: {
-        middlewareMode: true,
-        hmr: { server: httpServer },
-      },
+      server: { middlewareMode: true },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -703,7 +697,7 @@ async function startServer(): Promise<void> {
     });
   }
 
-  httpServer.listen(PORT, '0.0.0.0', () => {
+  app.listen(PORT, '0.0.0.0', () => {
     console.log(`YachtRacing Timer server listening on http://0.0.0.0:${PORT}`);
   });
 }
