@@ -47,6 +47,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
   const [checkingAuth, setCheckingAuth] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
+  const [actionError, setActionError] = useState('');
 
   const [licenses, setLicenses] = useState<AdminLicenseItem[]>([]);
   const [licensingEnabled, setLicensingEnabled] = useState(true);
@@ -63,12 +64,28 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
 
   const isDay = theme === 'day';
 
+  const formatAdminError = useCallback(
+    (err: unknown): string => {
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
+      if (msg.includes('permission') || msg.includes('insufficient')) {
+        return t.adminPermissionErr;
+      }
+      return t.adminErrGeneric;
+    },
+    [t]
+  );
+
   const loadDashboard = useCallback(async () => {
-    const data = await fetchAdminDashboardData();
-    setLicensingEnabled(data.policy.licensingEnabled);
-    setTrialDays(data.policy.trialDays);
-    setLicenses(data.licenses);
-  }, []);
+    setActionError('');
+    try {
+      const data = await fetchAdminDashboardData();
+      setLicensingEnabled(data.policy.licensingEnabled);
+      setTrialDays(data.policy.trialDays);
+      setLicenses(data.licenses);
+    } catch (err) {
+      setActionError(formatAdminError(err));
+    }
+  }, [formatAdminError]);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -82,34 +99,24 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
       try {
         const ok = await checkIsUserAdmin(nextUser);
         setIsAdmin(ok);
-        if (ok && open) {
-          await loadDashboard();
-        }
       } finally {
         setCheckingAuth(false);
       }
     });
     return unsub;
-  }, [loadDashboard, open]);
+  }, []);
 
   useEffect(() => {
     if (!open) {
       setAuthError('');
+      setActionError('');
       setSavedNotice(false);
       return;
     }
-    if (user) {
-      setCheckingAuth(true);
-      void checkIsUserAdmin(user)
-        .then(async (ok) => {
-          setIsAdmin(ok);
-          if (ok) {
-            await loadDashboard();
-          }
-        })
-        .finally(() => setCheckingAuth(false));
+    if (user && isAdmin) {
+      void loadDashboard();
     }
-  }, [open, user, loadDashboard]);
+  }, [open, user, isAdmin, loadDashboard]);
 
   if (!open) return null;
 
@@ -118,11 +125,9 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     setAuthError('');
     try {
       const loggedIn = await signInAdminWithGoogle();
+      setUser(loggedIn);
       const ok = await checkIsUserAdmin(loggedIn);
       setIsAdmin(ok);
-      if (ok) {
-        await loadDashboard();
-      }
     } catch (err) {
       const code = (err as { code?: string })?.code || '';
       if (code === 'auth/unauthorized-domain') {
@@ -145,10 +150,13 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     if (!user || !isAdmin) return;
     const next = !licensingEnabled;
     setSavingPolicy(true);
+    setActionError('');
     try {
       await saveLicensingPolicy(user.uid, next, trialDays);
       setLicensingEnabled(next);
       onLicensePolicyChanged();
+    } catch (err) {
+      setActionError(formatAdminError(err));
     } finally {
       setSavingPolicy(false);
     }
@@ -158,11 +166,14 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     e.preventDefault();
     if (!user || !isAdmin) return;
     setSavingPolicy(true);
+    setActionError('');
     try {
       await saveLicensingPolicy(user.uid, licensingEnabled, trialDays);
       setSavedNotice(true);
       setTimeout(() => setSavedNotice(false), 1800);
       onLicensePolicyChanged();
+    } catch (err) {
+      setActionError(formatAdminError(err));
     } finally {
       setSavingPolicy(false);
     }
@@ -172,6 +183,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     e.preventDefault();
     if (!user || !isAdmin) return;
     setCreating(true);
+    setActionError('');
     try {
       const created = await createFirebaseLicense(user.uid, {
         label,
@@ -180,6 +192,8 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
       });
       setLicenses((prev) => [created, ...prev]);
       setLabel('');
+    } catch (err) {
+      setActionError(formatAdminError(err));
     } finally {
       setCreating(false);
     }
@@ -190,10 +204,13 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     patch: { revoked?: boolean; resetActivations?: boolean }
   ) => {
     setBusyId(item.id);
+    setActionError('');
     try {
       const updated = await updateFirebaseLicense(item, patch);
       setLicenses((prev) => prev.map((cur) => (cur.id === item.id ? updated : cur)));
       onLicensePolicyChanged();
+    } catch (err) {
+      setActionError(formatAdminError(err));
     } finally {
       setBusyId(null);
     }
@@ -201,10 +218,13 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
 
   const handleDeleteLicense = async (item: AdminLicenseItem) => {
     setBusyId(item.id);
+    setActionError('');
     try {
       await deleteFirebaseLicense(item);
       setLicenses((prev) => prev.filter((cur) => cur.id !== item.id));
       onLicensePolicyChanged();
+    } catch (err) {
+      setActionError(formatAdminError(err));
     } finally {
       setBusyId(null);
     }
@@ -331,6 +351,19 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
               <div className={`text-xs font-medium ${subCls}`}>
                 {t.adminSignedInAs(user.email || user.uid)}
               </div>
+
+              {actionError && (
+                <div
+                  role="alert"
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                    isDay
+                      ? 'border-red-200 bg-red-50 text-[#dc2626]'
+                      : 'border-[#ff5a47]/40 bg-[#ff5a47]/10 text-[#ff7a6b]'
+                  }`}
+                >
+                  {actionError}
+                </div>
+              )}
 
               {/* Require license toggle */}
               <div

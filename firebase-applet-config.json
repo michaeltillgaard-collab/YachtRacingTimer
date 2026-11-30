@@ -1,12 +1,10 @@
 {
-  "projectId": "afdeling-55-strandhusene",
-  "appId": "1:829581605493:web:e0793224e10046d193563c",
-  "apiKey": "AIzaSyBD3dwt-hSt3BEm2ufvc-3hwdBW-1sQvIQ",
-  "authDomain": "afdeling-55-strandhusene.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-racestarttimer-0cc03b2e-3dc0-4575-8fff-385d9a70cc34",
-  "storageBucket": "afdeling-55-strandhusene.firebasestorage.app",
-  "messagingSenderId": "829581605493",
-  "measurementId": "",
-  "oAuthClientId": "829581605493-d2ucs1u690tqtmrju078bmm6mpdc58m3.apps.googleusercontent.com",
-  "recaptchaSiteKey": ""
+  "projectId": "yachtracing-timer",
+  "appId": "1:280653772970:web:dde8c85615b7e3ec71b8d3",
+  "apiKey": "AIzaSyCItDD8tPbtv8VbOSskmeby3y0R0uqBTLE",
+  "authDomain": "yachtracing-timer.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "yachtracing-timer.firebasestorage.app",
+  "messagingSenderId": "280653772970",
+  "measurementId": "G-VXKVHKW1QP"
 }

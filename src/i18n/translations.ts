@@ -250,6 +250,7 @@ export interface Translations {
   adminAuthDomainErr: string;
   adminLogoutBtn: string;
   adminErrGeneric: string;
+  adminPermissionErr: string;
   adminRequireLicenseLabel: string;
   adminRequireLicenseDesc: string;
   adminTrialDaysLabel: string;
@@ -661,6 +662,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'This domain is not yet authorized in Firebase Auth. Add this domain under Firebase Console → Authentication → Settings → Authorized domains.',
     adminLogoutBtn: 'Sign out',
     adminErrGeneric: 'Sign-in failed or was canceled. Please try again.',
+    adminPermissionErr:
+      'Firestore rejected this action (Missing or insufficient permissions). Open Firebase Console → Firestore Database → Rules, paste the contents of firestore.rules, and click Publish.',
     adminRequireLicenseLabel: 'Require license after trial',
     adminRequireLicenseDesc: 'Lock the app once the free trial expires.',
     adminTrialDaysLabel: 'Free trial length (days)',
@@ -1071,6 +1074,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Dette domæne er endnu ikke godkendt i Firebase Auth. Tilføj domænet under Firebase Console → Authentication → Settings → Authorized domains.',
     adminLogoutBtn: 'Log ud',
     adminErrGeneric: 'Login mislykkedes eller blev annulleret. Prøv igen.',
+    adminPermissionErr:
+      'Firestore afviste handlingen (manglende tilladelser). Åbn Firebase Console → Firestore Database → Rules, indsæt reglerne fra firestore.rules, og husk at trykke Publish.',
     adminRequireLicenseLabel: 'Kræv licens efter prøveperiode',
     adminRequireLicenseDesc: 'Lås appen, når de gratis prøvedage udløber.',
     adminTrialDaysLabel: 'Gratis prøveperiode (dage)',
@@ -1481,6 +1486,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Diese Domain ist noch nicht in Firebase Auth freigeschaltet. Füge sie in der Firebase Console unter Authentication → Settings → Authorized domains hinzu.',
     adminLogoutBtn: 'Abmelden',
     adminErrGeneric: 'Anmeldung fehlgeschlagen oder abgebrochen. Bitte erneut versuchen.',
+    adminPermissionErr:
+      'Firestore hat diese Aktion abgelehnt (fehlende Berechtigungen). Öffne Firebase Console → Firestore Database → Rules, füge die Regeln aus firestore.rules ein und klicke auf Publish.',
     adminRequireLicenseLabel: 'Lizenz nach Testphase verlangen',
     adminRequireLicenseDesc: 'App sperren, sobald die kostenlose Testphase abläuft.',
     adminTrialDaysLabel: 'Kostenlose Testphase (Tage)',
