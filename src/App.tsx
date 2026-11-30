@@ -1546,7 +1546,7 @@ export default function App() {
               data-no-swipe="true"
               onPointerDown={() => startFleetCountdown(fleetMinutes)}
               onClick={() => startFleetCountdown(fleetMinutes)}
-              className={`min-h-[82px] rounded-2xl border-2 px-5 text-[1.45rem] font-extrabold tracking-wide sm:min-h-[72px] sm:text-[1.55rem] md:min-h-[88px] ${
+              className={`min-h-[54px] rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
                 isDay
                   ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
                   : 'border-[#ff2a1f] bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
