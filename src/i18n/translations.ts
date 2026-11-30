@@ -217,6 +217,63 @@ export interface Translations {
   lineDistMeters: (meters: number) => string;
   lineOcsMeters: (meters: number) => string;
   lineAcquiringGps: (meters: number) => string;
+
+  // License & Admin
+  licenseGateTitle: string;
+  licenseGateSubtitle: string;
+  licenseCodeLabel: string;
+  licenseCodePlaceholder: string;
+  activateLicenseBtn: string;
+  activatingBtn: string;
+  licenseOfflineHint: string;
+  licenseErrFormat: string;
+  licenseErrNotFound: string;
+  licenseErrRevoked: string;
+  licenseErrExpired: string;
+  licenseErrMaxActivations: string;
+  licenseErrGeneric: string;
+  openAdminBtn: string;
+  licenseSettingsTitle: string;
+  licenseActiveText: (masked: string) => string;
+  licenseOpenModeText: string;
+  deactivateDeviceBtn: string;
+  adminModalTitle: string;
+  adminModalSubtitle: string;
+  adminSetupNotice: string;
+  adminEnvBadge: string;
+  adminClaimedBadge: string;
+  adminPasscodeLabel: string;
+  adminConfirmLabel: string;
+  adminSetupBtn: string;
+  adminLoginBtn: string;
+  adminLogoutBtn: string;
+  adminErrShort: string;
+  adminErrMismatch: string;
+  adminErrInvalid: string;
+  adminErrTooMany: string;
+  adminErrGeneric: string;
+  adminRequireLicenseLabel: string;
+  adminRequireLicenseDesc: string;
+  adminCreateTitle: string;
+  adminLabelPlaceholder: string;
+  adminMaxDevicesLabel: string;
+  adminValidityLabel: string;
+  adminValidityUnlimited: string;
+  adminValidityDays: (days: number) => string;
+  adminGenerateBtn: string;
+  adminNoLicenses: string;
+  adminActivationsText: (used: number, max: number) => string;
+  adminStatusActive: string;
+  adminStatusRevoked: string;
+  adminStatusExpired: string;
+  adminCopyBtn: string;
+  adminCopiedBtn: string;
+  adminResetBtn: string;
+  adminRevokeBtn: string;
+  adminRestoreBtn: string;
+  adminDeleteBtn: string;
+  adminShowCodeAria: string;
+  adminHideCodeAria: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -565,6 +622,63 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m to line`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Line ${meters} m · Acquiring GPS…`,
+
+    licenseGateTitle: 'License Required',
+    licenseGateSubtitle: 'Enter your YachtRacing Timer license code to unlock this device.',
+    licenseCodeLabel: 'License code',
+    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
+    activateLicenseBtn: 'Activate License',
+    activatingBtn: 'Activating…',
+    licenseOfflineHint: 'Once activated, the app works offline on the water.',
+    licenseErrFormat: 'Enter a valid license code (e.g. YRT-XXXX-XXXX).',
+    licenseErrNotFound: 'License code not found. Check spelling and try again.',
+    licenseErrRevoked: 'This license code has been revoked by the administrator.',
+    licenseErrExpired: 'This license code has expired.',
+    licenseErrMaxActivations: 'Maximum device activations reached for this code.',
+    licenseErrGeneric: 'Could not verify license. Check your connection and try again.',
+    openAdminBtn: 'Admin / License Manager',
+    licenseSettingsTitle: 'License & Admin',
+    licenseActiveText: (masked) => `Active: ${masked}`,
+    licenseOpenModeText: 'Open mode (license gate disabled)',
+    deactivateDeviceBtn: 'Lock device',
+    adminModalTitle: 'License Administration',
+    adminModalSubtitle: 'Create, manage & revoke access codes',
+    adminSetupNotice:
+      'No admin passcode is configured yet. Choose your admin passcode below (min. 6 characters), or set ADMIN_PASSCODE in Secrets.',
+    adminEnvBadge: 'Using server secret (ADMIN_PASSCODE)',
+    adminClaimedBadge: 'Using configured admin passcode',
+    adminPasscodeLabel: 'Admin passcode',
+    adminConfirmLabel: 'Confirm admin passcode',
+    adminSetupBtn: 'Create Admin Code & Sign In',
+    adminLoginBtn: 'Sign In as Admin',
+    adminLogoutBtn: 'Sign out',
+    adminErrShort: 'Admin passcode must be at least 6 characters.',
+    adminErrMismatch: 'Passcodes do not match.',
+    adminErrInvalid: 'Incorrect admin passcode.',
+    adminErrTooMany: 'Too many failed attempts. Please wait a few minutes.',
+    adminErrGeneric: 'Authentication failed. Please try again.',
+    adminRequireLicenseLabel: 'Require license code',
+    adminRequireLicenseDesc: 'Lock the app for new devices until a valid code is entered.',
+    adminCreateTitle: 'Generate new license code',
+    adminLabelPlaceholder: 'Boat, club or sailor name (optional)',
+    adminMaxDevicesLabel: 'Max devices',
+    adminValidityLabel: 'Validity',
+    adminValidityUnlimited: 'Unlimited',
+    adminValidityDays: (days) => `${days} days`,
+    adminGenerateBtn: 'Create Code',
+    adminNoLicenses: 'No license codes created yet.',
+    adminActivationsText: (used, max) => `${used}/${max} devices`,
+    adminStatusActive: 'Active',
+    adminStatusRevoked: 'Revoked',
+    adminStatusExpired: 'Expired',
+    adminCopyBtn: 'Copy',
+    adminCopiedBtn: 'Copied',
+    adminResetBtn: 'Reset',
+    adminRevokeBtn: 'Revoke',
+    adminRestoreBtn: 'Restore',
+    adminDeleteBtn: 'Delete',
+    adminShowCodeAria: 'Show passcode',
+    adminHideCodeAria: 'Hide passcode',
   },
 
   da: {
@@ -912,6 +1026,63 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m til linje`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linje ${meters} m · Søger GPS…`,
+
+    licenseGateTitle: 'Licens påkrævet',
+    licenseGateSubtitle: 'Indtast din YachtRacing Timer-licenskode for at låse denne enhed op.',
+    licenseCodeLabel: 'Licenskode',
+    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
+    activateLicenseBtn: 'Aktiver licens',
+    activatingBtn: 'Aktiverer…',
+    licenseOfflineHint: 'Når licensen er aktiveret, virker appen offline på vandet.',
+    licenseErrFormat: 'Indtast en gyldig licenskode (f.eks. YRT-XXXX-XXXX).',
+    licenseErrNotFound: 'Licenskoden blev ikke fundet. Tjek stavning og prøv igen.',
+    licenseErrRevoked: 'Denne licenskode er spærret af administratoren.',
+    licenseErrExpired: 'Denne licenskode er udløbet.',
+    licenseErrMaxActivations: 'Maksimalt antal enheder er nået for denne kode.',
+    licenseErrGeneric: 'Kunne ikke godkende licensen. Tjek forbindelsen og prøv igen.',
+    openAdminBtn: 'Admin / Licensstyring',
+    licenseSettingsTitle: 'Licens & Admin',
+    licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    licenseOpenModeText: 'Åben tilstand (licenskrav slået fra)',
+    deactivateDeviceBtn: 'Lås enhed',
+    adminModalTitle: 'Licensadministration',
+    adminModalSubtitle: 'Opret, administrer & spær adgangskoder',
+    adminSetupNotice:
+      'Der er endnu ikke sat en admin-kode. Opret din admin-kode herunder (min. 6 tegn), eller angiv ADMIN_PASSCODE under Secrets.',
+    adminEnvBadge: 'Bruger server-hemmelighed (ADMIN_PASSCODE)',
+    adminClaimedBadge: 'Bruger oprettet admin-kode',
+    adminPasscodeLabel: 'Admin-kode',
+    adminConfirmLabel: 'Bekræft admin-kode',
+    adminSetupBtn: 'Opret admin-kode & log ind',
+    adminLoginBtn: 'Log ind som admin',
+    adminLogoutBtn: 'Log ud',
+    adminErrShort: 'Admin-koden skal være på mindst 6 tegn.',
+    adminErrMismatch: 'Koderne er ikke ens.',
+    adminErrInvalid: 'Forkert admin-kode.',
+    adminErrTooMany: 'For mange forkerte forsøg. Vent et par minutter.',
+    adminErrGeneric: 'Login mislykkedes. Prøv igen.',
+    adminRequireLicenseLabel: 'Kræv licenskode',
+    adminRequireLicenseDesc: 'Lås appen for nye enheder, indtil en gyldig kode indtastes.',
+    adminCreateTitle: 'Opret ny licenskode',
+    adminLabelPlaceholder: 'Båd, klub eller sejler (valgfri)',
+    adminMaxDevicesLabel: 'Maks. enheder',
+    adminValidityLabel: 'Gyldighed',
+    adminValidityUnlimited: 'Ubegrænset',
+    adminValidityDays: (days) => `${days} dage`,
+    adminGenerateBtn: 'Opret kode',
+    adminNoLicenses: 'Ingen licenskoder oprettet endnu.',
+    adminActivationsText: (used, max) => `${used}/${max} enheder`,
+    adminStatusActive: 'Aktiv',
+    adminStatusRevoked: 'Spærret',
+    adminStatusExpired: 'Udløbet',
+    adminCopyBtn: 'Kopiér',
+    adminCopiedBtn: 'Kopieret',
+    adminResetBtn: 'Nulstil',
+    adminRevokeBtn: 'Spær',
+    adminRestoreBtn: 'Genaktivér',
+    adminDeleteBtn: 'Slet',
+    adminShowCodeAria: 'Vis kode',
+    adminHideCodeAria: 'Skjul kode',
   },
 
   de: {
@@ -1259,6 +1430,63 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineDistMeters: (meters) => `${meters} m zur Linie`,
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linie ${meters} m · GPS wird gesucht…`,
+
+    licenseGateTitle: 'Lizenz erforderlich',
+    licenseGateSubtitle: 'Gib deinen YachtRacing Timer-Lizenzcode ein, um dieses Gerät freizuschalten.',
+    licenseCodeLabel: 'Lizenzcode',
+    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
+    activateLicenseBtn: 'Lizenz aktivieren',
+    activatingBtn: 'Wird aktiviert…',
+    licenseOfflineHint: 'Nach der Aktivierung funktioniert die App offline auf dem Wasser.',
+    licenseErrFormat: 'Bitte gib einen gültigen Lizenzcode ein (z. B. YRT-XXXX-XXXX).',
+    licenseErrNotFound: 'Lizenzcode nicht gefunden. Bitte Schreibweise prüfen.',
+    licenseErrRevoked: 'Dieser Lizenzcode wurde vom Administrator gesperrt.',
+    licenseErrExpired: 'Dieser Lizenzcode ist abgelaufen.',
+    licenseErrMaxActivations: 'Maximale Geräteanzahl für diesen Code erreicht.',
+    licenseErrGeneric: 'Lizenz konnte nicht geprüft werden. Verbindung prüfen und erneut versuchen.',
+    openAdminBtn: 'Admin / Lizenzverwaltung',
+    licenseSettingsTitle: 'Lizenz & Admin',
+    licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    licenseOpenModeText: 'Offener Modus (Lizenzpflicht aus)',
+    deactivateDeviceBtn: 'Gerät sperren',
+    adminModalTitle: 'Lizenzverwaltung',
+    adminModalSubtitle: 'Zugangscodes erstellen, verwalten & sperren',
+    adminSetupNotice:
+      'Es ist noch kein Admin-Code eingerichtet. Lege unten einen Admin-Code fest (min. 6 Zeichen) oder setze ADMIN_PASSCODE in Secrets.',
+    adminEnvBadge: 'Verwendet Server-Secret (ADMIN_PASSCODE)',
+    adminClaimedBadge: 'Verwendet eingerichteten Admin-Code',
+    adminPasscodeLabel: 'Admin-Code',
+    adminConfirmLabel: 'Admin-Code bestätigen',
+    adminSetupBtn: 'Admin-Code erstellen & anmelden',
+    adminLoginBtn: 'Als Admin anmelden',
+    adminLogoutBtn: 'Abmelden',
+    adminErrShort: 'Der Admin-Code muss mindestens 6 Zeichen lang sein.',
+    adminErrMismatch: 'Die Codes stimmen nicht überein.',
+    adminErrInvalid: 'Falscher Admin-Code.',
+    adminErrTooMany: 'Zu viele Fehlversuche. Bitte einige Minuten warten.',
+    adminErrGeneric: 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
+    adminRequireLicenseLabel: 'Lizenzcode verlangen',
+    adminRequireLicenseDesc: 'App für neue Geräte sperren, bis ein gültiger Code eingegeben wird.',
+    adminCreateTitle: 'Neuen Lizenzcode erstellen',
+    adminLabelPlaceholder: 'Boot, Verein oder Segler (optional)',
+    adminMaxDevicesLabel: 'Max. Geräte',
+    adminValidityLabel: 'Gültigkeit',
+    adminValidityUnlimited: 'Unbegrenzt',
+    adminValidityDays: (days) => `${days} Tage`,
+    adminGenerateBtn: 'Code erstellen',
+    adminNoLicenses: 'Noch keine Lizenzcodes erstellt.',
+    adminActivationsText: (used, max) => `${used}/${max} Geräte`,
+    adminStatusActive: 'Aktiv',
+    adminStatusRevoked: 'Gesperrt',
+    adminStatusExpired: 'Abgelaufen',
+    adminCopyBtn: 'Kopieren',
+    adminCopiedBtn: 'Kopiert',
+    adminResetBtn: 'Zurücksetzen',
+    adminRevokeBtn: 'Sperren',
+    adminRestoreBtn: 'Freigeben',
+    adminDeleteBtn: 'Löschen',
+    adminShowCodeAria: 'Code anzeigen',
+    adminHideCodeAria: 'Code verbergen',
   },
 };
 

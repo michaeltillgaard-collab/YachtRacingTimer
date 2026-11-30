@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Flag, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Flag, ShieldCheck, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
+import type { ActiveLicenseInfo } from './LicenseGate';
 
 export type DisplayTheme = 'night' | 'day';
 
@@ -25,6 +26,10 @@ interface SettingsModalProps {
   onChangeTheme: (theme: DisplayTheme) => void;
   lang: Language;
   onChangeLanguage: (lang: Language) => void;
+  licensingEnabled: boolean;
+  licenseInfo: ActiveLicenseInfo | null;
+  onDeactivateLicense: () => void;
+  onOpenAdmin: () => void;
   t: Translations;
 }
 
@@ -54,6 +59,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeTheme,
   lang,
   onChangeLanguage,
+  licensingEnabled,
+  licenseInfo,
+  onDeactivateLicense,
+  onOpenAdmin,
   t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
@@ -471,6 +480,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <BookOpen className="h-3.5 w-3.5" />
                 {t.openGuideBtn}
               </button>
+            </div>
+
+            {/* License & Admin */}
+            <div className="flex items-center justify-between gap-3 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.licenseSettingsTitle}</div>
+                <div className={`text-xs ${subCls}`}>
+                  {licensingEnabled && licenseInfo
+                    ? t.licenseActiveText(licenseInfo.codeMasked)
+                    : t.licenseOpenModeText}
+                </div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2">
+                {licensingEnabled && licenseInfo && (
+                  <button
+                    type="button"
+                    onClick={onDeactivateLicense}
+                    className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                  >
+                    {t.deactivateDeviceBtn}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenAdmin();
+                  }}
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                >
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#22c55e]" />
+                  Admin
+                </button>
+              </div>
             </div>
           </div>
         )}

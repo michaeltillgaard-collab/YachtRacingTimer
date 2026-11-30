@@ -1,0 +1,266 @@
+import React, { useState } from 'react';
+import { KeyRound, Lock, ShieldCheck, Sun, Moon } from 'lucide-react';
+import type { Language, Translations } from '../i18n/translations';
+import type { DisplayTheme } from './SettingsModal';
+
+export interface ActiveLicenseInfo {
+  codeMasked: string;
+  label: string;
+  expiresAt: string | null;
+}
+
+interface LicenseGateProps {
+  onActivated: (license: ActiveLicenseInfo) => void;
+  onOpenAdmin: () => void;
+  theme: DisplayTheme;
+  onToggleTheme: () => void;
+  lang: Language;
+  onChangeLanguage: (lang: Language) => void;
+  t: Translations;
+}
+
+const LANGS: Array<{ code: Language; short: string }> = [
+  { code: 'en', short: 'EN' },
+  { code: 'da', short: 'DA' },
+  { code: 'de', short: 'DE' },
+];
+
+export const LicenseGate: React.FC<LicenseGateProps> = ({
+  onActivated,
+  onOpenAdmin,
+  theme,
+  onToggleTheme,
+  lang,
+  onChangeLanguage,
+  t,
+}) => {
+  const [code, setCode] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  const isDay = theme === 'day';
+
+  const mapActivationError = (codeKey?: string): string => {
+    switch (codeKey) {
+      case 'INVALID_FORMAT':
+        return t.licenseErrFormat;
+      case 'CODE_NOT_FOUND':
+        return t.licenseErrNotFound;
+      case 'CODE_REVOKED':
+        return t.licenseErrRevoked;
+      case 'CODE_EXPIRED':
+        return t.licenseErrExpired;
+      case 'MAX_ACTIVATIONS':
+        return t.licenseErrMaxActivations;
+      default:
+        return t.licenseErrGeneric;
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = code.trim().toUpperCase();
+    if (!/^[A-Z0-9-]{4,32}$/.test(cleaned)) {
+      setErrorMsg(t.licenseErrFormat);
+      return;
+    }
+
+    setSubmitting(true);
+    setErrorMsg('');
+    try {
+      const res = await fetch('/api/license/activate', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: JSON.stringify({ code: cleaned }),
+      });
+      const data = (await res.json().catch(() => ({}))) as {
+        ok?: boolean;
+        error?: string;
+        license?: ActiveLicenseInfo;
+      };
+      if (!res.ok || !data.ok || !data.license) {
+        setErrorMsg(mapActivationError(data.error));
+        return;
+      }
+      onActivated(data.license);
+    } catch {
+      setErrorMsg(t.licenseErrGeneric);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <div
+      className={`flex min-h-dvh flex-col justify-between px-4 py-6 ${
+        isDay ? 'bg-slate-50 text-slate-900' : 'bg-black text-neutral-100'
+      }`}
+    >
+      {/* Top utility bar */}
+      <div className="mx-auto flex w-full max-w-md items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="h-2.5 w-2.5 rounded-full bg-[#ff5a47]" />
+          <span className="text-sm font-extrabold tracking-tight">YachtRacing Timer</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <div
+            className={`inline-flex rounded-xl border p-0.5 ${
+              isDay ? 'border-slate-300 bg-white' : 'border-neutral-800 bg-neutral-950'
+            }`}
+          >
+            {LANGS.map((item) => (
+              <button
+                key={item.code}
+                type="button"
+                onClick={() => onChangeLanguage(item.code)}
+                className={`rounded-lg px-2 py-1 text-[11px] font-bold transition ${
+                  lang === item.code
+                    ? 'bg-[#22c55e] text-black'
+                    : isDay
+                    ? 'text-slate-600'
+                    : 'text-neutral-400'
+                }`}
+              >
+                {item.short}
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={isDay ? t.switchToNight : t.switchToDay}
+            className={`inline-flex h-8 w-8 items-center justify-center rounded-xl border ${
+              isDay
+                ? 'border-slate-300 bg-white text-slate-700'
+                : 'border-neutral-800 bg-neutral-950 text-neutral-300'
+            }`}
+          >
+            {isDay ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+          </button>
+        </div>
+      </div>
+
+      {/* License card */}
+      <main className="mx-auto my-auto w-full max-w-md py-6">
+        <div
+          className={`rounded-2xl border p-5 shadow-xl sm:p-6 ${
+            isDay ? 'border-slate-200 bg-white' : 'border-neutral-800 bg-[#0b0f10]'
+          }`}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
+                isDay
+                  ? 'border-red-200 bg-red-50 text-[#dc2626]'
+                  : 'border-[#ff5a47]/40 bg-[#ff5a47]/10 text-[#ff5a47]'
+              }`}
+            >
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="m-0 text-lg font-extrabold leading-tight">{t.licenseGateTitle}</h1>
+              <p className={`mt-0.5 mb-0 text-xs ${isDay ? 'text-slate-500' : 'text-neutral-400'}`}>
+                {t.licenseGateSubtitle}
+              </p>
+            </div>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
+            <div>
+              <label
+                htmlFor="license-code-input"
+                className={`mb-1.5 block text-xs font-semibold ${
+                  isDay ? 'text-slate-700' : 'text-neutral-300'
+                }`}
+              >
+                {t.licenseCodeLabel}
+              </label>
+              <div className="relative">
+                <KeyRound
+                  className={`pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 ${
+                    isDay ? 'text-slate-400' : 'text-neutral-500'
+                  }`}
+                />
+                <input
+                  id="license-code-input"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="characters"
+                  spellCheck={false}
+                  placeholder={t.licenseCodePlaceholder}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase())}
+                  className={`min-h-[48px] w-full rounded-xl border pl-10 pr-3 font-mono text-base font-bold tracking-wider uppercase focus:outline-none ${
+                    isDay
+                      ? 'border-slate-300 bg-slate-50 text-slate-900 focus:border-[#dc2626]'
+                      : 'border-neutral-700 bg-black text-white focus:border-[#ff5a47]'
+                  }`}
+                />
+              </div>
+            </div>
+
+            {errorMsg && (
+              <p
+                role="alert"
+                className={`m-0 rounded-xl border px-3 py-2 text-xs font-medium ${
+                  isDay
+                    ? 'border-red-200 bg-red-50 text-[#dc2626]'
+                    : 'border-[#ff5a47]/40 bg-[#ff5a47]/10 text-[#ff7a6b]'
+                }`}
+              >
+                {errorMsg}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className={`min-h-[48px] rounded-xl font-bold transition disabled:opacity-60 ${
+                isDay
+                  ? 'bg-[#dc2626] text-white active:bg-[#b91c1c]'
+                  : 'bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
+              }`}
+            >
+              {submitting ? t.activatingBtn : t.activateLicenseBtn}
+            </button>
+          </form>
+
+          <p
+            className={`mt-3 mb-0 text-center text-[11px] ${
+              isDay ? 'text-slate-500' : 'text-neutral-500'
+            }`}
+          >
+            {t.licenseOfflineHint}
+          </p>
+        </div>
+
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition ${
+              isDay
+                ? 'border-slate-300 bg-white text-slate-700 active:bg-slate-100'
+                : 'border-neutral-800 bg-neutral-950 text-neutral-300 active:bg-neutral-900'
+            }`}
+          >
+            <ShieldCheck className="h-3.5 w-3.5 text-[#22c55e]" />
+            {t.openAdminBtn}
+          </button>
+        </div>
+      </main>
+
+      <footer
+        className={`text-center text-[11px] tracking-wide ${
+          isDay ? 'text-slate-400' : 'text-neutral-600'
+        }`}
+      >
+        © 2026 Michael Tillgaard
+      </footer>
+    </div>
+  );
+};

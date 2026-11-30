@@ -15,6 +15,8 @@ import {
   Sun,
 } from 'lucide-react';
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
+import { AdminLicenseModal } from './components/AdminLicenseModal';
+import { LicenseGate, type ActiveLicenseInfo } from './components/LicenseGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
@@ -263,6 +265,13 @@ export default function App() {
   const [holdingCancel, setHoldingCancel] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState(true);
 
+  const [licenseChecked, setLicenseChecked] = useState(false);
+  const [licensingEnabled, setLicensingEnabled] = useState(true);
+  const [licensed, setLicensed] = useState(false);
+  const [licenseInfo, setLicenseInfo] = useState<ActiveLicenseInfo | null>(null);
+  const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [adminToken, setAdminToken] = useState<string | null>(null);
+
   const { wind, loading: windLoading, statusError: windError, refreshWind } = useLocalWind();
   const linePing = useStartLinePing(
     startLinePingEnabled && target !== null && target > countdownNowMs,
@@ -315,6 +324,47 @@ export default function App() {
       metaTheme.setAttribute('content', isDay ? '#f8fafc' : '#080e12');
     }
   }, [isDay, lang]);
+
+  const refreshLicenseStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/license/status', { credentials: 'same-origin' });
+      if (!res.ok) {
+        setLicenseChecked(true);
+        return;
+      }
+      const data = (await res.json()) as {
+        licensingEnabled: boolean;
+        licensed: boolean;
+        license: ActiveLicenseInfo | null;
+      };
+      setLicensingEnabled(data.licensingEnabled);
+      setLicensed(data.licensed);
+      setLicenseInfo(data.license);
+    } catch {
+      // Keep last known status if offline without cached status
+    } finally {
+      setLicenseChecked(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refreshLicenseStatus();
+  }, [refreshLicenseStatus]);
+
+  const handleDeactivateLicense = useCallback(async () => {
+    try {
+      await fetch('/api/license/deactivate', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+    } catch {
+      // Ignore network errors
+    }
+    setSettingsOpen(false);
+    setLicensed(false);
+    setLicenseInfo(null);
+  }, []);
 
   const syncAudioStatus = useCallback(() => {
     const ctx = audioCtxRef.current;
@@ -913,6 +963,54 @@ export default function App() {
   const inputCls = isDay
     ? 'border-[#dc2626] bg-white text-[#dc2626] caret-[#dc2626] focus:outline-slate-900'
     : 'border-[#ff2a1f] bg-black text-[#ff2a1f] caret-[#ff2a1f] focus:outline-white';
+
+  if (!licenseChecked) {
+    return (
+      <div
+        className={`flex h-full w-full items-center justify-center ${
+          isDay ? 'bg-slate-50 text-slate-900' : 'bg-black text-white'
+        }`}
+      />
+    );
+  }
+
+  if (licensingEnabled && !licensed) {
+    return (
+      <>
+        <LicenseGate
+          onActivated={(info) => {
+            setLicenseInfo(info);
+            setLicensed(true);
+          }}
+          onOpenAdmin={() => setAdminModalOpen(true)}
+          theme={theme}
+          onToggleTheme={() => {
+            const next: DisplayTheme = isDay ? 'night' : 'day';
+            setTheme(next);
+            saveStorage(STORE.theme, next);
+          }}
+          lang={lang}
+          onChangeLanguage={(next) => {
+            setLang(next);
+            saveStorage(STORE.lang, next);
+          }}
+          t={t}
+        />
+        <AdminLicenseModal
+          open={adminModalOpen}
+          onClose={() => setAdminModalOpen(false)}
+          adminToken={adminToken}
+          onSetAdminToken={setAdminToken}
+          onLicensePolicyChanged={() => {
+            void refreshLicenseStatus();
+          }}
+          theme={theme}
+          t={t}
+        />
+        <OfflineIndicator t={t} />
+      </>
+    );
+  }
 
   return (
     <div className={`relative flex h-full w-full flex-col font-sans ${bgPage}`}>
@@ -1788,6 +1886,24 @@ export default function App() {
           setLang(next);
           saveStorage(STORE.lang, next);
         }}
+        licensingEnabled={licensingEnabled}
+        licenseInfo={licenseInfo}
+        onDeactivateLicense={() => {
+          void handleDeactivateLicense();
+        }}
+        onOpenAdmin={() => setAdminModalOpen(true)}
+        t={t}
+      />
+
+      <AdminLicenseModal
+        open={adminModalOpen}
+        onClose={() => setAdminModalOpen(false)}
+        adminToken={adminToken}
+        onSetAdminToken={setAdminToken}
+        onLicensePolicyChanged={() => {
+          void refreshLicenseStatus();
+        }}
+        theme={theme}
         t={t}
       />
 
