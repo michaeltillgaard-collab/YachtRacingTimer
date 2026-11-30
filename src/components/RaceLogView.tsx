@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   Check,
   Download,
   Navigation,
@@ -90,6 +91,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const [notes, setNotes] = useState('');
   const [trackData, setTrackData] = useState<RaceTrackData | undefined>(undefined);
   const [viewingTrackEntry, setViewingTrackEntry] = useState<RaceLogEntry | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [formError, setFormError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -148,11 +150,13 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   };
 
   const openNewForm = () => {
+    setConfirmDeleteId(null);
     resetForm();
     setFormOpen(true);
   };
 
   const openEditForm = (entry: RaceLogEntry) => {
+    setConfirmDeleteId(null);
     setEditingId(entry.id);
     setRaceName(entry.raceName);
     setDate(entry.date);
@@ -590,158 +594,245 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {filteredEntries.map((entry) => (
-              <article key={entry.id} className={`rounded-2xl border p-4 ${cardCls}`}>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
-                      <h3 className="m-0 text-base font-bold leading-snug">{entry.raceName}</h3>
-                      {entry.result && (
-                        <span
-                          className={`font-mono text-xs font-bold ${
-                            isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
-                          }`}
-                        >
-                          {entry.result}
-                        </span>
-                      )}
+            {filteredEntries.map((entry) => {
+              const hasTrack = !!(entry.track && entry.track.points.length >= 2);
+              const isConfirmingDelete = confirmDeleteId === entry.id;
+
+              return (
+                <article key={entry.id} className={`rounded-2xl border p-4 ${cardCls}`}>
+                  {/* Top row: Race name + result on left, compact action icons on right */}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                        <h3 className="m-0 text-base font-bold leading-snug break-words">
+                          {entry.raceName}
+                        </h3>
+                        {entry.result && (
+                          <span
+                            className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 font-mono text-xs font-bold ${
+                              isDay
+                                ? 'border-red-200 bg-red-50 text-[#dc2626]'
+                                : 'border-[#ff5a47]/30 bg-[#ff5a47]/10 text-[#ff5a47]'
+                            }`}
+                          >
+                            {entry.result}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    <div className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${mutedCls}`}>
-                      <span className="font-mono tabular-nums">{entry.date}</span>
-                      {entry.startTime && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">{entry.startTime}</span>
-                        </>
-                      )}
-                      {entry.elapsedTime && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono tabular-nums">
-                            {t.shareElapsedLabel} {entry.elapsedTime}
-                          </span>
-                        </>
-                      )}
-                      <span aria-hidden="true">·</span>
-                      <span>
-                        {entry.startMode === 'fleet' ? t.fleetModeBtn : t.staggeredModeBtn}
-                      </span>
-                      {entry.boatClass && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{entry.boatClass}</span>
-                        </>
-                      )}
-                      {entry.windSummary && (
-                        <>
-                          <span aria-hidden="true">·</span>
-                          <span>{entry.windSummary}</span>
-                        </>
-                      )}
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleShareEntry(entry)}
+                        aria-label={
+                          copiedId === entry.id
+                            ? `${t.shareCopiedLabel}: ${entry.raceName}`
+                            : `${t.shareAriaPrefix} ${entry.raceName}`
+                        }
+                        title={copiedId === entry.id ? t.shareCopiedLabel : t.shareAriaPrefix}
+                        className={`inline-flex h-9 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                          copiedId === entry.id
+                            ? isDay
+                              ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
+                              : 'border-[#18ff4d]/50 bg-[#18ff4d]/10 text-[#18ff4d]'
+                            : mutedBtnCls
+                        }`}
+                      >
+                        {copiedId === entry.id ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            <span>{t.shareCopiedLabel}</span>
+                          </>
+                        ) : (
+                          <Share2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => openEditForm(entry)}
+                        aria-label={`${t.editAriaPrefix} ${entry.raceName}`}
+                        title={t.editAriaPrefix}
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setConfirmDeleteId((prev) => (prev === entry.id ? null : entry.id))
+                        }
+                        aria-label={`${t.deleteAriaPrefix} ${entry.raceName}`}
+                        title={t.deleteAriaPrefix}
+                        className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${
+                          isConfirmingDelete
+                            ? isDay
+                              ? 'border-[#dc2626] bg-red-50 text-[#dc2626]'
+                              : 'border-[#ff5a47] bg-[#ff5a47]/15 text-[#ff5a47]'
+                            : mutedBtnCls
+                        }`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-1.5">
-                    {entry.track && entry.track.points.length >= 2 && (
+                  {/* Full-width race metadata row */}
+                  <div
+                    className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs leading-relaxed ${mutedCls}`}
+                  >
+                    <span className="font-mono whitespace-nowrap tabular-nums">{entry.date}</span>
+                    {entry.startTime && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono whitespace-nowrap tabular-nums">
+                          {entry.startTime}
+                        </span>
+                      </>
+                    )}
+                    {entry.elapsedTime && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono whitespace-nowrap tabular-nums">
+                          {t.shareElapsedLabel} {entry.elapsedTime}
+                        </span>
+                      </>
+                    )}
+                    <span aria-hidden="true">·</span>
+                    <span className="whitespace-nowrap">
+                      {entry.startMode === 'fleet' ? t.fleetModeBtn : t.staggeredModeBtn}
+                    </span>
+                    {entry.boatClass && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="whitespace-nowrap">{entry.boatClass}</span>
+                      </>
+                    )}
+                    {entry.windSummary && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span>{entry.windSummary}</span>
+                      </>
+                    )}
+                  </div>
+
+                  {/* Dedicated GPS Track strip with stats + View track button */}
+                  {hasTrack && entry.track && (
+                    <div
+                      className={`mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3 py-2 ${
+                        isDay
+                          ? 'border-emerald-200 bg-emerald-50/70'
+                          : 'border-[#18ff4d]/25 bg-[#18ff4d]/[0.06]'
+                      }`}
+                    >
+                      <div
+                        className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${mutedCls}`}
+                      >
+                        <Navigation
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isDay ? 'text-emerald-700' : 'text-[#18ff4d]'
+                          }`}
+                        />
+                        <span
+                          className={`font-mono font-semibold whitespace-nowrap tabular-nums ${
+                            isDay ? 'text-emerald-800' : 'text-[#18ff4d]'
+                          }`}
+                        >
+                          {entry.track.distanceNm.toFixed(2)} nm
+                        </span>
+                        {entry.track.avgSpeedKn !== null && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono whitespace-nowrap tabular-nums">
+                              {t.trackAvgSpeedLabel} {entry.track.avgSpeedKn.toFixed(1)} kn
+                            </span>
+                          </>
+                        )}
+                        {entry.track.maxSpeedKn !== null && (
+                          <>
+                            <span aria-hidden="true">·</span>
+                            <span className="font-mono whitespace-nowrap tabular-nums">
+                              {t.trackMaxSpeedLabel} {entry.track.maxSpeedKn.toFixed(1)} kn
+                            </span>
+                          </>
+                        )}
+                      </div>
+
                       <button
                         type="button"
                         onClick={() => setViewingTrackEntry(entry)}
-                        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                        className={`inline-flex min-h-[34px] items-center justify-center gap-1.5 rounded-lg border px-3 text-xs font-semibold whitespace-nowrap transition ${
                           isDay
-                            ? 'border-emerald-600/40 bg-emerald-50 text-emerald-700 active:bg-emerald-100'
-                            : 'border-[#18ff4d]/40 bg-[#18ff4d]/10 text-[#18ff4d] active:bg-[#18ff4d]/20'
+                            ? 'border-emerald-600/40 bg-white text-emerald-700 active:bg-emerald-100'
+                            : 'border-[#18ff4d]/45 bg-black/60 text-[#18ff4d] active:bg-[#18ff4d]/20'
                         }`}
                       >
-                        <Navigation className="h-3.5 w-3.5" />
+                        <Navigation className="h-3.5 w-3.5 shrink-0" />
                         <span>{t.viewTrackBtn}</span>
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => handleShareEntry(entry)}
-                      aria-label={
-                        copiedId === entry.id
-                          ? `${t.shareCopiedLabel}: ${entry.raceName}`
-                          : `${t.shareAriaPrefix} ${entry.raceName}`
-                      }
-                      title={copiedId === entry.id ? t.shareCopiedLabel : t.shareAriaPrefix}
-                      className={`inline-flex h-9 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-semibold transition ${
-                        copiedId === entry.id
-                          ? isDay
-                            ? 'border-emerald-600 bg-emerald-50 text-emerald-700'
-                            : 'border-[#18ff4d]/50 bg-[#18ff4d]/10 text-[#18ff4d]'
-                          : mutedBtnCls
+                    </div>
+                  )}
+
+                  {/* Notes */}
+                  {entry.notes && (
+                    <p
+                      className={`mt-3 mb-0 border-t pt-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
+                        isDay
+                          ? 'border-slate-200 text-slate-700'
+                          : 'border-neutral-800 text-neutral-300'
                       }`}
                     >
-                      {copiedId === entry.id ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" />
-                          <span>{t.shareCopiedLabel}</span>
-                        </>
-                      ) : (
-                        <Share2 className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => openEditForm(entry)}
-                      aria-label={`${t.editAriaPrefix} ${entry.raceName}`}
-                      title={t.editAriaPrefix}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onDeleteEntry(entry.id)}
-                      aria-label={`${t.deleteAriaPrefix} ${entry.raceName}`}
-                      title={t.deleteAriaPrefix}
-                      className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border transition ${mutedBtnCls}`}
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
+                      {entry.notes}
+                    </p>
+                  )}
 
-                {entry.track && entry.track.points.length >= 2 && (
-                  <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${mutedCls}`}>
-                    <Navigation className="h-3 w-3 text-[#18ff4d]" />
-                    <span className="font-mono tabular-nums">
-                      {entry.track.distanceNm.toFixed(2)} nm
-                    </span>
-                    {entry.track.avgSpeedKn !== null && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
-                          {t.trackAvgSpeedLabel} {entry.track.avgSpeedKn.toFixed(1)} kn
-                        </span>
-                      </>
-                    )}
-                    {entry.track.maxSpeedKn !== null && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="font-mono tabular-nums">
-                          {t.trackMaxSpeedLabel} {entry.track.maxSpeedKn.toFixed(1)} kn
-                        </span>
-                      </>
-                    )}
-                  </div>
-                )}
+                  {/* Inline delete confirmation warning */}
+                  {isConfirmingDelete && (
+                    <div
+                      role="alert"
+                      className={`mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 ${
+                        isDay
+                          ? 'border-red-300 bg-red-50 text-red-900'
+                          : 'border-[#ff5a47]/45 bg-[#ff5a47]/10 text-red-100'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        <AlertTriangle
+                          className={`h-4 w-4 shrink-0 ${
+                            isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                          }`}
+                        />
+                        <span>{t.confirmDeleteRaceText}</span>
+                      </div>
 
-                {entry.notes && (
-                  <p
-                    className={`mt-2.5 mb-0 border-t pt-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
-                      isDay
-                        ? 'border-slate-200 text-slate-700'
-                        : 'border-neutral-800 text-neutral-300'
-                    }`}
-                  >
-                    {entry.notes}
-                  </p>
-                )}
-              </article>
-            ))}
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className={`min-h-[34px] rounded-lg border px-3 text-xs font-semibold transition ${mutedBtnCls}`}
+                        >
+                          {t.cancelBtn}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmDeleteId(null);
+                            onDeleteEntry(entry.id);
+                          }}
+                          className={`min-h-[34px] rounded-lg border px-3 text-xs font-bold transition ${
+                            isDay
+                              ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
+                              : 'border-[#ff5a47] bg-[#ff5a47] text-black active:bg-[#ff7a6b]'
+                          }`}
+                        >
+                          {t.confirmDeleteRaceBtn}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

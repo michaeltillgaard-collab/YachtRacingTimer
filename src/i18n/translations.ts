@@ -166,6 +166,8 @@ export interface Translations {
   noMatchingRaces: string;
   editAriaPrefix: string;
   deleteAriaPrefix: string;
+  confirmDeleteRaceText: string;
+  confirmDeleteRaceBtn: string;
   shareAriaPrefix: string;
   shareCopiedLabel: string;
   shareResultLabel: string;
@@ -500,6 +502,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'No matching races found.',
     editAriaPrefix: 'Edit',
     deleteAriaPrefix: 'Delete',
+    confirmDeleteRaceText: 'Permanently delete this race entry?',
+    confirmDeleteRaceBtn: 'Delete permanently',
     shareAriaPrefix: 'Share',
     shareCopiedLabel: 'Copied',
     shareResultLabel: 'Result',
@@ -946,6 +950,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'Ingen matchende sejladser fundet.',
     editAriaPrefix: 'Rediger',
     deleteAriaPrefix: 'Slet',
+    confirmDeleteRaceText: 'Slet denne sejlads permanent? Kan ikke fortrydes.',
+    confirmDeleteRaceBtn: 'Slet permanent',
     shareAriaPrefix: 'Del',
     shareCopiedLabel: 'Kopieret',
     shareResultLabel: 'Resultat',
@@ -1392,6 +1398,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     noMatchingRaces: 'Keine passenden Läufe gefunden.',
     editAriaPrefix: 'Bearbeiten',
     deleteAriaPrefix: 'Löschen',
+    confirmDeleteRaceText: 'Diesen Eintrag endgültig löschen?',
+    confirmDeleteRaceBtn: 'Endgültig löschen',
     shareAriaPrefix: 'Teilen',
     shareCopiedLabel: 'Kopiert',
     shareResultLabel: 'Ergebnis',
