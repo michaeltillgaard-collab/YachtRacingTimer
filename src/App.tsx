@@ -1545,6 +1545,29 @@ export default function App() {
               </button>
             </div>
 
+            {accessStatus?.mode === 'trial' && (
+              <div
+                className={`mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs ${
+                  isDay
+                    ? 'border-amber-200 bg-amber-50/90 text-amber-900'
+                    : 'border-amber-500/30 bg-amber-500/10 text-amber-200'
+                }`}
+              >
+                <span className="font-medium">
+                  {t.frontNoLicenseTrial(accessStatus.trialDaysRemaining)}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowEarlyActivation(true)}
+                  className={`font-semibold underline underline-offset-2 transition ${
+                    isDay ? 'text-amber-950 hover:text-[#dc2626]' : 'text-white hover:text-[#ff5a47]'
+                  }`}
+                >
+                  {t.enterLicenseBtn}
+                </button>
+              </div>
+            )}
+
             <footer
               className={`mt-3 text-center text-[11px] tracking-wide ${
                 isDay ? 'text-slate-400' : 'text-neutral-600'

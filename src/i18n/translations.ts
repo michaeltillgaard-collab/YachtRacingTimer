@@ -238,6 +238,7 @@ export interface Translations {
   licenseSettingsTitle: string;
   licenseActiveText: (masked: string) => string;
   licenseTrialText: (days: number) => string;
+  frontNoLicenseTrial: (days: number) => string;
   licenseOpenModeText: string;
   enterLicenseBtn: string;
   deactivateDeviceBtn: string;
@@ -647,6 +648,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseActiveText: (masked) => `Active: ${masked}`,
     licenseTrialText: (days) =>
       `Free trial: ${days} ${days === 1 ? 'day' : 'days'} remaining`,
+    frontNoLicenseTrial: (days) =>
+      `No active license · ${days} ${days === 1 ? 'day' : 'days'} left in trial`,
     licenseOpenModeText: 'Open mode (license gate disabled)',
     enterLicenseBtn: 'Enter code',
     deactivateDeviceBtn: 'Lock device',
@@ -1059,6 +1062,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
     licenseTrialText: (days) =>
       `Prøveperiode: ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
+    frontNoLicenseTrial: (days) =>
+      `Ingen licens endnu · ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
     licenseOpenModeText: 'Åben tilstand (licenskrav slået fra)',
     enterLicenseBtn: 'Indtast kode',
     deactivateDeviceBtn: 'Lås enhed',
@@ -1471,6 +1476,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
     licenseTrialText: (days) =>
       `Testphase: noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
+    frontNoLicenseTrial: (days) =>
+      `Keine aktive Lizenz · noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
     licenseOpenModeText: 'Offener Modus (Lizenzpflicht aus)',
     enterLicenseBtn: 'Code eingeben',
     deactivateDeviceBtn: 'Gerät sperren',
