@@ -2,11 +2,10 @@ import React, { useState } from 'react';
 import { ArrowLeft, KeyRound, Lock, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import {
-  activateLicenseCode,
   LicenseActivationError,
   type ActiveLicenseInfo,
   type LicenseActivationErrorCode,
-} from '../services/licensing';
+} from '../services/licensingLocal';
 import type { DisplayTheme } from './SettingsModal';
 
 interface LicenseGateProps {
@@ -72,6 +71,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
     setSubmitting(true);
     setErrorMsg('');
     try {
+      const { activateLicenseCode } = await import('../services/licensing');
       const receipt = await activateLicenseCode(cleaned);
       onActivated(receipt);
     } catch (err) {

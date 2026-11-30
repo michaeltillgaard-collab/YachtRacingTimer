@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -14,7 +14,10 @@ import {
 import { formatWindSpeed, type WindReading, type WindUnit } from '../hooks/useLocalWind';
 import type { RaceTrackData } from '../hooks/useRaceTracker';
 import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
-import { TrackViewerModal } from './TrackViewerModal';
+
+const TrackViewerModal = lazy(() =>
+  import('./TrackViewerModal').then((m) => ({ default: m.TrackViewerModal }))
+);
 
 export interface RaceLogEntry {
   id: string;
@@ -837,16 +840,20 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
         )}
       </div>
 
-      <TrackViewerModal
-        open={viewingTrackEntry !== null}
-        onClose={() => setViewingTrackEntry(null)}
-        raceName={viewingTrackEntry?.raceName || ''}
-        date={viewingTrackEntry?.date || ''}
-        elapsedTime={viewingTrackEntry?.elapsedTime}
-        track={viewingTrackEntry?.track ?? null}
-        isDay={isDay}
-        t={t}
-      />
+      {viewingTrackEntry !== null && (
+        <Suspense fallback={null}>
+          <TrackViewerModal
+            open
+            onClose={() => setViewingTrackEntry(null)}
+            raceName={viewingTrackEntry.raceName || ''}
+            date={viewingTrackEntry.date || ''}
+            elapsedTime={viewingTrackEntry.elapsedTime}
+            track={viewingTrackEntry.track ?? null}
+            isDay={isDay}
+            t={t}
+          />
+        </Suspense>
+      )}
     </main>
   );
 };

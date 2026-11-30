@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -17,20 +17,37 @@ import {
   Sun,
 } from 'lucide-react';
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
-import { AdminLicenseModal } from './components/AdminLicenseModal';
-import { LicenseGate } from './components/LicenseGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
-import { SettingsModal, type DisplayTheme } from './components/SettingsModal';
-import { StartGuideView } from './components/StartGuideView';
+import type { RaceLogDraft, RaceLogEntry } from './components/RaceLogView';
+import type { DisplayTheme } from './components/SettingsModal';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
 import { useRaceTracker } from './hooks/useRaceTracker';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
-import { clearLocalLicense, resolveAccessStatus, type AccessStatus } from './services/licensing';
+import {
+  clearLocalLicense,
+  getInstantAccessStatus,
+  type AccessStatus,
+} from './services/licensingLocal';
+
+const AdminLicenseModal = lazy(() =>
+  import('./components/AdminLicenseModal').then((m) => ({ default: m.AdminLicenseModal }))
+);
+const LicenseGate = lazy(() =>
+  import('./components/LicenseGate').then((m) => ({ default: m.LicenseGate }))
+);
+const RaceLogView = lazy(() =>
+  import('./components/RaceLogView').then((m) => ({ default: m.RaceLogView }))
+);
+const SettingsModal = lazy(() =>
+  import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal }))
+);
+const StartGuideView = lazy(() =>
+  import('./components/StartGuideView').then((m) => ({ default: m.StartGuideView }))
+);
 
 type StartMode = 'fleet' | 'clock';
 type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
@@ -274,8 +291,7 @@ export default function App() {
   const [holdingCancel, setHoldingCancel] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState(true);
 
-  const [accessChecked, setAccessChecked] = useState(false);
-  const [accessStatus, setAccessStatus] = useState<AccessStatus | null>(null);
+  const [accessStatus, setAccessStatus] = useState<AccessStatus>(() => getInstantAccessStatus());
   const [showEarlyActivation, setShowEarlyActivation] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
 
@@ -335,6 +351,7 @@ export default function App() {
 
   const refreshLicenseStatus = useCallback(async () => {
     try {
+      const { resolveAccessStatus } = await import('./services/licensing');
       const status = await resolveAccessStatus();
       setAccessStatus(status);
       if (status.mode === 'licensed' || status.mode === 'open') {
@@ -342,19 +359,24 @@ export default function App() {
       }
     } catch (error) {
       console.error('Failed to resolve access status:', error);
-    } finally {
-      setAccessChecked(true);
     }
   }, []);
 
   useEffect(() => {
-    void refreshLicenseStatus();
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void refreshLicenseStatus();
+    }, 600);
+    return () => window.clearTimeout(timer);
   }, [refreshLicenseStatus]);
 
-  const handleDeactivateLicense = useCallback(async () => {
+  const handleDeactivateLicense = useCallback(() => {
     clearLocalLicense();
     setSettingsOpen(false);
-    await refreshLicenseStatus();
+    setAccessStatus(getInstantAccessStatus());
+    void refreshLicenseStatus();
   }, [refreshLicenseStatus]);
 
   const syncAudioStatus = useCallback(() => {
@@ -978,53 +1000,59 @@ export default function App() {
     ? 'border-[#dc2626] bg-white text-[#dc2626] caret-[#dc2626] focus:outline-slate-900'
     : 'border-[#ff2a1f] bg-black text-[#ff2a1f] caret-[#ff2a1f] focus:outline-white';
 
-  if (!accessChecked) {
-    return (
-      <div
-        className={`flex h-full w-full items-center justify-center ${
-          isDay ? 'bg-slate-50 text-slate-900' : 'bg-black text-white'
-        }`}
-      />
-    );
-  }
-
-  if (accessStatus?.mode === 'locked' || showEarlyActivation) {
+  if (accessStatus.mode === 'locked' || showEarlyActivation) {
     return (
       <>
-        <LicenseGate
-          trialExpired={accessStatus?.mode === 'locked'}
-          onActivated={() => {
-            setShowEarlyActivation(false);
-            void refreshLicenseStatus();
-          }}
-          onBackToTrial={
-            showEarlyActivation && accessStatus?.mode !== 'locked'
-              ? () => setShowEarlyActivation(false)
-              : undefined
+        <Suspense
+          fallback={
+            <div
+              className={`flex h-full w-full items-center justify-center ${
+                isDay ? 'bg-slate-50 text-slate-900' : 'bg-black text-white'
+              }`}
+            />
           }
-          onOpenAdmin={() => setAdminModalOpen(true)}
-          theme={theme}
-          onToggleTheme={() => {
-            const next: DisplayTheme = isDay ? 'night' : 'day';
-            setTheme(next);
-            saveStorage(STORE.theme, next);
-          }}
-          lang={lang}
-          onChangeLanguage={(next) => {
-            setLang(next);
-            saveStorage(STORE.lang, next);
-          }}
-          t={t}
-        />
-        <AdminLicenseModal
-          open={adminModalOpen}
-          onClose={() => setAdminModalOpen(false)}
-          onLicensePolicyChanged={() => {
-            void refreshLicenseStatus();
-          }}
-          theme={theme}
-          t={t}
-        />
+        >
+          <LicenseGate
+            trialExpired={accessStatus.mode === 'locked'}
+            onActivated={() => {
+              setShowEarlyActivation(false);
+              setAccessStatus(getInstantAccessStatus());
+              void refreshLicenseStatus();
+            }}
+            onBackToTrial={
+              showEarlyActivation && accessStatus.mode !== 'locked'
+                ? () => setShowEarlyActivation(false)
+                : undefined
+            }
+            onOpenAdmin={() => setAdminModalOpen(true)}
+            theme={theme}
+            onToggleTheme={() => {
+              const next: DisplayTheme = isDay ? 'night' : 'day';
+              setTheme(next);
+              saveStorage(STORE.theme, next);
+            }}
+            lang={lang}
+            onChangeLanguage={(next) => {
+              setLang(next);
+              saveStorage(STORE.lang, next);
+            }}
+            t={t}
+          />
+        </Suspense>
+        {adminModalOpen && (
+          <Suspense fallback={null}>
+            <AdminLicenseModal
+              open
+              onClose={() => setAdminModalOpen(false)}
+              onLicensePolicyChanged={() => {
+                setAccessStatus(getInstantAccessStatus());
+                void refreshLicenseStatus();
+              }}
+              theme={theme}
+              t={t}
+            />
+          </Suspense>
+        )}
         <OfflineIndicator t={t} />
       </>
     );
@@ -1423,6 +1451,7 @@ export default function App() {
               <img
                 src={heroImg}
                 alt="Racing keelboats under full sail"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setHeroLoaded(false)}
                 className="absolute inset-0 h-full w-full object-cover object-center opacity-75"
@@ -1647,24 +1676,28 @@ export default function App() {
           </section>
         </main>
       ) : setupScreen === 'race-log' ? (
-        <RaceLogView
-          entries={raceLogEntries}
-          onSaveEntry={handleSaveRaceLogEntry}
-          onDeleteEntry={handleDeleteRaceLogEntry}
-          currentWind={wind}
-          windUnit={windUnit}
-          defaultStartMode={activeMode}
-          defaultStartTime={
-            hours && minutes && seconds ? `${hours}:${minutes}:${seconds}` : ''
-          }
-          draftEntry={raceLogDraft}
-          onClearDraft={() => setRaceLogDraft(null)}
-          isDay={isDay}
-          lang={lang}
-          t={t}
-        />
+        <Suspense fallback={<div className="flex-1" />}>
+          <RaceLogView
+            entries={raceLogEntries}
+            onSaveEntry={handleSaveRaceLogEntry}
+            onDeleteEntry={handleDeleteRaceLogEntry}
+            currentWind={wind}
+            windUnit={windUnit}
+            defaultStartMode={activeMode}
+            defaultStartTime={
+              hours && minutes && seconds ? `${hours}:${minutes}:${seconds}` : ''
+            }
+            draftEntry={raceLogDraft}
+            onClearDraft={() => setRaceLogDraft(null)}
+            isDay={isDay}
+            lang={lang}
+            t={t}
+          />
+        </Suspense>
       ) : setupScreen === 'start-guide' ? (
-        <StartGuideView onBackToTimer={() => navigateTo('choose', 'back')} isDay={isDay} t={t} />
+        <Suspense fallback={<div className="flex-1" />}>
+          <StartGuideView onBackToTimer={() => navigateTo('choose', 'back')} isDay={isDay} t={t} />
+        </Suspense>
       ) : setupScreen === 'fleet-setup' ? (
         /* Screen 2: Fleet Start (5-4-1-0 Committee Boat Signal) */
         <main className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto pt-2 pb-[calc(14px+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left,0px))] pr-[max(1rem,env(safe-area-inset-right,0px))] sm:pl-[max(1.5rem,env(safe-area-inset-left,0px))] sm:pr-[max(1.5rem,env(safe-area-inset-right,0px))]">
@@ -1908,89 +1941,96 @@ export default function App() {
         </div>
       )}
 
-      <SettingsModal
-        open={settingsOpen}
-        onClose={() => setSettingsOpen(false)}
-        fleetMinutes={fleetMinutes}
-        onChangeFleetMinutes={(mins) => {
-          setFleetMinutes(mins);
-          saveStorage(STORE.fleetMin, String(mins));
-        }}
-        hornEnabled={hornEnabled}
-        onToggleHorn={() => {
-          const next = !hornEnabled;
-          setHornEnabled(next);
-          saveStorage(STORE.horn, next ? '1' : '0');
-          if (!next) stopAllAudio();
-        }}
-        onTestSound={handleTestSound}
-        startFlashEnabled={startFlashEnabled}
-        onToggleStartFlash={() => {
-          const next = !startFlashEnabled;
-          setStartFlashEnabled(next);
-          saveStorage(STORE.flash, next ? '1' : '0');
-        }}
-        vibrationEnabled={vibrationEnabled}
-        onToggleVibration={() => {
-          const next = !vibrationEnabled;
-          setVibrationEnabled(next);
-          saveStorage(STORE.vibration, next ? '1' : '0');
-          if (next && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-            try {
-              navigator.vibrate(70);
-            } catch {
-              // Ignore vibration restrictions
-            }
-          }
-        }}
-        startLinePingEnabled={startLinePingEnabled}
-        onToggleStartLinePing={() => {
-          const next = !startLinePingEnabled;
-          setStartLinePingEnabled(next);
-          saveStorage(STORE.startLinePing, next ? '1' : '0');
-        }}
-        raceTrackEnabled={raceTrackEnabled}
-        onToggleRaceTrack={() => {
-          const next = !raceTrackEnabled;
-          setRaceTrackEnabled(next);
-          saveStorage(STORE.raceTrack, next ? '1' : '0');
-        }}
-        windUnit={windUnit}
-        onChangeWindUnit={(unit) => {
-          setWindUnit(unit);
-          saveStorage(STORE.windUnit, unit);
-        }}
-        theme={theme}
-        onChangeTheme={(next) => {
-          setTheme(next);
-          saveStorage(STORE.theme, next);
-        }}
-        lang={lang}
-        onChangeLanguage={(next) => {
-          setLang(next);
-          saveStorage(STORE.lang, next);
-        }}
-        accessStatus={accessStatus}
-        onEnterLicense={() => {
-          setSettingsOpen(false);
-          setShowEarlyActivation(true);
-        }}
-        onDeactivateLicense={() => {
-          void handleDeactivateLicense();
-        }}
-        onOpenAdmin={() => setAdminModalOpen(true)}
-        t={t}
-      />
+      {settingsOpen && (
+        <Suspense fallback={null}>
+          <SettingsModal
+            open
+            onClose={() => setSettingsOpen(false)}
+            fleetMinutes={fleetMinutes}
+            onChangeFleetMinutes={(mins) => {
+              setFleetMinutes(mins);
+              saveStorage(STORE.fleetMin, String(mins));
+            }}
+            hornEnabled={hornEnabled}
+            onToggleHorn={() => {
+              const next = !hornEnabled;
+              setHornEnabled(next);
+              saveStorage(STORE.horn, next ? '1' : '0');
+              if (!next) stopAllAudio();
+            }}
+            onTestSound={handleTestSound}
+            startFlashEnabled={startFlashEnabled}
+            onToggleStartFlash={() => {
+              const next = !startFlashEnabled;
+              setStartFlashEnabled(next);
+              saveStorage(STORE.flash, next ? '1' : '0');
+            }}
+            vibrationEnabled={vibrationEnabled}
+            onToggleVibration={() => {
+              const next = !vibrationEnabled;
+              setVibrationEnabled(next);
+              saveStorage(STORE.vibration, next ? '1' : '0');
+              if (next && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                try {
+                  navigator.vibrate(70);
+                } catch {
+                  // Ignore vibration restrictions
+                }
+              }
+            }}
+            startLinePingEnabled={startLinePingEnabled}
+            onToggleStartLinePing={() => {
+              const next = !startLinePingEnabled;
+              setStartLinePingEnabled(next);
+              saveStorage(STORE.startLinePing, next ? '1' : '0');
+            }}
+            raceTrackEnabled={raceTrackEnabled}
+            onToggleRaceTrack={() => {
+              const next = !raceTrackEnabled;
+              setRaceTrackEnabled(next);
+              saveStorage(STORE.raceTrack, next ? '1' : '0');
+            }}
+            windUnit={windUnit}
+            onChangeWindUnit={(unit) => {
+              setWindUnit(unit);
+              saveStorage(STORE.windUnit, unit);
+            }}
+            theme={theme}
+            onChangeTheme={(next) => {
+              setTheme(next);
+              saveStorage(STORE.theme, next);
+            }}
+            lang={lang}
+            onChangeLanguage={(next) => {
+              setLang(next);
+              saveStorage(STORE.lang, next);
+            }}
+            accessStatus={accessStatus}
+            onEnterLicense={() => {
+              setSettingsOpen(false);
+              setShowEarlyActivation(true);
+            }}
+            onDeactivateLicense={handleDeactivateLicense}
+            onOpenAdmin={() => setAdminModalOpen(true)}
+            t={t}
+          />
+        </Suspense>
+      )}
 
-      <AdminLicenseModal
-        open={adminModalOpen}
-        onClose={() => setAdminModalOpen(false)}
-        onLicensePolicyChanged={() => {
-          void refreshLicenseStatus();
-        }}
-        theme={theme}
-        t={t}
-      />
+      {adminModalOpen && (
+        <Suspense fallback={null}>
+          <AdminLicenseModal
+            open
+            onClose={() => setAdminModalOpen(false)}
+            onLicensePolicyChanged={() => {
+              setAccessStatus(getInstantAccessStatus());
+              void refreshLicenseStatus();
+            }}
+            theme={theme}
+            t={t}
+          />
+        </Suspense>
+      )}
 
       <OfflineIndicator t={t} />
     </div>

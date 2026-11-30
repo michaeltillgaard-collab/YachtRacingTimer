@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Flag, ShieldCheck, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
-import type { AccessStatus } from '../services/licensing';
+import type { AccessStatus } from '../services/licensingLocal';
 
 export type DisplayTheme = 'night' | 'day';
 

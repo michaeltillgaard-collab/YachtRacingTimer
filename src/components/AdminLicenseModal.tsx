@@ -10,21 +10,23 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { auth } from '../firebase';
+import { auth } from '../firebaseAuth';
 import type { Translations } from '../i18n/translations';
 import {
   checkIsUserAdmin,
   createFirebaseLicense,
   deleteFirebaseLicense,
-  expireLocalTrialForTesting,
   fetchAdminDashboardData,
-  resetLocalTrial,
   saveLicensingPolicy,
   signInAdminWithGoogle,
   signOutAdmin,
   updateFirebaseLicense,
+} from '../services/adminLicensing';
+import {
+  expireLocalTrialForTesting,
+  resetLocalTrial,
   type AdminLicenseItem,
-} from '../services/licensing';
+} from '../services/licensingLocal';
 import type { DisplayTheme } from './SettingsModal';
 
 interface AdminLicenseModalProps {
