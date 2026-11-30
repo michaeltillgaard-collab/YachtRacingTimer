@@ -66,6 +66,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
+  const [confirmRemoveLicense, setConfirmRemoveLicense] = useState(false);
   const [pullDown, setPullDown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef<{
@@ -78,6 +79,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (!open) {
       setShowGuide(false);
+      setConfirmRemoveLicense(false);
       setPullDown(false);
     }
   }, [open]);
@@ -483,50 +485,87 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
 
             {/* License & Admin */}
-            <div className="flex items-center justify-between gap-3 py-3.5">
-              <div className="min-w-0">
-                <div className="text-sm font-semibold">{t.licenseSettingsTitle}</div>
-                <div className={`text-xs ${subCls}`}>
-                  {accessStatus?.mode === 'licensed' && accessStatus.license
-                    ? t.licenseActiveText(accessStatus.license.codeMasked)
-                    : accessStatus?.mode === 'trial'
-                    ? t.licenseTrialText(accessStatus.trialDaysRemaining)
-                    : t.licenseOpenModeText}
+            <div className="py-3.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-sm font-semibold">{t.licenseSettingsTitle}</div>
+                  <div className={`text-xs ${subCls}`}>
+                    {accessStatus?.mode === 'licensed' && accessStatus.license
+                      ? t.licenseActiveText(accessStatus.license.codeMasked)
+                      : accessStatus?.mode === 'trial'
+                      ? t.licenseTrialText(accessStatus.trialDaysRemaining)
+                      : t.licenseOpenModeText}
+                  </div>
                 </div>
-              </div>
-              <div className="flex shrink-0 items-center gap-2">
-                {accessStatus?.mode === 'licensed' && accessStatus.license ? (
-                  <button
-                    type="button"
-                    onClick={onDeactivateLicense}
-                    className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
-                  >
-                    {t.deactivateDeviceBtn}
-                  </button>
-                ) : accessStatus?.mode === 'trial' ? (
+                <div className="flex shrink-0 items-center gap-2">
+                  {accessStatus?.mode === 'licensed' && accessStatus.license ? (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRemoveLicense((cur) => !cur)}
+                      className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                    >
+                      {t.deactivateDeviceBtn}
+                    </button>
+                  ) : accessStatus?.mode === 'trial' ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onEnterLicense();
+                      }}
+                      className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                    >
+                      {t.enterLicenseBtn}
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => {
                       onClose();
-                      onEnterLicense();
+                      onOpenAdmin();
                     }}
-                    className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                    className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
                   >
-                    {t.enterLicenseBtn}
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#22c55e]" />
+                    Admin
                   </button>
-                ) : null}
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onOpenAdmin();
-                  }}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
-                >
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#22c55e]" />
-                  Admin
-                </button>
+                </div>
               </div>
+
+              {confirmRemoveLicense && accessStatus?.mode === 'licensed' && (
+                <div
+                  className={`mt-3 flex flex-col gap-2.5 rounded-xl border p-3 ${
+                    isDay
+                      ? 'border-red-200 bg-red-50/70 text-slate-800'
+                      : 'border-[#ff5a47]/35 bg-[#ff5a47]/10 text-neutral-200'
+                  }`}
+                >
+                  <p className="m-0 text-xs leading-relaxed">{t.confirmRemoveLicenseText}</p>
+                  <div className="flex items-center justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRemoveLicense(false)}
+                      className={`min-h-[34px] rounded-lg border px-3 text-xs font-semibold ${btnMutedCls}`}
+                    >
+                      {t.cancelBtn}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmRemoveLicense(false);
+                        onDeactivateLicense();
+                      }}
+                      className={`min-h-[34px] rounded-lg px-3 text-xs font-bold ${
+                        isDay
+                          ? 'bg-[#dc2626] text-white active:bg-[#b91c1c]'
+                          : 'bg-[#ff5a47] text-black active:bg-[#ff7a6b]'
+                      }`}
+                    >
+                      {t.confirmRemoveLicenseBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         )}

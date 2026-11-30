@@ -245,6 +245,8 @@ export interface Translations {
   licenseOpenModeText: string;
   enterLicenseBtn: string;
   deactivateDeviceBtn: string;
+  confirmRemoveLicenseText: string;
+  confirmRemoveLicenseBtn: string;
   adminModalTitle: string;
   adminModalSubtitle: string;
   adminGoogleDesc: string;
@@ -438,7 +440,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '07.',
         title: 'Free Trial & License Activation',
-        body: 'New devices start with a 30-day free trial, with remaining days shown at the bottom of the home screen and in Settings. Enter your license code (YRT-XXXX-XXXX) anytime via Enter code or after the trial ends; once activated, the app continues working offline on the water.',
+        body: 'New devices start with a 30-day free trial, with remaining days shown at the bottom of the home screen and in Settings. A license is free — send an email to michaeltillgaard@gmail.com to receive a free license code. Enter your code (YRT-XXXX-XXXX) anytime via Enter code or after the trial ends; once activated, the app continues working offline on the water.',
       },
     ],
 
@@ -665,7 +667,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       `No active license · ${days} ${days === 1 ? 'day' : 'days'} left in trial`,
     licenseOpenModeText: 'Open mode (license gate disabled)',
     enterLicenseBtn: 'Enter code',
-    deactivateDeviceBtn: 'Lock device',
+    deactivateDeviceBtn: 'Remove license',
+    confirmRemoveLicenseText:
+      'Remove the active license from this device? You will need a code again if your trial has ended.',
+    confirmRemoveLicenseBtn: 'Yes, remove',
     adminModalTitle: 'License Administration',
     adminModalSubtitle: 'Firebase-backed license & trial manager',
     adminGoogleDesc:
@@ -862,7 +867,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '07.',
         title: 'Prøveperiode & Licens',
-        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises nederst på forsiden og under Indstillinger. Du kan indtaste din licenskode (YRT-XXXX-XXXX) når som helst via Indtast kode eller efter prøveperioden – derefter virker appen fortsat offline på vandet.',
+        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises nederst på forsiden og under Indstillinger. En licens er gratis – send en mail til michaeltillgaard@gmail.com og modtag en licens gratis. Indtast koden (YRT-XXXX-XXXX) når som helst via Indtast kode eller efter prøveperioden – derefter virker appen fortsat offline på vandet.',
       },
     ],
 
@@ -1089,7 +1094,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       `Ingen licens endnu · ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
     licenseOpenModeText: 'Åben tilstand (licenskrav slået fra)',
     enterLicenseBtn: 'Indtast kode',
-    deactivateDeviceBtn: 'Lås enhed',
+    deactivateDeviceBtn: 'Fjern licens',
+    confirmRemoveLicenseText:
+      'Vil du fjerne licensen fra denne enhed? Hvis prøveperioden er udløbet, kræves der en ny kode.',
+    confirmRemoveLicenseBtn: 'Ja, fjern',
     adminModalTitle: 'Licensadministration',
     adminModalSubtitle: 'Firebase-licenser & prøveperiode',
     adminGoogleDesc:
@@ -1286,7 +1294,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '07.',
         title: 'Testphase & Lizenz',
-        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden unten auf der Startseite und in den Einstellungen angezeigt. Gib deinen Lizenzcode (YRT-XXXX-XXXX) jederzeit über Code eingeben oder nach Ablauf ein – danach funktioniert die App auch offline auf dem Wasser.',
+        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden unten auf der Startseite und in den Einstellungen angezeigt. Eine Lizenz ist kostenlos – sende eine E-Mail an michaeltillgaard@gmail.com, um eine kostenlose Lizenz zu erhalten. Gib deinen Code (YRT-XXXX-XXXX) jederzeit über Code eingeben oder nach Ablauf ein – danach funktioniert die App auch offline auf dem Wasser.',
       },
     ],
 
@@ -1513,7 +1521,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       `Keine aktive Lizenz · noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
     licenseOpenModeText: 'Offener Modus (Lizenzpflicht aus)',
     enterLicenseBtn: 'Code eingeben',
-    deactivateDeviceBtn: 'Gerät sperren',
+    deactivateDeviceBtn: 'Lizenz entfernen',
+    confirmRemoveLicenseText:
+      'Lizenz von diesem Gerät entfernen? Falls die Testphase abgelaufen ist, wird wieder ein Code benötigt.',
+    confirmRemoveLicenseBtn: 'Ja, entfernen',
     adminModalTitle: 'Lizenzverwaltung',
     adminModalSubtitle: 'Firebase-Lizenz- & Testphasen-Verwaltung',
     adminGoogleDesc:
