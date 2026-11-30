@@ -1,1 +1,76 @@
-
+{
+  "name": "YachtRacing Timer",
+  "short_name": "YachtTimer",
+  "description": "Eyes on the water. Confidence on the line. A precise timer for yacht racing with sound, wind & display setup.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#000000",
+  "theme_color": "#ff1a1a",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": [
+    "sports",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshot1.jpg",
+      "sizes": "1080x2400",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Fleet Start Timer"
+    },
+    {
+      "src": "screenshot2.jpg",
+      "sizes": "2400x1080",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "YachtRacing Timer Settings"
+    },
+    {
+      "src": "screenshot3.jpg",
+      "sizes": "1080x2400",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Race Modes and Log"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Fleet Start",
+      "short_name": "Fleet",
+      "description": "Start 5 min fleet countdown",
+      "url": "./index.html?mode=fleet",
+      "icons": [{ "src": "pwa-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Staggered Start",
+      "short_name": "Staggered",
+      "description": "Pursuit / individual start at fixed time",
+      "url": "./index.html?mode=staggered",
+      "icons": [{ "src": "pwa-192x192.png", "sizes": "192x192" }]
+    }
+  ]
+}
