@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
-import { KeyRound, Lock, ShieldCheck, Sun, Moon } from 'lucide-react';
+import { ArrowLeft, KeyRound, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
+import {
+  activateLicenseCode,
+  LicenseActivationError,
+  type ActiveLicenseInfo,
+  type LicenseActivationErrorCode,
+} from '../services/licensing';
 import type { DisplayTheme } from './SettingsModal';
 
-export interface ActiveLicenseInfo {
-  codeMasked: string;
-  label: string;
-  expiresAt: string | null;
-}
-
 interface LicenseGateProps {
+  trialExpired: boolean;
   onActivated: (license: ActiveLicenseInfo) => void;
+  onBackToTrial?: () => void;
   onOpenAdmin: () => void;
   theme: DisplayTheme;
   onToggleTheme: () => void;
@@ -26,7 +28,9 @@ const LANGS: Array<{ code: Language; short: string }> = [
 ];
 
 export const LicenseGate: React.FC<LicenseGateProps> = ({
+  trialExpired,
   onActivated,
+  onBackToTrial,
   onOpenAdmin,
   theme,
   onToggleTheme,
@@ -40,7 +44,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
 
   const isDay = theme === 'day';
 
-  const mapActivationError = (codeKey?: string): string => {
+  const mapActivationError = (codeKey?: LicenseActivationErrorCode): string => {
     switch (codeKey) {
       case 'INVALID_FORMAT':
         return t.licenseErrFormat;
@@ -68,27 +72,14 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
     setSubmitting(true);
     setErrorMsg('');
     try {
-      const res = await fetch('/api/license/activate', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ code: cleaned }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        error?: string;
-        license?: ActiveLicenseInfo;
-      };
-      if (!res.ok || !data.ok || !data.license) {
-        setErrorMsg(mapActivationError(data.error));
-        return;
+      const receipt = await activateLicenseCode(cleaned);
+      onActivated(receipt);
+    } catch (err) {
+      if (err instanceof LicenseActivationError) {
+        setErrorMsg(mapActivationError(err.code));
+      } else {
+        setErrorMsg(t.licenseErrGeneric);
       }
-      onActivated(data.license);
-    } catch {
-      setErrorMsg(t.licenseErrGeneric);
     } finally {
       setSubmitting(false);
     }
@@ -164,7 +155,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             <div>
               <h1 className="m-0 text-lg font-extrabold leading-tight">{t.licenseGateTitle}</h1>
               <p className={`mt-0.5 mb-0 text-xs ${isDay ? 'text-slate-500' : 'text-neutral-400'}`}>
-                {t.licenseGateSubtitle}
+                {trialExpired ? t.licenseGateTrialExpiredSubtitle : t.licenseGateSubtitle}
               </p>
             </div>
           </div>
@@ -227,6 +218,21 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             >
               {submitting ? t.activatingBtn : t.activateLicenseBtn}
             </button>
+
+            {onBackToTrial && (
+              <button
+                type="button"
+                onClick={onBackToTrial}
+                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold ${
+                  isDay
+                    ? 'border-slate-300 bg-slate-100 text-slate-700 active:bg-slate-200'
+                    : 'border-neutral-800 bg-neutral-900 text-neutral-300 active:bg-neutral-800'
+                }`}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {t.backToTrialBtn}
+              </button>
+            )}
           </form>
 
           <p

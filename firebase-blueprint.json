@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "AppLicensingConfig": {
+      "title": "AppLicensingConfig",
+      "description": "Global licensing configuration controlling whether license enforcement is active and how many free trial days new users receive.",
+      "type": "object",
+      "properties": {
+        "licensingEnabled": {
+          "type": "boolean",
+          "description": "Whether license checks are enforced after the free trial period."
+        },
+        "trialDays": {
+          "type": "integer",
+          "description": "Number of days new devices can use the app before requiring a license code (default 30)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last configuration update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the admin user who last updated the configuration."
+        }
+      },
+      "required": ["licensingEnabled", "trialDays", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized administrator record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email address of the administrator."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "AdminLicense": {
+      "title": "AdminLicense",
+      "description": "Full license record visible exclusively to admins, including the plaintext license code and notes.",
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9-]+$",
+          "description": "Plaintext license code issued by the administrator."
+        },
+        "codeHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[0-9a-f]{64}$",
+          "description": "SHA-256 hex digest matching the public redemption document ID."
+        },
+        "codeMasked": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Masked representation of the license code."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional boat, club, or sailor name."
+        },
+        "maxActivations": {
+          "type": "integer",
+          "description": "Maximum allowed device activations (1 to 100)."
+        },
+        "activations": {
+          "type": "integer",
+          "description": "Current number of device activations."
+        },
+        "activationVersion": {
+          "type": "integer",
+          "description": "Incremented when activations are reset to invalidate prior sessions."
+        },
+        "revoked": {
+          "type": "boolean",
+          "description": "Whether the license has been revoked."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional expiration timestamp (null for unlimited)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of the administrator who created the license."
+        }
+      },
+      "required": [
+        "code",
+        "codeHash",
+        "codeMasked",
+        "label",
+        "maxActivations",
+        "activations",
+        "activationVersion",
+        "revoked",
+        "expiresAt",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "LicenseRedemption": {
+      "title": "LicenseRedemption",
+      "description": "Publicly redeemable license record keyed by SHA-256 hash of the license code. Never stores plaintext code and cannot be listed by non-admins.",
+      "type": "object",
+      "properties": {
+        "codeMasked": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Masked code displayed to the activated device."
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional boat or sailor label."
+        },
+        "maxActivations": {
+          "type": "integer",
+          "description": "Maximum allowed device activations."
+        },
+        "activations": {
+          "type": "integer",
+          "description": "Current count of activated devices."
+        },
+        "activationVersion": {
+          "type": "integer",
+          "description": "Monotonic version incremented on admin reset."
+        },
+        "revoked": {
+          "type": "boolean",
+          "description": "Whether the license has been revoked."
+        },
+        "expiresAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Optional expiration timestamp (null for unlimited)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "codeMasked",
+        "label",
+        "maxActivations",
+        "activations",
+        "activationVersion",
+        "revoked",
+        "expiresAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AppLicensingConfig" },
+      "description": "Singleton licensing policy document at /appConfig/licensing."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UID registry."
+    },
+    "/adminLicenses/{licenseId}": {
+      "schema": { "$ref": "#/entities/AdminLicense" },
+      "description": "Admin-only full license records including plaintext codes."
+    },
+    "/licenses/{codeHash}": {
+      "schema": { "$ref": "#/entities/LicenseRedemption" },
+      "description": "Hashed license redemption records keyed by 64-char SHA-256 hex digest."
+    }
+  }
+}

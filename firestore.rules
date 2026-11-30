@@ -1,0 +1,238 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email.lower() == 'michaeltillgaard@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHashId(id) {
+      return id is string && id.size() == 64 && id.matches('^[0-9a-f]{64}$');
+    }
+
+    function isValidAppConfig(data) {
+      return data.keys().hasAll(['licensingEnabled', 'trialDays', 'updatedAt', 'updatedBy'])
+        && data.keys().hasOnly(['licensingEnabled', 'trialDays', 'updatedAt', 'updatedBy'])
+        && data.licensingEnabled is bool
+        && data.trialDays is int
+        && data.trialDays >= 0
+        && data.trialDays <= 3650
+        && data.updatedAt is timestamp
+        && data.updatedBy is string
+        && data.updatedBy.size() <= 128
+        && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.createdAt is timestamp;
+    }
+
+    function isValidAdminLicense(data) {
+      return data.keys().hasAll([
+          'code',
+          'codeHash',
+          'codeMasked',
+          'label',
+          'maxActivations',
+          'activations',
+          'activationVersion',
+          'revoked',
+          'expiresAt',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ])
+        && data.keys().hasOnly([
+          'code',
+          'codeHash',
+          'codeMasked',
+          'label',
+          'maxActivations',
+          'activations',
+          'activationVersion',
+          'revoked',
+          'expiresAt',
+          'createdAt',
+          'updatedAt',
+          'createdBy'
+        ])
+        && data.code is string
+        && data.code.size() >= 4
+        && data.code.size() <= 32
+        && data.code.matches('^[A-Z0-9-]+$')
+        && data.codeHash is string
+        && isValidHashId(data.codeHash)
+        && data.codeMasked is string
+        && data.codeMasked.size() >= 4
+        && data.codeMasked.size() <= 32
+        && data.label is string
+        && data.label.size() <= 80
+        && data.maxActivations is int
+        && data.maxActivations >= 1
+        && data.maxActivations <= 100
+        && data.activations is int
+        && data.activations >= 0
+        && data.activations <= 100
+        && data.activationVersion is int
+        && data.activationVersion >= 1
+        && data.revoked is bool
+        && (data.expiresAt == null || data.expiresAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdBy is string
+        && data.createdBy.size() <= 128;
+    }
+
+    function isValidLicenseRedemption(data) {
+      return data.keys().hasAll([
+          'codeMasked',
+          'label',
+          'maxActivations',
+          'activations',
+          'activationVersion',
+          'revoked',
+          'expiresAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'codeMasked',
+          'label',
+          'maxActivations',
+          'activations',
+          'activationVersion',
+          'revoked',
+          'expiresAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.codeMasked is string
+        && data.codeMasked.size() >= 4
+        && data.codeMasked.size() <= 32
+        && data.label is string
+        && data.label.size() <= 80
+        && data.maxActivations is int
+        && data.maxActivations >= 1
+        && data.maxActivations <= 100
+        && data.activations is int
+        && data.activations >= 0
+        && data.activations <= 100
+        && data.activationVersion is int
+        && data.activationVersion >= 1
+        && data.revoked is bool
+        && (data.expiresAt == null || data.expiresAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    match /appConfig/{configId} {
+      allow get: if configId == 'licensing';
+      allow create: if configId == 'licensing'
+        && isAdmin()
+        && isValidAppConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if configId == 'licensing'
+        && isAdmin()
+        && isValidAppConfig(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['licensingEnabled', 'trialDays', 'updatedAt', 'updatedBy'])
+        && incoming().updatedAt == request.time;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isAdmin() || (isSignedIn() && request.auth.uid == adminUid));
+      allow list: if isAdmin();
+      allow create: if isValidId(adminUid)
+        && isAdmin()
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isValidId(adminUid) && isAdmin();
+    }
+
+    match /adminLicenses/{licenseId} {
+      allow get: if isValidId(licenseId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(licenseId)
+        && isAdmin()
+        && isValidAdminLicense(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().createdBy == request.auth.uid
+        && incoming().activations == 0
+        && incoming().activationVersion == 1;
+      allow update: if isValidId(licenseId)
+        && isAdmin()
+        && isValidAdminLicense(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdBy == existing().createdBy
+        && incoming().code == existing().code
+        && incoming().codeHash == existing().codeHash
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'maxActivations', 'activations', 'activationVersion', 'revoked', 'expiresAt', 'updatedAt']);
+      allow delete: if isValidId(licenseId) && isAdmin();
+    }
+
+    match /licenses/{codeHash} {
+      allow get: if isValidHashId(codeHash);
+      allow list: if isAdmin();
+      allow create: if isValidHashId(codeHash)
+        && isAdmin()
+        && isValidLicenseRedemption(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().activations == 0
+        && incoming().activationVersion == 1;
+      allow update: if isValidHashId(codeHash)
+        && isValidLicenseRedemption(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['label', 'maxActivations', 'activations', 'activationVersion', 'revoked', 'expiresAt', 'updatedAt'])
+          ) || (
+            !existing().revoked
+            && (existing().expiresAt == null || existing().expiresAt > request.time)
+            && existing().activations < existing().maxActivations
+            && incoming().diff(existing()).affectedKeys().hasOnly(['activations', 'updatedAt'])
+            && incoming().activations == existing().activations + 1
+          )
+        );
+      allow delete: if isValidHashId(codeHash) && isAdmin();
+    }
+  }
+}

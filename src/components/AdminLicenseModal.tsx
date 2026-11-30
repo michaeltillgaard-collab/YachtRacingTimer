@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import {
   Check,
   Copy,
-  Eye,
-  EyeOff,
   LogOut,
   Plus,
   RotateCcw,
@@ -11,33 +10,26 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { auth } from '../firebase';
 import type { Translations } from '../i18n/translations';
+import {
+  checkIsUserAdmin,
+  createFirebaseLicense,
+  deleteFirebaseLicense,
+  expireLocalTrialForTesting,
+  fetchAdminDashboardData,
+  resetLocalTrial,
+  saveLicensingPolicy,
+  signInAdminWithGoogle,
+  signOutAdmin,
+  updateFirebaseLicense,
+  type AdminLicenseItem,
+} from '../services/licensing';
 import type { DisplayTheme } from './SettingsModal';
-
-interface LicenseRecord {
-  id: string;
-  code: string;
-  label: string;
-  maxActivations: number;
-  activations: number;
-  revoked: boolean;
-  createdAt: string;
-  expiresAt: string | null;
-  lastActivatedAt: string | null;
-}
-
-interface AuthStatus {
-  envConfigured: boolean;
-  claimed: boolean;
-  authenticated: boolean;
-  licensingEnabled: boolean;
-}
 
 interface AdminLicenseModalProps {
   open: boolean;
   onClose: () => void;
-  adminToken: string | null;
-  onSetAdminToken: (token: string | null) => void;
   onLicensePolicyChanged: () => void;
   theme: DisplayTheme;
   t: Translations;
@@ -46,23 +38,22 @@ interface AdminLicenseModalProps {
 export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
   open,
   onClose,
-  adminToken,
-  onSetAdminToken,
   onLicensePolicyChanged,
   theme,
   t,
 }) => {
-  const [authStatus, setAuthStatus] = useState<AuthStatus | null>(null);
-  const [loadingStatus, setLoadingStatus] = useState(false);
-
-  const [passcode, setPasscode] = useState('');
-  const [confirmPasscode, setConfirmPasscode] = useState('');
-  const [showPasscode, setShowPasscode] = useState(false);
+  const [user, setUser] = useState<User | null>(() => auth.currentUser);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [checkingAuth, setCheckingAuth] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState('');
-  const [authSubmitting, setAuthSubmitting] = useState(false);
 
-  const [licenses, setLicenses] = useState<LicenseRecord[]>([]);
+  const [licenses, setLicenses] = useState<AdminLicenseItem[]>([]);
   const [licensingEnabled, setLicensingEnabled] = useState(true);
+  const [trialDays, setTrialDays] = useState(30);
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [savedNotice, setSavedNotice] = useState(false);
+
   const [label, setLabel] = useState('');
   const [maxActivations, setMaxActivations] = useState(2);
   const [validityDays, setValidityDays] = useState<string>('');
@@ -72,273 +63,154 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
 
   const isDay = theme === 'day';
 
-  const fetchAuthAndLicenses = useCallback(async () => {
-    setLoadingStatus(true);
-    try {
-      const headers: Record<string, string> = {};
-      if (adminToken) {
-        headers.Authorization = `Bearer ${adminToken}`;
-      }
-      const res = await fetch('/api/admin/auth-status', {
-        credentials: 'same-origin',
-        headers,
-      });
-      if (!res.ok) return;
-      const status = (await res.json()) as AuthStatus;
-      setAuthStatus(status);
-      setLicensingEnabled(status.licensingEnabled);
-
-      if (adminToken && !status.authenticated) {
-        onSetAdminToken(null);
-        return;
-      }
-
-      if (status.authenticated && adminToken) {
-        const listRes = await fetch('/api/admin/licenses', {
-          credentials: 'same-origin',
-          headers: { Authorization: `Bearer ${adminToken}` },
-        });
-        if (listRes.ok) {
-          const data = (await listRes.json()) as {
-            licensingEnabled: boolean;
-            licenses: LicenseRecord[];
-          };
-          setLicensingEnabled(data.licensingEnabled);
-          setLicenses(data.licenses);
-        }
-      }
-    } finally {
-      setLoadingStatus(false);
-    }
-  }, [adminToken, onSetAdminToken]);
+  const loadDashboard = useCallback(async () => {
+    const data = await fetchAdminDashboardData();
+    setLicensingEnabled(data.policy.licensingEnabled);
+    setTrialDays(data.policy.trialDays);
+    setLicenses(data.licenses);
+  }, []);
 
   useEffect(() => {
-    if (open) {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) {
+        setIsAdmin(false);
+        setLicenses([]);
+        return;
+      }
+      setCheckingAuth(true);
+      try {
+        const ok = await checkIsUserAdmin(nextUser);
+        setIsAdmin(ok);
+        if (ok && open) {
+          await loadDashboard();
+        }
+      } finally {
+        setCheckingAuth(false);
+      }
+    });
+    return unsub;
+  }, [loadDashboard, open]);
+
+  useEffect(() => {
+    if (!open) {
       setAuthError('');
-      void fetchAuthAndLicenses();
-    } else {
-      setPasscode('');
-      setConfirmPasscode('');
-      setShowPasscode(false);
-      setAuthError('');
+      setSavedNotice(false);
+      return;
     }
-  }, [open, fetchAuthAndLicenses]);
+    if (user) {
+      setCheckingAuth(true);
+      void checkIsUserAdmin(user)
+        .then(async (ok) => {
+          setIsAdmin(ok);
+          if (ok) {
+            await loadDashboard();
+          }
+        })
+        .finally(() => setCheckingAuth(false));
+    }
+  }, [open, user, loadDashboard]);
 
   if (!open) return null;
 
-  const needsSetup = Boolean(authStatus && !authStatus.envConfigured && !authStatus.claimed);
-  const isAuthenticated = Boolean(adminToken && authStatus?.authenticated);
-
-  const mapAuthError = (err?: string): string => {
-    switch (err) {
-      case 'PASSCODE_TOO_SHORT':
-        return t.adminErrShort;
-      case 'TOO_MANY_ATTEMPTS':
-        return t.adminErrTooMany;
-      case 'INVALID_CREDENTIALS':
-        return t.adminErrInvalid;
-      default:
-        return t.adminErrGeneric;
-    }
-  };
-
-  const handleSetupSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (passcode.length < 6) {
-      setAuthError(t.adminErrShort);
-      return;
-    }
-    if (passcode !== confirmPasscode) {
-      setAuthError(t.adminErrMismatch);
-      return;
-    }
-    setAuthSubmitting(true);
+  const handleGoogleLogin = async () => {
+    setSigningIn(true);
     setAuthError('');
     try {
-      const res = await fetch('/api/admin/setup', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ passcode }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        token?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.token) {
-        setAuthError(mapAuthError(data.error));
-        return;
+      const loggedIn = await signInAdminWithGoogle();
+      const ok = await checkIsUserAdmin(loggedIn);
+      setIsAdmin(ok);
+      if (ok) {
+        await loadDashboard();
       }
-      setPasscode('');
-      setConfirmPasscode('');
-      onSetAdminToken(data.token);
-    } catch {
-      setAuthError(t.adminErrGeneric);
-    } finally {
-      setAuthSubmitting(false);
-    }
-  };
-
-  const handleLoginSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!passcode) {
-      setAuthError(t.adminErrInvalid);
-      return;
-    }
-    setAuthSubmitting(true);
-    setAuthError('');
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({ passcode }),
-      });
-      const data = (await res.json().catch(() => ({}))) as {
-        ok?: boolean;
-        token?: string;
-        error?: string;
-      };
-      if (!res.ok || !data.ok || !data.token) {
-        if (data.error === 'SETUP_REQUIRED') {
-          await fetchAuthAndLicenses();
-        } else {
-          setAuthError(mapAuthError(data.error));
-        }
-        return;
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setAuthError(t.adminAuthDomainErr);
+      } else {
+        setAuthError(t.adminErrGeneric);
       }
-      setPasscode('');
-      onSetAdminToken(data.token);
-    } catch {
-      setAuthError(t.adminErrGeneric);
     } finally {
-      setAuthSubmitting(false);
+      setSigningIn(false);
     }
   };
 
   const handleLogout = async () => {
-    if (adminToken) {
-      try {
-        await fetch('/api/admin/logout', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: {
-            Authorization: `Bearer ${adminToken}`,
-            'X-Requested-With': 'XMLHttpRequest',
-          },
-        });
-      } catch {
-        // Ignore network issues on logout
-      }
-    }
-    onSetAdminToken(null);
+    await signOutAdmin();
+    setIsAdmin(false);
     setLicenses([]);
   };
 
   const handleToggleLicensing = async () => {
-    if (!adminToken) return;
+    if (!user || !isAdmin) return;
     const next = !licensingEnabled;
-    const res = await fetch('/api/admin/settings', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: {
-        Authorization: `Bearer ${adminToken}`,
-        'Content-Type': 'application/json',
-        'X-Requested-With': 'XMLHttpRequest',
-      },
-      body: JSON.stringify({ licensingEnabled: next }),
-    });
-    if (res.ok) {
+    setSavingPolicy(true);
+    try {
+      await saveLicensingPolicy(user.uid, next, trialDays);
       setLicensingEnabled(next);
       onLicensePolicyChanged();
+    } finally {
+      setSavingPolicy(false);
+    }
+  };
+
+  const handleSaveTrialDays = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !isAdmin) return;
+    setSavingPolicy(true);
+    try {
+      await saveLicensingPolicy(user.uid, licensingEnabled, trialDays);
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 1800);
+      onLicensePolicyChanged();
+    } finally {
+      setSavingPolicy(false);
     }
   };
 
   const handleCreateLicense = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!adminToken) return;
+    if (!user || !isAdmin) return;
     setCreating(true);
     try {
-      const res = await fetch('/api/admin/licenses', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: {
-          Authorization: `Bearer ${adminToken}`,
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify({
-          label,
-          maxActivations,
-          expiresInDays: validityDays ? Number(validityDays) : null,
-        }),
+      const created = await createFirebaseLicense(user.uid, {
+        label,
+        maxActivations,
+        expiresInDays: validityDays ? Number(validityDays) : null,
       });
-      if (res.ok) {
-        const data = (await res.json()) as { licenses: LicenseRecord[] };
-        setLicenses((prev) => [...data.licenses, ...prev]);
-        setLabel('');
-      }
+      setLicenses((prev) => [created, ...prev]);
+      setLabel('');
     } finally {
       setCreating(false);
     }
   };
 
   const handlePatchLicense = async (
-    id: string,
-    body: { revoked?: boolean; resetActivations?: boolean }
+    item: AdminLicenseItem,
+    patch: { revoked?: boolean; resetActivations?: boolean }
   ) => {
-    if (!adminToken) return;
-    setBusyId(id);
+    setBusyId(item.id);
     try {
-      const res = await fetch(`/api/admin/licenses/${encodeURIComponent(id)}`, {
-        method: 'PATCH',
-        credentials: 'same-origin',
-        headers: {
-          Authorization: `Bearer ${adminToken}`,
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-        body: JSON.stringify(body),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { license: LicenseRecord };
-        setLicenses((prev) => prev.map((item) => (item.id === id ? data.license : item)));
-        onLicensePolicyChanged();
-      }
+      const updated = await updateFirebaseLicense(item, patch);
+      setLicenses((prev) => prev.map((cur) => (cur.id === item.id ? updated : cur)));
+      onLicensePolicyChanged();
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleDeleteLicense = async (id: string) => {
-    if (!adminToken) return;
-    setBusyId(id);
+  const handleDeleteLicense = async (item: AdminLicenseItem) => {
+    setBusyId(item.id);
     try {
-      const res = await fetch(`/api/admin/licenses/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        credentials: 'same-origin',
-        headers: {
-          Authorization: `Bearer ${adminToken}`,
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-      });
-      if (res.ok) {
-        setLicenses((prev) => prev.filter((item) => item.id !== id));
-        onLicensePolicyChanged();
-      }
+      await deleteFirebaseLicense(item);
+      setLicenses((prev) => prev.filter((cur) => cur.id !== item.id));
+      onLicensePolicyChanged();
     } finally {
       setBusyId(null);
     }
   };
 
-  const handleCopyCode = async (record: LicenseRecord) => {
+  const handleCopyCode = async (record: AdminLicenseItem) => {
     try {
       await navigator.clipboard.writeText(record.code);
       setCopiedId(record.id);
@@ -385,7 +257,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {isAuthenticated && (
+            {user && (
               <button
                 type="button"
                 onClick={handleLogout}
@@ -408,67 +280,11 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
 
         {/* Body */}
         <div className="p-4 sm:p-5">
-          {loadingStatus && !authStatus ? (
+          {checkingAuth ? (
             <p className={`py-8 text-center text-sm ${subCls}`}>…</p>
-          ) : !isAuthenticated ? (
-            <form
-              onSubmit={needsSetup ? handleSetupSubmit : handleLoginSubmit}
-              className="flex flex-col gap-3.5"
-            >
-              {needsSetup ? (
-                <div
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
-                    isDay
-                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                      : 'border-[#22c55e]/30 bg-[#22c55e]/10 text-emerald-200'
-                  }`}
-                >
-                  {t.adminSetupNotice}
-                </div>
-              ) : (
-                <div className={`text-xs font-medium ${subCls}`}>
-                  {authStatus?.envConfigured ? t.adminEnvBadge : t.adminClaimedBadge}
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1.5 block text-xs font-semibold">
-                  {t.adminPasscodeLabel}
-                </label>
-                <div className="relative">
-                  <input
-                    type={showPasscode ? 'text' : 'password'}
-                    autoComplete={needsSetup ? 'new-password' : 'current-password'}
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    className={`min-h-[44px] w-full rounded-xl border pr-11 pl-3.5 text-sm font-semibold focus:outline-none ${inputCls}`}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPasscode((v) => !v)}
-                    aria-label={showPasscode ? t.adminHideCodeAria : t.adminShowCodeAria}
-                    className={`absolute top-1/2 right-2 inline-flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg ${subCls}`}
-                  >
-                    {showPasscode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
-                </div>
-              </div>
-
-              {needsSetup && (
-                <div>
-                  <label className="mb-1.5 block text-xs font-semibold">
-                    {t.adminConfirmLabel}
-                  </label>
-                  <input
-                    type={showPasscode ? 'text' : 'password'}
-                    autoComplete="new-password"
-                    value={confirmPasscode}
-                    onChange={(e) => setConfirmPasscode(e.target.value)}
-                    className={`min-h-[44px] w-full rounded-xl border px-3.5 text-sm font-semibold focus:outline-none ${inputCls}`}
-                  />
-                </div>
-              )}
-
+          ) : !user ? (
+            <div className="flex flex-col gap-3.5">
+              <p className={`m-0 text-xs leading-relaxed ${subCls}`}>{t.adminGoogleDesc}</p>
               {authError && (
                 <p
                   role="alert"
@@ -481,17 +297,41 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                   {authError}
                 </p>
               )}
-
               <button
-                type="submit"
-                disabled={authSubmitting}
-                className="min-h-[46px] rounded-xl bg-[#22c55e] font-bold text-black transition active:bg-[#16a34a] disabled:opacity-60"
+                type="button"
+                disabled={signingIn}
+                onClick={handleGoogleLogin}
+                className="min-h-[46px] rounded-xl bg-[#22c55e] px-4 font-bold text-black transition active:bg-[#16a34a] disabled:opacity-60"
               >
-                {needsSetup ? t.adminSetupBtn : t.adminLoginBtn}
+                {t.adminGoogleLoginBtn}
               </button>
-            </form>
+            </div>
+          ) : !isAdmin ? (
+            <div className="flex flex-col gap-3">
+              <div
+                role="alert"
+                className={`rounded-xl border px-3.5 py-3 text-xs font-medium ${
+                  isDay
+                    ? 'border-red-200 bg-red-50 text-[#dc2626]'
+                    : 'border-[#ff5a47]/40 bg-[#ff5a47]/10 text-[#ff7a6b]'
+                }`}
+              >
+                {t.adminNotAuthorized(user.email || user.uid)}
+              </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className={`min-h-[42px] rounded-xl border text-xs font-semibold ${btnMutedCls}`}
+              >
+                {t.adminLogoutBtn}
+              </button>
+            </div>
           ) : (
-            <div className="flex flex-col gap-5">
+            <div className="flex flex-col gap-4">
+              <div className={`text-xs font-medium ${subCls}`}>
+                {t.adminSignedInAs(user.email || user.uid)}
+              </div>
+
               {/* Require license toggle */}
               <div
                 className={`flex items-center justify-between gap-4 rounded-xl border px-3.5 py-3 ${dividerCls}`}
@@ -503,6 +343,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                 <button
                   type="button"
                   role="switch"
+                  disabled={savingPolicy}
                   aria-checked={licensingEnabled}
                   onClick={handleToggleLicensing}
                   className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
@@ -516,6 +357,60 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                   />
                 </button>
               </div>
+
+              {/* Trial days configuration + quick test helpers */}
+              <form
+                onSubmit={handleSaveTrialDays}
+                className={`flex flex-col gap-2.5 rounded-xl border p-3.5 ${dividerCls}`}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold">{t.adminTrialDaysLabel}</div>
+                    <div className={`text-xs ${subCls}`}>{t.adminTrialDaysDesc}</div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    <input
+                      type="number"
+                      min={0}
+                      max={3650}
+                      value={trialDays}
+                      onChange={(e) => setTrialDays(Math.max(0, Number(e.target.value) || 0))}
+                      className={`min-h-[38px] w-20 rounded-xl border px-2.5 text-center font-mono text-sm font-bold focus:outline-none ${inputCls}`}
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingPolicy}
+                      className="min-h-[38px] rounded-xl bg-[#22c55e] px-3 text-xs font-bold text-black"
+                    >
+                      {savedNotice ? t.adminSavedBadge : t.adminSavePolicyBtn}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      expireLocalTrialForTesting();
+                      onLicensePolicyChanged();
+                      onClose();
+                    }}
+                    className={`h-8 rounded-lg border px-2.5 text-[11px] font-semibold ${btnMutedCls}`}
+                  >
+                    {t.adminTestLockBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      resetLocalTrial();
+                      onLicensePolicyChanged();
+                    }}
+                    className={`h-8 rounded-lg border px-2.5 text-[11px] font-semibold ${btnMutedCls}`}
+                  >
+                    {t.adminResetTrialBtn}
+                  </button>
+                </div>
+              </form>
 
               {/* Generate license code form */}
               <form
@@ -581,7 +476,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                 ) : (
                   licenses.map((item) => {
                     const expired = Boolean(
-                      item.expiresAt && Date.parse(item.expiresAt) <= Date.now()
+                      item.expiresAtMs && item.expiresAtMs <= Date.now()
                     );
                     const statusLabel = item.revoked
                       ? t.adminStatusRevoked
@@ -616,8 +511,8 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                             <div className={`mt-0.5 text-xs ${subCls}`}>
                               {item.label ? `${item.label} · ` : ''}
                               {t.adminActivationsText(item.activations, item.maxActivations)}
-                              {item.expiresAt
-                                ? ` · ${new Date(item.expiresAt).toLocaleDateString()}`
+                              {item.expiresAtMs
+                                ? ` · ${new Date(item.expiresAtMs).toLocaleDateString()}`
                                 : ''}
                             </div>
                           </div>
@@ -645,7 +540,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                           <button
                             type="button"
                             disabled={busyId === item.id}
-                            onClick={() => handlePatchLicense(item.id, { resetActivations: true })}
+                            onClick={() => handlePatchLicense(item, { resetActivations: true })}
                             className={`inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold ${btnMutedCls}`}
                           >
                             <RotateCcw className="h-3 w-3" />
@@ -654,7 +549,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                           <button
                             type="button"
                             disabled={busyId === item.id}
-                            onClick={() => handlePatchLicense(item.id, { revoked: !item.revoked })}
+                            onClick={() => handlePatchLicense(item, { revoked: !item.revoked })}
                             className={`inline-flex h-7 items-center rounded-lg border px-2 text-[11px] font-semibold ${btnMutedCls}`}
                           >
                             {item.revoked ? t.adminRestoreBtn : t.adminRevokeBtn}
@@ -662,7 +557,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                           <button
                             type="button"
                             disabled={busyId === item.id}
-                            onClick={() => handleDeleteLicense(item.id)}
+                            onClick={() => handleDeleteLicense(item)}
                             aria-label={`${t.adminDeleteBtn} ${item.code}`}
                             className={`ml-auto inline-flex h-7 items-center gap-1 rounded-lg border px-2 text-[11px] font-semibold ${
                               isDay

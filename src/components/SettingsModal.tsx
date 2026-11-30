@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BookOpen, Flag, ShieldCheck, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
-import type { ActiveLicenseInfo } from './LicenseGate';
+import type { AccessStatus } from '../services/licensing';
 
 export type DisplayTheme = 'night' | 'day';
 
@@ -26,8 +26,8 @@ interface SettingsModalProps {
   onChangeTheme: (theme: DisplayTheme) => void;
   lang: Language;
   onChangeLanguage: (lang: Language) => void;
-  licensingEnabled: boolean;
-  licenseInfo: ActiveLicenseInfo | null;
+  accessStatus: AccessStatus | null;
+  onEnterLicense: () => void;
   onDeactivateLicense: () => void;
   onOpenAdmin: () => void;
   t: Translations;
@@ -59,8 +59,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeTheme,
   lang,
   onChangeLanguage,
-  licensingEnabled,
-  licenseInfo,
+  accessStatus,
+  onEnterLicense,
   onDeactivateLicense,
   onOpenAdmin,
   t,
@@ -487,13 +487,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div className="min-w-0">
                 <div className="text-sm font-semibold">{t.licenseSettingsTitle}</div>
                 <div className={`text-xs ${subCls}`}>
-                  {licensingEnabled && licenseInfo
-                    ? t.licenseActiveText(licenseInfo.codeMasked)
+                  {accessStatus?.mode === 'licensed' && accessStatus.license
+                    ? t.licenseActiveText(accessStatus.license.codeMasked)
+                    : accessStatus?.mode === 'trial'
+                    ? t.licenseTrialText(accessStatus.trialDaysRemaining)
                     : t.licenseOpenModeText}
                 </div>
               </div>
               <div className="flex shrink-0 items-center gap-2">
-                {licensingEnabled && licenseInfo && (
+                {accessStatus?.mode === 'licensed' && accessStatus.license ? (
                   <button
                     type="button"
                     onClick={onDeactivateLicense}
@@ -501,7 +503,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   >
                     {t.deactivateDeviceBtn}
                   </button>
-                )}
+                ) : accessStatus?.mode === 'trial' ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onEnterLicense();
+                    }}
+                    className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                  >
+                    {t.enterLicenseBtn}
+                  </button>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {

@@ -221,10 +221,12 @@ export interface Translations {
   // License & Admin
   licenseGateTitle: string;
   licenseGateSubtitle: string;
+  licenseGateTrialExpiredSubtitle: string;
   licenseCodeLabel: string;
   licenseCodePlaceholder: string;
   activateLicenseBtn: string;
   activatingBtn: string;
+  backToTrialBtn: string;
   licenseOfflineHint: string;
   licenseErrFormat: string;
   licenseErrNotFound: string;
@@ -235,25 +237,27 @@ export interface Translations {
   openAdminBtn: string;
   licenseSettingsTitle: string;
   licenseActiveText: (masked: string) => string;
+  licenseTrialText: (days: number) => string;
   licenseOpenModeText: string;
+  enterLicenseBtn: string;
   deactivateDeviceBtn: string;
   adminModalTitle: string;
   adminModalSubtitle: string;
-  adminSetupNotice: string;
-  adminEnvBadge: string;
-  adminClaimedBadge: string;
-  adminPasscodeLabel: string;
-  adminConfirmLabel: string;
-  adminSetupBtn: string;
-  adminLoginBtn: string;
+  adminGoogleDesc: string;
+  adminGoogleLoginBtn: string;
+  adminSignedInAs: (email: string) => string;
+  adminNotAuthorized: (email: string) => string;
+  adminAuthDomainErr: string;
   adminLogoutBtn: string;
-  adminErrShort: string;
-  adminErrMismatch: string;
-  adminErrInvalid: string;
-  adminErrTooMany: string;
   adminErrGeneric: string;
   adminRequireLicenseLabel: string;
   adminRequireLicenseDesc: string;
+  adminTrialDaysLabel: string;
+  adminTrialDaysDesc: string;
+  adminSavePolicyBtn: string;
+  adminSavedBadge: string;
+  adminTestLockBtn: string;
+  adminResetTrialBtn: string;
   adminCreateTitle: string;
   adminLabelPlaceholder: string;
   adminMaxDevicesLabel: string;
@@ -272,8 +276,6 @@ export interface Translations {
   adminRevokeBtn: string;
   adminRestoreBtn: string;
   adminDeleteBtn: string;
-  adminShowCodeAria: string;
-  adminHideCodeAria: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -625,40 +627,48 @@ export const TRANSLATIONS: Record<Language, Translations> = {
 
     licenseGateTitle: 'License Required',
     licenseGateSubtitle: 'Enter your YachtRacing Timer license code to unlock this device.',
+    licenseGateTrialExpiredSubtitle:
+      'Your 30-day free trial has ended. Enter a license code to continue using YachtRacing Timer.',
     licenseCodeLabel: 'License code',
     licenseCodePlaceholder: 'YRT-XXXX-XXXX',
     activateLicenseBtn: 'Activate License',
     activatingBtn: 'Activating…',
+    backToTrialBtn: 'Back to free trial',
     licenseOfflineHint: 'Once activated, the app works offline on the water.',
     licenseErrFormat: 'Enter a valid license code (e.g. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'License code not found. Check spelling and try again.',
     licenseErrRevoked: 'This license code has been revoked by the administrator.',
     licenseErrExpired: 'This license code has expired.',
     licenseErrMaxActivations: 'Maximum device activations reached for this code.',
-    licenseErrGeneric: 'Could not verify license. Check your connection and try again.',
+    licenseErrGeneric: 'Could not verify license. Check your internet connection and try again.',
     openAdminBtn: 'Admin / License Manager',
     licenseSettingsTitle: 'License & Admin',
     licenseActiveText: (masked) => `Active: ${masked}`,
+    licenseTrialText: (days) =>
+      `Free trial: ${days} ${days === 1 ? 'day' : 'days'} remaining`,
     licenseOpenModeText: 'Open mode (license gate disabled)',
+    enterLicenseBtn: 'Enter code',
     deactivateDeviceBtn: 'Lock device',
     adminModalTitle: 'License Administration',
-    adminModalSubtitle: 'Create, manage & revoke access codes',
-    adminSetupNotice:
-      'No admin passcode is configured yet. Choose your admin passcode below (min. 6 characters), or set ADMIN_PASSCODE in Secrets.',
-    adminEnvBadge: 'Using server secret (ADMIN_PASSCODE)',
-    adminClaimedBadge: 'Using configured admin passcode',
-    adminPasscodeLabel: 'Admin passcode',
-    adminConfirmLabel: 'Confirm admin passcode',
-    adminSetupBtn: 'Create Admin Code & Sign In',
-    adminLoginBtn: 'Sign In as Admin',
+    adminModalSubtitle: 'Firebase-backed license & trial manager',
+    adminGoogleDesc:
+      'Sign in with the administrator Google account to create, manage, and revoke license codes.',
+    adminGoogleLoginBtn: 'Sign in with Google',
+    adminSignedInAs: (email) => `Signed in as ${email}`,
+    adminNotAuthorized: (email) =>
+      `The account ${email} does not have administrator access.`,
+    adminAuthDomainErr:
+      'This domain is not yet authorized in Firebase Auth. Add this domain under Firebase Console → Authentication → Settings → Authorized domains.',
     adminLogoutBtn: 'Sign out',
-    adminErrShort: 'Admin passcode must be at least 6 characters.',
-    adminErrMismatch: 'Passcodes do not match.',
-    adminErrInvalid: 'Incorrect admin passcode.',
-    adminErrTooMany: 'Too many failed attempts. Please wait a few minutes.',
-    adminErrGeneric: 'Authentication failed. Please try again.',
-    adminRequireLicenseLabel: 'Require license code',
-    adminRequireLicenseDesc: 'Lock the app for new devices until a valid code is entered.',
+    adminErrGeneric: 'Sign-in failed or was canceled. Please try again.',
+    adminRequireLicenseLabel: 'Require license after trial',
+    adminRequireLicenseDesc: 'Lock the app once the free trial expires.',
+    adminTrialDaysLabel: 'Free trial length (days)',
+    adminTrialDaysDesc: 'Days new users can use the app before entering a code.',
+    adminSavePolicyBtn: 'Save',
+    adminSavedBadge: 'Saved',
+    adminTestLockBtn: 'Test expired trial',
+    adminResetTrialBtn: 'Reset local trial (30d)',
     adminCreateTitle: 'Generate new license code',
     adminLabelPlaceholder: 'Boat, club or sailor name (optional)',
     adminMaxDevicesLabel: 'Max devices',
@@ -677,8 +687,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Revoke',
     adminRestoreBtn: 'Restore',
     adminDeleteBtn: 'Delete',
-    adminShowCodeAria: 'Show passcode',
-    adminHideCodeAria: 'Hide passcode',
   },
 
   da: {
@@ -1029,10 +1037,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
 
     licenseGateTitle: 'Licens påkrævet',
     licenseGateSubtitle: 'Indtast din YachtRacing Timer-licenskode for at låse denne enhed op.',
+    licenseGateTrialExpiredSubtitle:
+      'Din 30 dages gratis prøveperiode er udløbet. Indtast en licenskode for at fortsætte.',
     licenseCodeLabel: 'Licenskode',
     licenseCodePlaceholder: 'YRT-XXXX-XXXX',
     activateLicenseBtn: 'Aktiver licens',
     activatingBtn: 'Aktiverer…',
+    backToTrialBtn: 'Tilbage til prøveperiode',
     licenseOfflineHint: 'Når licensen er aktiveret, virker appen offline på vandet.',
     licenseErrFormat: 'Indtast en gyldig licenskode (f.eks. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'Licenskoden blev ikke fundet. Tjek stavning og prøv igen.',
@@ -1043,26 +1054,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     openAdminBtn: 'Admin / Licensstyring',
     licenseSettingsTitle: 'Licens & Admin',
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    licenseTrialText: (days) =>
+      `Prøveperiode: ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
     licenseOpenModeText: 'Åben tilstand (licenskrav slået fra)',
+    enterLicenseBtn: 'Indtast kode',
     deactivateDeviceBtn: 'Lås enhed',
     adminModalTitle: 'Licensadministration',
-    adminModalSubtitle: 'Opret, administrer & spær adgangskoder',
-    adminSetupNotice:
-      'Der er endnu ikke sat en admin-kode. Opret din admin-kode herunder (min. 6 tegn), eller angiv ADMIN_PASSCODE under Secrets.',
-    adminEnvBadge: 'Bruger server-hemmelighed (ADMIN_PASSCODE)',
-    adminClaimedBadge: 'Bruger oprettet admin-kode',
-    adminPasscodeLabel: 'Admin-kode',
-    adminConfirmLabel: 'Bekræft admin-kode',
-    adminSetupBtn: 'Opret admin-kode & log ind',
-    adminLoginBtn: 'Log ind som admin',
+    adminModalSubtitle: 'Firebase-licenser & prøveperiode',
+    adminGoogleDesc:
+      'Log ind med din administrator Google-konto for at oprette, styre og spærre licenskoder.',
+    adminGoogleLoginBtn: 'Log ind med Google',
+    adminSignedInAs: (email) => `Logget ind som ${email}`,
+    adminNotAuthorized: (email) =>
+      `Kontoen ${email} har ikke administratoradgang.`,
+    adminAuthDomainErr:
+      'Dette domæne er endnu ikke godkendt i Firebase Auth. Tilføj domænet under Firebase Console → Authentication → Settings → Authorized domains.',
     adminLogoutBtn: 'Log ud',
-    adminErrShort: 'Admin-koden skal være på mindst 6 tegn.',
-    adminErrMismatch: 'Koderne er ikke ens.',
-    adminErrInvalid: 'Forkert admin-kode.',
-    adminErrTooMany: 'For mange forkerte forsøg. Vent et par minutter.',
-    adminErrGeneric: 'Login mislykkedes. Prøv igen.',
-    adminRequireLicenseLabel: 'Kræv licenskode',
-    adminRequireLicenseDesc: 'Lås appen for nye enheder, indtil en gyldig kode indtastes.',
+    adminErrGeneric: 'Login mislykkedes eller blev annulleret. Prøv igen.',
+    adminRequireLicenseLabel: 'Kræv licens efter prøveperiode',
+    adminRequireLicenseDesc: 'Lås appen, når de gratis prøvedage udløber.',
+    adminTrialDaysLabel: 'Gratis prøveperiode (dage)',
+    adminTrialDaysDesc: 'Antal dage nye brugere kan bruge appen før licenskode.',
+    adminSavePolicyBtn: 'Gem',
+    adminSavedBadge: 'Gemt',
+    adminTestLockBtn: 'Test udløbet prøveperiode',
+    adminResetTrialBtn: 'Nulstil lokal prøveperiode (30d)',
     adminCreateTitle: 'Opret ny licenskode',
     adminLabelPlaceholder: 'Båd, klub eller sejler (valgfri)',
     adminMaxDevicesLabel: 'Maks. enheder',
@@ -1081,8 +1097,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Spær',
     adminRestoreBtn: 'Genaktivér',
     adminDeleteBtn: 'Slet',
-    adminShowCodeAria: 'Vis kode',
-    adminHideCodeAria: 'Skjul kode',
   },
 
   de: {
@@ -1433,10 +1447,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
 
     licenseGateTitle: 'Lizenz erforderlich',
     licenseGateSubtitle: 'Gib deinen YachtRacing Timer-Lizenzcode ein, um dieses Gerät freizuschalten.',
+    licenseGateTrialExpiredSubtitle:
+      'Deine 30-tägige Testphase ist abgelaufen. Gib einen Lizenzcode ein, um fortzufahren.',
     licenseCodeLabel: 'Lizenzcode',
     licenseCodePlaceholder: 'YRT-XXXX-XXXX',
     activateLicenseBtn: 'Lizenz aktivieren',
     activatingBtn: 'Wird aktiviert…',
+    backToTrialBtn: 'Zurück zur Testphase',
     licenseOfflineHint: 'Nach der Aktivierung funktioniert die App offline auf dem Wasser.',
     licenseErrFormat: 'Bitte gib einen gültigen Lizenzcode ein (z. B. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'Lizenzcode nicht gefunden. Bitte Schreibweise prüfen.',
@@ -1447,26 +1464,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     openAdminBtn: 'Admin / Lizenzverwaltung',
     licenseSettingsTitle: 'Lizenz & Admin',
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    licenseTrialText: (days) =>
+      `Testphase: noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
     licenseOpenModeText: 'Offener Modus (Lizenzpflicht aus)',
+    enterLicenseBtn: 'Code eingeben',
     deactivateDeviceBtn: 'Gerät sperren',
     adminModalTitle: 'Lizenzverwaltung',
-    adminModalSubtitle: 'Zugangscodes erstellen, verwalten & sperren',
-    adminSetupNotice:
-      'Es ist noch kein Admin-Code eingerichtet. Lege unten einen Admin-Code fest (min. 6 Zeichen) oder setze ADMIN_PASSCODE in Secrets.',
-    adminEnvBadge: 'Verwendet Server-Secret (ADMIN_PASSCODE)',
-    adminClaimedBadge: 'Verwendet eingerichteten Admin-Code',
-    adminPasscodeLabel: 'Admin-Code',
-    adminConfirmLabel: 'Admin-Code bestätigen',
-    adminSetupBtn: 'Admin-Code erstellen & anmelden',
-    adminLoginBtn: 'Als Admin anmelden',
+    adminModalSubtitle: 'Firebase-Lizenz- & Testphasen-Verwaltung',
+    adminGoogleDesc:
+      'Melde dich mit dem Administrator-Google-Konto an, um Lizenzcodes zu erstellen, zu verwalten und zu sperren.',
+    adminGoogleLoginBtn: 'Mit Google anmelden',
+    adminSignedInAs: (email) => `Angemeldet als ${email}`,
+    adminNotAuthorized: (email) =>
+      `Das Konto ${email} besitzt keine Administratorrechte.`,
+    adminAuthDomainErr:
+      'Diese Domain ist noch nicht in Firebase Auth freigeschaltet. Füge sie in der Firebase Console unter Authentication → Settings → Authorized domains hinzu.',
     adminLogoutBtn: 'Abmelden',
-    adminErrShort: 'Der Admin-Code muss mindestens 6 Zeichen lang sein.',
-    adminErrMismatch: 'Die Codes stimmen nicht überein.',
-    adminErrInvalid: 'Falscher Admin-Code.',
-    adminErrTooMany: 'Zu viele Fehlversuche. Bitte einige Minuten warten.',
-    adminErrGeneric: 'Anmeldung fehlgeschlagen. Bitte erneut versuchen.',
-    adminRequireLicenseLabel: 'Lizenzcode verlangen',
-    adminRequireLicenseDesc: 'App für neue Geräte sperren, bis ein gültiger Code eingegeben wird.',
+    adminErrGeneric: 'Anmeldung fehlgeschlagen oder abgebrochen. Bitte erneut versuchen.',
+    adminRequireLicenseLabel: 'Lizenz nach Testphase verlangen',
+    adminRequireLicenseDesc: 'App sperren, sobald die kostenlose Testphase abläuft.',
+    adminTrialDaysLabel: 'Kostenlose Testphase (Tage)',
+    adminTrialDaysDesc: 'Tage, die neue Nutzer die App vor der Code-Eingabe nutzen können.',
+    adminSavePolicyBtn: 'Speichern',
+    adminSavedBadge: 'Gespeichert',
+    adminTestLockBtn: 'Abgelaufene Testphase testen',
+    adminResetTrialBtn: 'Lokale Testphase zurücksetzen (30T)',
     adminCreateTitle: 'Neuen Lizenzcode erstellen',
     adminLabelPlaceholder: 'Boot, Verein oder Segler (optional)',
     adminMaxDevicesLabel: 'Max. Geräte',
@@ -1485,8 +1507,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Sperren',
     adminRestoreBtn: 'Freigeben',
     adminDeleteBtn: 'Löschen',
-    adminShowCodeAria: 'Code anzeigen',
-    adminHideCodeAria: 'Code verbergen',
   },
 };
 

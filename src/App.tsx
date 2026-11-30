@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
 import { AdminLicenseModal } from './components/AdminLicenseModal';
-import { LicenseGate, type ActiveLicenseInfo } from './components/LicenseGate';
+import { LicenseGate } from './components/LicenseGate';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { RaceLogView, type RaceLogDraft, type RaceLogEntry } from './components/RaceLogView';
@@ -27,6 +27,7 @@ import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
+import { clearLocalLicense, resolveAccessStatus, type AccessStatus } from './services/licensing';
 
 type StartMode = 'fleet' | 'clock';
 type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
@@ -265,12 +266,10 @@ export default function App() {
   const [holdingCancel, setHoldingCancel] = useState(false);
   const [heroLoaded, setHeroLoaded] = useState(true);
 
-  const [licenseChecked, setLicenseChecked] = useState(false);
-  const [licensingEnabled, setLicensingEnabled] = useState(true);
-  const [licensed, setLicensed] = useState(false);
-  const [licenseInfo, setLicenseInfo] = useState<ActiveLicenseInfo | null>(null);
+  const [accessChecked, setAccessChecked] = useState(false);
+  const [accessStatus, setAccessStatus] = useState<AccessStatus | null>(null);
+  const [showEarlyActivation, setShowEarlyActivation] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
-  const [adminToken, setAdminToken] = useState<string | null>(null);
 
   const { wind, loading: windLoading, statusError: windError, refreshWind } = useLocalWind();
   const linePing = useStartLinePing(
@@ -327,23 +326,15 @@ export default function App() {
 
   const refreshLicenseStatus = useCallback(async () => {
     try {
-      const res = await fetch('/api/license/status', { credentials: 'same-origin' });
-      if (!res.ok) {
-        setLicenseChecked(true);
-        return;
+      const status = await resolveAccessStatus();
+      setAccessStatus(status);
+      if (status.mode === 'licensed' || status.mode === 'open') {
+        setShowEarlyActivation(false);
       }
-      const data = (await res.json()) as {
-        licensingEnabled: boolean;
-        licensed: boolean;
-        license: ActiveLicenseInfo | null;
-      };
-      setLicensingEnabled(data.licensingEnabled);
-      setLicensed(data.licensed);
-      setLicenseInfo(data.license);
-    } catch {
-      // Keep last known status if offline without cached status
+    } catch (error) {
+      console.error('Failed to resolve access status:', error);
     } finally {
-      setLicenseChecked(true);
+      setAccessChecked(true);
     }
   }, []);
 
@@ -352,19 +343,10 @@ export default function App() {
   }, [refreshLicenseStatus]);
 
   const handleDeactivateLicense = useCallback(async () => {
-    try {
-      await fetch('/api/license/deactivate', {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers: { 'X-Requested-With': 'XMLHttpRequest' },
-      });
-    } catch {
-      // Ignore network errors
-    }
+    clearLocalLicense();
     setSettingsOpen(false);
-    setLicensed(false);
-    setLicenseInfo(null);
-  }, []);
+    await refreshLicenseStatus();
+  }, [refreshLicenseStatus]);
 
   const syncAudioStatus = useCallback(() => {
     const ctx = audioCtxRef.current;
@@ -964,7 +946,7 @@ export default function App() {
     ? 'border-[#dc2626] bg-white text-[#dc2626] caret-[#dc2626] focus:outline-slate-900'
     : 'border-[#ff2a1f] bg-black text-[#ff2a1f] caret-[#ff2a1f] focus:outline-white';
 
-  if (!licenseChecked) {
+  if (!accessChecked) {
     return (
       <div
         className={`flex h-full w-full items-center justify-center ${
@@ -974,14 +956,20 @@ export default function App() {
     );
   }
 
-  if (licensingEnabled && !licensed) {
+  if (accessStatus?.mode === 'locked' || showEarlyActivation) {
     return (
       <>
         <LicenseGate
-          onActivated={(info) => {
-            setLicenseInfo(info);
-            setLicensed(true);
+          trialExpired={accessStatus?.mode === 'locked'}
+          onActivated={() => {
+            setShowEarlyActivation(false);
+            void refreshLicenseStatus();
           }}
+          onBackToTrial={
+            showEarlyActivation && accessStatus?.mode !== 'locked'
+              ? () => setShowEarlyActivation(false)
+              : undefined
+          }
           onOpenAdmin={() => setAdminModalOpen(true)}
           theme={theme}
           onToggleTheme={() => {
@@ -999,8 +987,6 @@ export default function App() {
         <AdminLicenseModal
           open={adminModalOpen}
           onClose={() => setAdminModalOpen(false)}
-          adminToken={adminToken}
-          onSetAdminToken={setAdminToken}
           onLicensePolicyChanged={() => {
             void refreshLicenseStatus();
           }}
@@ -1886,8 +1872,11 @@ export default function App() {
           setLang(next);
           saveStorage(STORE.lang, next);
         }}
-        licensingEnabled={licensingEnabled}
-        licenseInfo={licenseInfo}
+        accessStatus={accessStatus}
+        onEnterLicense={() => {
+          setSettingsOpen(false);
+          setShowEarlyActivation(true);
+        }}
         onDeactivateLicense={() => {
           void handleDeactivateLicense();
         }}
@@ -1898,8 +1887,6 @@ export default function App() {
       <AdminLicenseModal
         open={adminModalOpen}
         onClose={() => setAdminModalOpen(false)}
-        adminToken={adminToken}
-        onSetAdminToken={setAdminToken}
         onLicensePolicyChanged={() => {
           void refreshLicenseStatus();
         }}
