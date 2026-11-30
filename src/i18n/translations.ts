@@ -84,6 +84,9 @@ export interface Translations {
   installIOSStep1After: string;
   installIOSStep2Before: string;
   installIOSStep2Bold: string;
+  installBrowserTitle: string;
+  installBrowserStep1: string;
+  installBrowserStep2: string;
   close: string;
   offlineBanner: string;
 
@@ -360,6 +363,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     installIOSStep1After: " button in Safari's toolbar.",
     installIOSStep2Before: '2. Scroll down and tap ',
     installIOSStep2Bold: 'Add to Home Screen',
+    installBrowserTitle: 'Install YachtRacing Timer',
+    installBrowserStep1:
+      '1. Open the app directly in Chrome, Edge, or Safari (outside a preview frame).',
+    installBrowserStep2:
+      '2. Tap the browser menu (⋮) or the install icon in the address bar and choose Install app / Add to Home screen.',
     close: 'Close',
     offlineBanner: 'Offline Mode — Ready for race use',
 
@@ -426,6 +434,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '06.',
         title: 'Race Log, Start Guide & Swipe Navigation',
         body: 'Swipe sideways between screens (locked during active countdown). Log results, share entries, or export CSV in Race Log, review Rule 26 flags in Start Guide, and install the app to your home screen for offline use on the water.',
+      },
+      {
+        num: '07.',
+        title: 'Free Trial & License Activation',
+        body: 'New devices start with a 30-day free trial, with remaining days shown at the bottom of the home screen and in Settings. Enter your license code (YRT-XXXX-XXXX) anytime via Enter code or after the trial ends; once activated, the app continues working offline on the water.',
       },
     ],
 
@@ -774,6 +787,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     installIOSStep1After: '-knappen i Safaris værktøjslinje.',
     installIOSStep2Before: '2. Rul ned og tryk på ',
     installIOSStep2Bold: 'Føj til hjemmeskærm',
+    installBrowserTitle: 'Installer YachtRacing Timer',
+    installBrowserStep1:
+      '1. Åbn appen direkte i Chrome, Edge eller Safari (uden for et preview-vindue).',
+    installBrowserStep2:
+      '2. Tryk på browsermenuen (⋮) eller installationsikonet i adresselinjen, og vælg Installer app / Føj til startskærm.',
     close: 'Luk',
     offlineBanner: 'Offline-tilstand — Klar til kapsejlads',
 
@@ -840,6 +858,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '06.',
         title: 'Race Log, Start Guide & Swipe',
         body: 'Swipe sidelæns mellem skærmene (låst under aktiv nedtælling). Gem og del sejladser eller eksportér CSV i Race Log, slå RRS Regel 26-flag op i Start Guide, og installer appen på hjemmeskærmen til stabil brug offline på vandet.',
+      },
+      {
+        num: '07.',
+        title: 'Prøveperiode & Licens',
+        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises nederst på forsiden og under Indstillinger. Du kan indtaste din licenskode (YRT-XXXX-XXXX) når som helst via Indtast kode eller efter prøveperioden – derefter virker appen fortsat offline på vandet.',
       },
     ],
 
@@ -1188,6 +1211,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     installIOSStep1After: '-Symbol.',
     installIOSStep2Before: '2. Scrolle nach unten und tippe auf ',
     installIOSStep2Bold: 'Zum Home-Bildschirm',
+    installBrowserTitle: 'YachtRacing Timer installieren',
+    installBrowserStep1:
+      '1. Öffne die App direkt in Chrome, Edge oder Safari (außerhalb eines Vorschau-Frames).',
+    installBrowserStep2:
+      '2. Tippe auf das Browser-Menü (⋮) oder das Installationssymbol in der Adressleiste und wähle App installieren / Zum Startbildschirm hinzufügen.',
     close: 'Schließen',
     offlineBanner: 'Offline-Modus — Bereit für die Regatta',
 
@@ -1254,6 +1282,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '06.',
         title: 'Regattalog, Start Guide & Wischen',
         body: 'Wische seitlich zwischen den Ansichten (während aktivem Countdown gesperrt). Speichere und teile Läufe oder exportiere CSV im Regattalog, schlage Regel-26-Flaggen im Start Guide nach und installiere die App für den Offline-Einsatz.',
+      },
+      {
+        num: '07.',
+        title: 'Testphase & Lizenz',
+        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden unten auf der Startseite und in den Einstellungen angezeigt. Gib deinen Lizenzcode (YRT-XXXX-XXXX) jederzeit über Code eingeben oder nach Ablauf ein – danach funktioniert die App auch offline auf dem Wasser.',
       },
     ],
 

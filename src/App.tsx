@@ -1102,7 +1102,7 @@ export default function App() {
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
-          <PWAInstallButton t={t} />
+          <PWAInstallButton t={t} isDay={isDay} btnCls={iconBtnCls} />
 
           <button
             type="button"
