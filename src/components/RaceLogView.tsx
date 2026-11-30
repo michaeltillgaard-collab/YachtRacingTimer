@@ -1,7 +1,19 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Download, Pencil, Plus, Share2, Trash2, Wind, X } from 'lucide-react';
+import {
+  Check,
+  Download,
+  Navigation,
+  Pencil,
+  Plus,
+  Share2,
+  Trash2,
+  Wind,
+  X,
+} from 'lucide-react';
 import { formatWindSpeed, type WindReading, type WindUnit } from '../hooks/useLocalWind';
+import type { RaceTrackData } from '../hooks/useRaceTracker';
 import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
+import { TrackViewerModal } from './TrackViewerModal';
 
 export interface RaceLogEntry {
   id: string;
@@ -14,6 +26,7 @@ export interface RaceLogEntry {
   windSummary: string;
   result: string;
   notes: string;
+  track?: RaceTrackData;
   createdAt: number;
 }
 
@@ -22,6 +35,7 @@ export interface RaceLogDraft {
   startTime: string;
   elapsedTime: string;
   windSummary: string;
+  track?: RaceTrackData;
 }
 
 interface RaceLogViewProps {
@@ -74,6 +88,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const [windSummary, setWindSummary] = useState('');
   const [result, setResult] = useState('');
   const [notes, setNotes] = useState('');
+  const [trackData, setTrackData] = useState<RaceTrackData | undefined>(undefined);
+  const [viewingTrackEntry, setViewingTrackEntry] = useState<RaceLogEntry | null>(null);
   const [formError, setFormError] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -110,6 +126,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setWindSummary(draftEntry.windSummary || currentWindText);
     setResult('');
     setNotes('');
+    setTrackData(draftEntry.track);
     setFormError('');
     setFormOpen(true);
   }, [draftEntry, currentWindText]);
@@ -125,6 +142,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setWindSummary(currentWindText);
     setResult('');
     setNotes('');
+    setTrackData(undefined);
     setFormError('');
     onClearDraft?.();
   };
@@ -145,6 +163,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setWindSummary(entry.windSummary);
     setResult(entry.result);
     setNotes(entry.notes);
+    setTrackData(entry.track);
     setFormError('');
     setFormOpen(true);
   };
@@ -157,6 +176,10 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       return;
     }
 
+    const existingTrack = editingId
+      ? entries.find((item) => item.id === editingId)?.track
+      : undefined;
+
     const entry: RaceLogEntry = {
       id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       raceName: trimmedName,
@@ -168,6 +191,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       windSummary: windSummary.trim(),
       result: result.trim(),
       notes: notes.trim(),
+      track: trackData ?? existingTrack,
       createdAt: editingId
         ? entries.find((item) => item.id === editingId)?.createdAt ?? Date.now()
         : Date.now(),
@@ -504,6 +528,19 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
               </div>
             </div>
 
+            {trackData && trackData.points.length >= 2 && (
+              <div
+                className={`mt-3 flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium ${
+                  isDay
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                    : 'border-[#18ff4d]/30 bg-[#18ff4d]/10 text-[#18ff4d]'
+                }`}
+              >
+                <Navigation className="h-3.5 w-3.5 shrink-0" />
+                <span>{t.trackAttachedNote(trackData.distanceNm, trackData.maxSpeedKn)}</span>
+              </div>
+            )}
+
             {formError && (
               <p role="alert" className="mt-2 mb-0 text-xs font-medium text-[#ff5a47]">
                 {formError}
@@ -606,6 +643,20 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5">
+                    {entry.track && entry.track.points.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={() => setViewingTrackEntry(entry)}
+                        className={`inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                          isDay
+                            ? 'border-emerald-600/40 bg-emerald-50 text-emerald-700 active:bg-emerald-100'
+                            : 'border-[#18ff4d]/40 bg-[#18ff4d]/10 text-[#18ff4d] active:bg-[#18ff4d]/20'
+                        }`}
+                      >
+                        <Navigation className="h-3.5 w-3.5" />
+                        <span>{t.viewTrackBtn}</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleShareEntry(entry)}
@@ -653,6 +704,31 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                   </div>
                 </div>
 
+                {entry.track && entry.track.points.length >= 2 && (
+                  <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs ${mutedCls}`}>
+                    <Navigation className="h-3 w-3 text-[#18ff4d]" />
+                    <span className="font-mono tabular-nums">
+                      {entry.track.distanceNm.toFixed(2)} nm
+                    </span>
+                    {entry.track.avgSpeedKn !== null && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">
+                          {t.trackAvgSpeedLabel} {entry.track.avgSpeedKn.toFixed(1)} kn
+                        </span>
+                      </>
+                    )}
+                    {entry.track.maxSpeedKn !== null && (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span className="font-mono tabular-nums">
+                          {t.trackMaxSpeedLabel} {entry.track.maxSpeedKn.toFixed(1)} kn
+                        </span>
+                      </>
+                    )}
+                  </div>
+                )}
+
                 {entry.notes && (
                   <p
                     className={`mt-2.5 mb-0 border-t pt-2.5 text-sm leading-relaxed whitespace-pre-wrap ${
@@ -669,6 +745,17 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           </div>
         )}
       </div>
+
+      <TrackViewerModal
+        open={viewingTrackEntry !== null}
+        onClose={() => setViewingTrackEntry(null)}
+        raceName={viewingTrackEntry?.raceName || ''}
+        date={viewingTrackEntry?.date || ''}
+        elapsedTime={viewingTrackEntry?.elapsedTime}
+        track={viewingTrackEntry?.track ?? null}
+        isDay={isDay}
+        t={t}
+      />
     </main>
   );
 };

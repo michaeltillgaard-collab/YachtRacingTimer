@@ -20,6 +20,8 @@ interface SettingsModalProps {
   onToggleVibration: () => void;
   startLinePingEnabled: boolean;
   onToggleStartLinePing: () => void;
+  raceTrackEnabled: boolean;
+  onToggleRaceTrack: () => void;
   windUnit: WindUnit;
   onChangeWindUnit: (unit: WindUnit) => void;
   theme: DisplayTheme;
@@ -53,6 +55,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleVibration,
   startLinePingEnabled,
   onToggleStartLinePing,
+  raceTrackEnabled,
+  onToggleRaceTrack,
   windUnit,
   onChangeWindUnit,
   theme,
@@ -363,6 +367,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                     startLinePingEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Race GPS tracking after start */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.raceTrackLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.raceTrackDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={raceTrackEnabled}
+                aria-label={t.toggleRaceTrackAria}
+                onClick={onToggleRaceTrack}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  raceTrackEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    raceTrackEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>

@@ -10,6 +10,7 @@ import {
   Maximize2,
   Minimize2,
   Moon,
+  Navigation,
   RefreshCw,
   RotateCcw,
   Settings,
@@ -26,6 +27,7 @@ import { StartGuideView } from './components/StartGuideView';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
+import { useRaceTracker } from './hooks/useRaceTracker';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
 import { clearLocalLicense, resolveAccessStatus, type AccessStatus } from './services/licensing';
@@ -59,6 +61,7 @@ const STORE = {
   flash: 'racetimer.flash',
   vibration: 'racetimer.vibration',
   startLinePing: 'racetimer.startLinePing',
+  raceTrack: 'racetimer.raceTrackEnabled',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
   lang: 'racetimer.lang',
@@ -189,6 +192,10 @@ export default function App() {
     return loadStorage(STORE.startLinePing) !== '0';
   });
 
+  const [raceTrackEnabled, setRaceTrackEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.raceTrack) === '1';
+  });
+
   const [windUnit, setWindUnit] = useState<WindUnit>(() => {
     return loadStorage(STORE.windUnit) === 'kts' ? 'kts' : 'ms';
   });
@@ -277,6 +284,7 @@ export default function App() {
     startLinePingEnabled && target !== null && target > countdownNowMs,
     wind?.directionDeg ?? null
   );
+  const raceTracker = useRaceTracker(raceTrackEnabled, target, countdownNowMs);
 
   const hourRef = useRef<HTMLInputElement>(null);
   const minuteRef = useRef<HTMLInputElement>(null);
@@ -661,10 +669,11 @@ export default function App() {
   const cancelCountdown = useCallback(() => {
     setTarget(null);
     saveStorage(STORE.target, null);
+    raceTracker.clearTrack();
     stopAllAudio();
     setHoldingCancel(false);
     setSetupScreen(activeMode === 'fleet' ? 'fleet-setup' : 'clock-setup');
-  }, [activeMode, stopAllAudio]);
+  }, [activeMode, raceTracker, stopAllAudio]);
 
   const handleApRestart = useCallback(() => {
     if (holdTimerRef.current) {
@@ -705,19 +714,22 @@ export default function App() {
             : ''
         }`
       : '';
+    const recordedTrack = raceTracker.snapshotTrack();
 
     setRaceLogDraft({
       startMode: activeMode,
       startTime: startClock,
       elapsedTime: formatTimer(elapsedSec, false),
       windSummary: windText,
+      track: recordedTrack,
     });
     setTarget(null);
     saveStorage(STORE.target, null);
+    raceTracker.clearTrack();
     stopAllAudio();
     setHoldingCancel(false);
     navigateTo('race-log', 'forward');
-  }, [activeMode, lang, navigateTo, stopAllAudio, t.gustLabel, target, wind, windUnit]);
+  }, [activeMode, lang, navigateTo, raceTracker, stopAllAudio, t.gustLabel, target, wind, windUnit]);
 
   const applyQuickClockOffset = useCallback((mode: 'next-min' | 5 | 10) => {
     const d = new Date();
@@ -1230,6 +1242,30 @@ export default function App() {
                   ) : linePing.lineLengthM !== null ? (
                     t.lineAcquiringGps(linePing.lineLengthM)
                   ) : null}
+                </div>
+              )}
+              {raceTracker.isTrackingActive && (
+                <div
+                  className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs tabular-nums sm:text-sm ${
+                    raceTracker.trackError === 'denied'
+                      ? isDay
+                        ? 'border-amber-300 bg-amber-50 text-amber-800'
+                        : 'border-amber-500/40 bg-amber-950/30 text-amber-300'
+                      : isDay
+                      ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+                      : 'border-[#18ff4d]/35 bg-[#18ff4d]/10 text-[#18ff4d]'
+                  }`}
+                >
+                  <Navigation className="h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {raceTracker.trackError === 'denied'
+                      ? t.trackingDeniedText
+                      : `${t.trackingLiveText(raceTracker.distanceNm, raceTracker.pointCount)}${
+                          raceTracker.currentSpeedKn !== null
+                            ? ` · ${raceTracker.currentSpeedKn.toFixed(1)} kn`
+                            : ''
+                        }`}
+                  </span>
                 </div>
               )}
             </div>
@@ -1912,6 +1948,12 @@ export default function App() {
           const next = !startLinePingEnabled;
           setStartLinePingEnabled(next);
           saveStorage(STORE.startLinePing, next ? '1' : '0');
+        }}
+        raceTrackEnabled={raceTrackEnabled}
+        onToggleRaceTrack={() => {
+          const next = !raceTrackEnabled;
+          setRaceTrackEnabled(next);
+          saveStorage(STORE.raceTrack, next ? '1' : '0');
         }}
         windUnit={windUnit}
         onChangeWindUnit={(unit) => {

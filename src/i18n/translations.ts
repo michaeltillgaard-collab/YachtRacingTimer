@@ -113,6 +113,9 @@ export interface Translations {
   startLinePingLabel: string;
   startLinePingDesc: string;
   toggleStartLinePingAria: string;
+  raceTrackLabel: string;
+  raceTrackDesc: string;
+  toggleRaceTrackAria: string;
   windUnitLabel: string;
   windUnitDesc: string;
   displayLabel: string;
@@ -172,6 +175,19 @@ export interface Translations {
   shareWindLabel: string;
   shareNotesLabel: string;
   csvHeaders: string[];
+  trackingLiveText: (nm: number, pts: number) => string;
+  trackingDeniedText: string;
+  viewTrackBtn: string;
+  exportGpxBtn: string;
+  openAreaInMapsBtn: string;
+  trackPointsLabel: (n: number) => string;
+  trackDistanceLabel: string;
+  trackAvgSpeedLabel: string;
+  trackMaxSpeedLabel: string;
+  trackStartLegend: string;
+  trackFinishLegend: string;
+  trackGpxHint: string;
+  trackAttachedNote: (nm: number, maxKn: number | null) => string;
 
   // Start Guide
   sgTitle: string;
@@ -396,6 +412,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     startLinePingLabel: 'Start line (GPS ping)',
     startLinePingDesc: 'Ping boat & pin end to show distance and ETA to line.',
     toggleStartLinePingAria: 'Toggle GPS start line ping',
+    raceTrackLabel: 'Track race route (GPS)',
+    raceTrackDesc: 'Record route & speed automatically after 00:00 and save to Race Log.',
+    toggleRaceTrackAria: 'Toggle race GPS tracking',
     windUnitLabel: 'Wind speed unit',
     windUnitDesc: 'Local wind measured at your current position.',
     displayLabel: 'Display',
@@ -431,8 +450,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Start Window, Finish & Log & Cancel',
-        body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. Tap Finish & Log after crossing the finish to save the race directly, or press and hold Hold to cancel (~1s) to stop.',
+        title: 'Start Window, GPS Tracking & Finish & Log',
+        body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, your route is recorded automatically until you tap Finish & Log to save it with a course plot and GPX export.',
       },
       {
         num: '06.',
@@ -500,6 +519,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Result',
       'Notes',
     ],
+    trackingLiveText: (nm, pts) => `GPS track · ${nm.toFixed(2)} nm · ${pts} pts`,
+    trackingDeniedText: 'GPS tracking blocked',
+    viewTrackBtn: 'View track',
+    exportGpxBtn: 'Export GPX',
+    openAreaInMapsBtn: 'Course in Maps',
+    trackPointsLabel: (n) => `${n} GPS points`,
+    trackDistanceLabel: 'Distance',
+    trackAvgSpeedLabel: 'Avg speed',
+    trackMaxSpeedLabel: 'Max speed',
+    trackStartLegend: 'Start',
+    trackFinishLegend: 'Finish',
+    trackGpxHint:
+      'Export the .gpx file to view your exact sailed route in Google My Maps, Google Earth, Navionics, or Strava.',
+    trackAttachedNote: (nm, maxKn) =>
+      `GPS track recorded: ${nm.toFixed(2)} nm${maxKn !== null ? ` · max ${maxKn.toFixed(1)} kn` : ''}`,
 
     sgTitle: 'Know the signals. Find your focus.',
     sgSubtitle: 'The standard five-minute start, at a glance.',
@@ -824,6 +858,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     startLinePingLabel: 'Startlinje (GPS-ping)',
     startLinePingDesc: 'Ping båd og læmærke for afstand og tid til linjen.',
     toggleStartLinePingAria: 'Slå GPS-startlinje til eller fra',
+    raceTrackLabel: 'GPS-sporing efter start',
+    raceTrackDesc: 'Registrer sejlrute & fart automatisk efter 00:00 og gem i Race Log.',
+    toggleRaceTrackAria: 'Slå GPS-sporing efter start til eller fra',
     windUnitLabel: 'Vindenhed',
     windUnitDesc: 'Lokal vind målt på din aktuelle position.',
     displayLabel: 'Visning',
@@ -859,8 +896,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Startvindue, Mål & Log & Annullering',
-        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Tryk Mål & Log efter målgang for at gemme sejladsen direkte, eller hold Hold for at annullere nede (~1 sek.) for at stoppe.',
+        title: 'Startvindue, GPS-sporing & Mål & Log',
+        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til i Indstillinger, optages ruten automatisk, indtil du trykker Mål & Log – bagefter kan du se banen og eksportere en GPX-fil.',
       },
       {
         num: '06.',
@@ -928,6 +965,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Resultat',
       'Noter',
     ],
+    trackingLiveText: (nm, pts) => `GPS-spor · ${nm.toFixed(2)} nm · ${pts} pkt`,
+    trackingDeniedText: 'GPS-sporing blokeret',
+    viewTrackBtn: 'Se rute',
+    exportGpxBtn: 'Eksportér GPX',
+    openAreaInMapsBtn: 'Bane på kort',
+    trackPointsLabel: (n) => `${n} GPS-punkter`,
+    trackDistanceLabel: 'Distance',
+    trackAvgSpeedLabel: 'Snitfart',
+    trackMaxSpeedLabel: 'Topfart',
+    trackStartLegend: 'Start',
+    trackFinishLegend: 'Mål',
+    trackGpxHint:
+      'Eksportér .gpx-filen for at se din præcise sejlrute i Google My Maps, Google Earth, Navionics eller Strava.',
+    trackAttachedNote: (nm, maxKn) =>
+      `GPS-rute optaget: ${nm.toFixed(2)} nm${maxKn !== null ? ` · topfart ${maxKn.toFixed(1)} kn` : ''}`,
 
     sgTitle: 'Kend signalerne. Hold fokus.',
     sgSubtitle: 'Den klassiske 5-minutters startprocedure i overblik.',
@@ -1252,6 +1304,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     startLinePingLabel: 'Startlinie (GPS-Ping)',
     startLinePingDesc: 'Schiff & Tonne pingen für Abstand und Zeit zur Linie.',
     toggleStartLinePingAria: 'GPS-Startlinie umschalten',
+    raceTrackLabel: 'Regatta-GPS-Tracking',
+    raceTrackDesc: 'Route & Speed ab 00:00 automatisch aufzeichnen und im Log speichern.',
+    toggleRaceTrackAria: 'Regatta-GPS-Tracking umschalten',
     windUnitLabel: 'Windeinheit',
     windUnitDesc: 'Lokaler Wind an deiner aktuellen Position.',
     displayLabel: 'Darstellung',
@@ -1287,8 +1342,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Startfenster, Ziel & Log & Abbruch',
-        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Tippe im Ziel auf Ziel & Log, um den Lauf direkt zu speichern, oder halte Zum Abbrechen halten ca. 1 Sekunde gedrückt.',
+        title: 'Startfenster, GPS-Tracking & Ziel & Log',
+        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, wird deine Route automatisch aufgezeichnet, bis du Ziel & Log tippst – inklusive Kursansicht und GPX-Export.',
       },
       {
         num: '06.',
@@ -1356,6 +1411,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Ergebnis',
       'Notizen',
     ],
+    trackingLiveText: (nm, pts) => `GPS-Track · ${nm.toFixed(2)} nm · ${pts} Pkt`,
+    trackingDeniedText: 'GPS-Tracking blockiert',
+    viewTrackBtn: 'Track ansehen',
+    exportGpxBtn: 'GPX exportieren',
+    openAreaInMapsBtn: 'Revier in Maps',
+    trackPointsLabel: (n) => `${n} GPS-Punkte`,
+    trackDistanceLabel: 'Distanz',
+    trackAvgSpeedLabel: 'Ø Speed',
+    trackMaxSpeedLabel: 'Max Speed',
+    trackStartLegend: 'Start',
+    trackFinishLegend: 'Ziel',
+    trackGpxHint:
+      'Exportiere die .gpx-Datei, um deine gesegelte Route in Google My Maps, Google Earth, Navionics oder Strava anzusehen.',
+    trackAttachedNote: (nm, maxKn) =>
+      `GPS-Track erfasst: ${nm.toFixed(2)} nm${maxKn !== null ? ` · Max ${maxKn.toFixed(1)} kn` : ''}`,
 
     sgTitle: 'Signale kennen. Fokus behalten.',
     sgSubtitle: 'Die klassische 5-Minuten-Startsequenz auf einen Blick.',
