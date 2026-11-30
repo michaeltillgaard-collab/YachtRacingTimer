@@ -426,7 +426,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     languageLabel: 'Language',
     languageDesc: 'Choose interface language.',
     appGuideRowTitle: 'App guide',
-    appGuideRowDesc: 'Short walkthrough of timers, live sync & tools.',
+    appGuideRowDesc: 'Walkthrough of timers, GPS tracking, Race Log & tools.',
     openGuideBtn: 'Open guide',
     doneBtn: 'Done',
     appGuideSteps: [
@@ -443,7 +443,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Sound, Vibration, Screen Lock & Wind',
-        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. Vibration cues and live GPS wind can be configured above.',
+        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. Vibration cues, Night/Day display, and live GPS wind (m/s or kts) can be configured above.',
       },
       {
         num: '04.',
@@ -453,17 +453,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Start Window, GPS Tracking & Finish & Log',
-        body: 'At 00:00 the horn sounds and the screen flashes green START! for 5 seconds, then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, your route is recorded automatically until you tap Finish & Log to save it with a course plot and GPX export.',
+        body: 'At 00:00 the horn sounds, the screen flashes green START! for 5 seconds, and then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, live distance (nm) and speed (kn) are recorded automatically until you tap Finish & Log (or reset on AP / Restart).',
       },
       {
         num: '06.',
-        title: 'Race Log, Start Guide & Swipe Navigation',
-        body: 'Swipe sideways between screens (locked during active countdown). Log results, share entries, or export CSV in Race Log, review Rule 26 flags in Start Guide, and install the app to your home screen for offline use on the water.',
+        title: 'Race Log, Course Plot & GPX Export',
+        body: 'Review saved races in Race Log: tap View track on logged races to inspect an offline course plot with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the start area in Google Maps. Share entries, export CSV, and confirm before permanently deleting an entry.',
       },
       {
         num: '07.',
-        title: 'Free Trial & License Activation',
-        body: 'New devices start with a 30-day free trial, with remaining days shown at the bottom of the home screen and in Settings. A license is free — send an email to michaeltillgaard@gmail.com to receive a free license code. Enter your code (YRT-XXXX-XXXX) anytime via Enter code or after the trial ends; once activated, the app continues working offline on the water.',
+        title: 'Start Guide, Swipe & Install App',
+        body: 'Swipe sideways between screens (locked during active countdown) and look up RRS Rule 26 flags and right-of-way rules in Start Guide. Tap the Install icon in the top bar next to the Sun/Moon button to add the app to your home screen for reliable offline use on the water.',
+      },
+      {
+        num: '08.',
+        title: 'Free Trial & License',
+        body: 'New devices start with a 30-day free trial, with remaining days shown on the home screen and in Settings. A license is free — email michaeltillgaard@gmail.com to receive a code (YRT-XXXX-XXXX). Activate anytime via Enter code, or use Remove license (with confirmation) to free a seat.',
       },
     ],
 
@@ -874,7 +879,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     languageLabel: 'Sprog',
     languageDesc: 'Vælg appens sprog.',
     appGuideRowTitle: 'Brugervejledning',
-    appGuideRowDesc: 'Kort gennemgang af timere, live synk & funktioner.',
+    appGuideRowDesc: 'Gennemgang af timere, GPS-sporing, Race Log & værktøjer.',
     openGuideBtn: 'Åbn guide',
     doneBtn: 'Færdig',
     appGuideSteps: [
@@ -891,7 +896,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Lyd, Vibration, Skærmlås & Vind',
-        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Vibration og lokal GPS-vind indstilles herover.',
+        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Vibration, Nat/Dag-visning og lokal GPS-vind (m/s eller kn) indstilles herover.',
       },
       {
         num: '04.',
@@ -901,17 +906,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Startvindue, GPS-sporing & Mål & Log',
-        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til i Indstillinger, optages ruten automatisk, indtil du trykker Mål & Log – bagefter kan du se banen og eksportere en GPX-fil.',
+        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til i Indstillinger, logges distance (nm) og fart (kn) automatisk, indtil du trykker Mål & Log (eller nulstilles ved AP / Omstart).',
       },
       {
         num: '06.',
-        title: 'Race Log, Start Guide & Swipe',
-        body: 'Swipe sidelæns mellem skærmene (låst under aktiv nedtælling). Gem og del sejladser eller eksportér CSV i Race Log, slå RRS Regel 26-flag op i Start Guide, og installer appen på hjemmeskærmen til stabil brug offline på vandet.',
+        title: 'Race Log, Banetegning & GPX-eksport',
+        body: 'Se gemte sejladser i Race Log: Tryk Se rute for at se en offline banetegning med distance, snit- og topfart, eksportér ruten som .gpx-fil (til Google My Maps, Google Earth, Navionics eller Strava) eller åbn startområdet i Google Maps. Del sejladser, eksportér CSV og bekræft altid inden permanent sletning.',
       },
       {
         num: '07.',
+        title: 'Start Guide, Swipe & Installation',
+        body: 'Swipe sidelæns mellem skærmene (låst under aktiv nedtælling) og slå RRS Regel 26-flag og vigeregler op i Start Guide. Tryk på installations-ikonet øverst ved siden af sol/måne-ikonet for at installere appen på hjemmeskærmen til stabil brug offline på vandet.',
+      },
+      {
+        num: '08.',
         title: 'Prøveperiode & Licens',
-        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises nederst på forsiden og under Indstillinger. En licens er gratis – send en mail til michaeltillgaard@gmail.com og modtag en licens gratis. Indtast koden (YRT-XXXX-XXXX) når som helst via Indtast kode eller efter prøveperioden – derefter virker appen fortsat offline på vandet.',
+        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises på forsiden og under Indstillinger. En licens er gratis – send en mail til michaeltillgaard@gmail.com og modtag en licens gratis. Indtast koden (YRT-XXXX-XXXX) via Indtast kode, eller brug Fjern licens (med bekræftelse) for at frigøre en enhed.',
       },
     ],
 
@@ -1322,7 +1332,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     languageLabel: 'Sprache',
     languageDesc: 'Sprache der App wählen.',
     appGuideRowTitle: 'App-Anleitung',
-    appGuideRowDesc: 'Kurzer Überblick über Timer, Live-Sync & Tools.',
+    appGuideRowDesc: 'Überblick über Timer, GPS-Tracking, Regattalog & Tools.',
     openGuideBtn: 'Öffnen',
     doneBtn: 'Fertig',
     appGuideSteps: [
@@ -1339,7 +1349,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Ton, Vibration, Displaysperre & Wind',
-        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Vibration und GPS-Lokalwind lassen sich oben einstellen.',
+        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Vibration, Nacht-/Tagmodus und GPS-Lokalwind (m/s oder kts) lassen sich oben einstellen.',
       },
       {
         num: '04.',
@@ -1349,17 +1359,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Startfenster, GPS-Tracking & Ziel & Log',
-        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, wird deine Route automatisch aufgezeichnet, bis du Ziel & Log tippst – inklusive Kursansicht und GPX-Export.',
+        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, werden Distanz (nm) und Speed (kn) automatisch aufgezeichnet, bis du Ziel & Log tippst (bei AP / Neustart zurückgesetzt).',
       },
       {
         num: '06.',
-        title: 'Regattalog, Start Guide & Wischen',
-        body: 'Wische seitlich zwischen den Ansichten (während aktivem Countdown gesperrt). Speichere und teile Läufe oder exportiere CSV im Regattalog, schlage Regel-26-Flaggen im Start Guide nach und installiere die App für den Offline-Einsatz.',
+        title: 'Regattalog, Kursansicht & GPX-Export',
+        body: 'Tippe im Regattalog bei gespeicherten Läufen auf Track ansehen, um die Offline-Kursgrafik mit Distanz, Ø- und Max-Speed zu prüfen, eine .gpx-Datei (für Google My Maps, Google Earth, Navionics oder Strava) zu exportieren oder das Revier in Google Maps zu öffnen. Läufe teilen, CSV exportieren und vor dem endgültigen Löschen bestätigen.',
       },
       {
         num: '07.',
+        title: 'Start Guide, Wischen & App installieren',
+        body: 'Wische seitlich zwischen den Ansichten (im aktiven Countdown gesperrt) und schlage Regel-26-Flaggen sowie Wegerecht im Start Guide nach. Tippe auf das Installations-Symbol oben neben Sonne/Mond, um die App für zuverlässige Offline-Nutzung auf dem Startbildschirm zu installieren.',
+      },
+      {
+        num: '08.',
         title: 'Testphase & Lizenz',
-        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden unten auf der Startseite und in den Einstellungen angezeigt. Eine Lizenz ist kostenlos – sende eine E-Mail an michaeltillgaard@gmail.com, um eine kostenlose Lizenz zu erhalten. Gib deinen Code (YRT-XXXX-XXXX) jederzeit über Code eingeben oder nach Ablauf ein – danach funktioniert die App auch offline auf dem Wasser.',
+        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden auf der Startseite und in den Einstellungen angezeigt. Eine Lizenz ist kostenlos – sende eine E-Mail an michaeltillgaard@gmail.com für einen Code (YRT-XXXX-XXXX). Aktiviere ihn über Code eingeben oder nutze Lizenz entfernen (mit Bestätigung).',
       },
     ],
 
