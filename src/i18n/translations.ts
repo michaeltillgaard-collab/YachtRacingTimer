@@ -250,6 +250,7 @@ export interface Translations {
   activatingBtn: string;
   backToTrialBtn: string;
   licenseOfflineHint: string;
+  licenseFreeInfoPrefix: string;
   licenseErrFormat: string;
   licenseErrNotFound: string;
   licenseErrRevoked: string;
@@ -697,6 +698,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     activatingBtn: 'Activating…',
     backToTrialBtn: 'Back to free trial',
     licenseOfflineHint: 'Once activated, the app works offline on the water.',
+    licenseFreeInfoPrefix: 'A license is free and available by sending an email to',
     licenseErrFormat: 'Enter a valid license code (e.g. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'License code not found. Check spelling and try again.',
     licenseErrRevoked: 'This license code has been revoked by the administrator.',
@@ -1150,6 +1152,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     activatingBtn: 'Aktiverer…',
     backToTrialBtn: 'Tilbage til prøveperiode',
     licenseOfflineHint: 'Når licensen er aktiveret, virker appen offline på vandet.',
+    licenseFreeInfoPrefix: 'En licens er gratis og fås ved at sende en mail til',
     licenseErrFormat: 'Indtast en gyldig licenskode (f.eks. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'Licenskoden blev ikke fundet. Tjek stavning og prøv igen.',
     licenseErrRevoked: 'Denne licenskode er spærret af administratoren.',
@@ -1603,6 +1606,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     activatingBtn: 'Wird aktiviert…',
     backToTrialBtn: 'Zurück zur Testphase',
     licenseOfflineHint: 'Nach der Aktivierung funktioniert die App offline auf dem Wasser.',
+    licenseFreeInfoPrefix: 'Eine Lizenz ist kostenlos und erhältlich per E-Mail an',
     licenseErrFormat: 'Bitte gib einen gültigen Lizenzcode ein (z. B. YRT-XXXX-XXXX).',
     licenseErrNotFound: 'Lizenzcode nicht gefunden. Bitte Schreibweise prüfen.',
     licenseErrRevoked: 'Dieser Lizenzcode wurde vom Administrator gesperrt.',

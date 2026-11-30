@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, KeyRound, Lock, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ArrowLeft, KeyRound, Lock, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import {
   activateLicenseCode,
@@ -160,7 +160,33 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
+          <div
+            className={`mt-4 flex items-start gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs leading-relaxed ${
+              isDay
+                ? 'border-emerald-200 bg-emerald-50/80 text-emerald-950'
+                : 'border-[#18ff4d]/25 bg-[#18ff4d]/[0.07] text-neutral-200'
+            }`}
+          >
+            <Mail
+              className={`mt-0.5 h-4 w-4 shrink-0 ${
+                isDay ? 'text-emerald-700' : 'text-[#18ff4d]'
+              }`}
+            />
+            <p className="m-0">
+              {t.licenseFreeInfoPrefix}{' '}
+              <a
+                href="mailto:michaeltillgaard@gmail.com?subject=YachtRacing%20Timer%20License"
+                className={`font-semibold underline underline-offset-2 ${
+                  isDay ? 'text-emerald-800' : 'text-[#18ff4d]'
+                }`}
+              >
+                michaeltillgaard@gmail.com
+              </a>
+              .
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
             <div>
               <label
                 htmlFor="license-code-input"
