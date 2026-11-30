@@ -61,6 +61,7 @@ export interface Translations {
   staggeredStartLabel: (clock: string) => string;
   sync4: string;
   sync1: string;
+  apRestartBtn: string;
   finishAndLog: string;
   holdToCancel: string;
 
@@ -344,6 +345,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Sync 4:00',
     sync1: 'Sync 1:00',
+    apRestartBtn: 'AP / Restart',
     finishAndLog: 'Finish & Log',
     holdToCancel: 'Hold to cancel',
 
@@ -409,8 +411,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideSteps: [
       {
         num: '01.',
-        title: 'Fleet Start & Live Sync',
-        body: 'Choose 5:00, 4:00, or 3:00 and tap START NOW on the warning signal. If you started slightly late, tap Sync 4:00 or Sync 1:00 during the countdown to snap cleanly to the next flag signal.',
+        title: 'Fleet Start, Live Sync & AP / Restart',
+        body: 'Choose 5:00, 4:00, or 3:00 and tap START NOW on the warning signal. Tap Sync 4:00 or Sync 1:00 during the countdown to snap to the next flag signal, or tap AP / Restart on a postponement or general recall to reset straight back to the ready start screen.',
       },
       {
         num: '02.',
@@ -771,6 +773,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Synk 4:00',
     sync1: 'Synk 1:00',
+    apRestartBtn: 'AP / Omstart',
     finishAndLog: 'Mål & Log',
     holdToCancel: 'Hold for at annullere',
 
@@ -836,8 +839,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideSteps: [
       {
         num: '01.',
-        title: 'Fællesstart & Live Synk',
-        body: 'Vælg 5:00, 4:00 eller 3:00 og tryk START NU ved varselssignalet. Kom du lidt sent i gang, så tryk Synk 4:00 eller Synk 1:00 under nedtællingen for at ramme næste flagsignal præcist.',
+        title: 'Fællesstart, Live Synk & AP / Omstart',
+        body: 'Vælg 5:00, 4:00 eller 3:00 og tryk START NU ved varselssignalet. Tryk Synk 4:00 eller Synk 1:00 under nedtællingen for at ramme næste flagsignal præcist, eller tryk AP / Omstart ved udsættelse eller almindelig tilbagekaldelse for straks at stille uret klar igen.',
       },
       {
         num: '02.',
@@ -1198,6 +1201,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     staggeredStartLabel: (clock) => `Start · ${clock}`,
     sync4: 'Sync 4:00',
     sync1: 'Sync 1:00',
+    apRestartBtn: 'AP / Neustart',
     finishAndLog: 'Ziel & Log',
     holdToCancel: 'Zum Abbrechen halten',
 
@@ -1263,8 +1267,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideSteps: [
       {
         num: '01.',
-        title: 'Flottenstart & Live-Sync',
-        body: 'Wähle 5:00, 4:00 oder 3:00 und tippe beim Ankündigungssignal auf JETZT STARTEN. Bist du ein paar Sekunden zu spät, tippe im Countdown auf Sync 4:00 oder Sync 1:00, um exakt auf das nächste Flaggensignal zu springen.',
+        title: 'Flottenstart, Live-Sync & AP / Neustart',
+        body: 'Wähle 5:00, 4:00 oder 3:00 und tippe beim Ankündigungssignal auf JETZT STARTEN. Tippe im Countdown auf Sync 4:00 oder Sync 1:00 für das nächste Flaggensignal – oder auf AP / Neustart bei Startverschiebung oder allgemeinem Rückruf, um sofort wieder startklar zu sein.',
       },
       {
         num: '02.',

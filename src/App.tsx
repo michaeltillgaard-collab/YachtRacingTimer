@@ -11,6 +11,7 @@ import {
   Minimize2,
   Moon,
   RefreshCw,
+  RotateCcw,
   Settings,
   Sun,
 } from 'lucide-react';
@@ -665,6 +666,25 @@ export default function App() {
     setSetupScreen(activeMode === 'fleet' ? 'fleet-setup' : 'clock-setup');
   }, [activeMode, stopAllAudio]);
 
+  const handleApRestart = useCallback(() => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    if (
+      vibrationEnabled &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function'
+    ) {
+      try {
+        navigator.vibrate(45);
+      } catch {
+        // Ignore vibration restrictions
+      }
+    }
+    cancelCountdown();
+  }, [cancelCountdown, vibrationEnabled]);
+
   const navigateTo = useCallback((screen: SetupScreen, direction: 'forward' | 'back') => {
     setNavDirection(direction);
     setSwipeBucket(0);
@@ -1259,6 +1279,19 @@ export default function App() {
                 <span>{t.finishAndLog}</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={handleApRestart}
+              className={`inline-flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border-2 px-4 text-sm font-semibold sm:min-h-[48px] sm:flex-1 sm:text-[0.95rem] ${
+                isDay
+                  ? 'border-[#dc2626]/75 bg-white text-[#dc2626] active:bg-red-50'
+                  : 'border-[#ff5a47]/70 bg-black text-[#ff5a47] active:bg-[#2a0c08]'
+              }`}
+            >
+              <RotateCcw className="h-4 w-4 shrink-0" />
+              <span>{t.apRestartBtn}</span>
+            </button>
 
             <button
               type="button"
