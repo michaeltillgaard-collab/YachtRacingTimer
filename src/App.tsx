@@ -48,6 +48,9 @@ const SettingsModal = lazy(() =>
 const StartGuideView = lazy(() =>
   import('./components/StartGuideView').then((m) => ({ default: m.StartGuideView }))
 );
+const TermsModal = lazy(() =>
+  import('./components/TermsModal').then((m) => ({ default: m.TermsModal }))
+);
 
 type StartMode = 'fleet' | 'clock';
 type SetupScreen = 'choose' | 'fleet-setup' | 'clock-setup' | 'race-log' | 'start-guide';
@@ -294,6 +297,7 @@ export default function App() {
   const [accessStatus, setAccessStatus] = useState<AccessStatus>(() => getInstantAccessStatus());
   const [showEarlyActivation, setShowEarlyActivation] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
 
   const { wind, loading: windLoading, statusError: windError, refreshWind } = useLocalWind();
   const linePing = useStartLinePing(
@@ -1025,6 +1029,7 @@ export default function App() {
                 : undefined
             }
             onOpenAdmin={() => setAdminModalOpen(true)}
+            onOpenTerms={() => setTermsOpen(true)}
             theme={theme}
             onToggleTheme={() => {
               const next: DisplayTheme = isDay ? 'night' : 'day';
@@ -1051,6 +1056,11 @@ export default function App() {
               theme={theme}
               t={t}
             />
+          </Suspense>
+        )}
+        {termsOpen && (
+          <Suspense fallback={null}>
+            <TermsModal open onClose={() => setTermsOpen(false)} theme={theme} lang={lang} />
           </Suspense>
         )}
         <OfflineIndicator t={t} />
@@ -1667,11 +1677,21 @@ export default function App() {
             )}
 
             <footer
-              className={`mt-3 text-center text-[11px] tracking-wide ${
+              className={`mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] tracking-wide ${
                 isDay ? 'text-slate-400' : 'text-neutral-600'
               }`}
             >
-              © 2026 Michael Tillgaard
+              <span>© 2026 Michael Tillgaard</span>
+              <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => setTermsOpen(true)}
+                className={`underline underline-offset-2 transition ${
+                  isDay ? 'hover:text-slate-700' : 'hover:text-neutral-300'
+                }`}
+              >
+                {t.legalFooterLink}
+              </button>
             </footer>
           </section>
         </main>
@@ -2012,6 +2032,7 @@ export default function App() {
             }}
             onDeactivateLicense={handleDeactivateLicense}
             onOpenAdmin={() => setAdminModalOpen(true)}
+            onOpenTerms={() => setTermsOpen(true)}
             t={t}
           />
         </Suspense>
@@ -2029,6 +2050,12 @@ export default function App() {
             theme={theme}
             t={t}
           />
+        </Suspense>
+      )}
+
+      {termsOpen && (
+        <Suspense fallback={null}>
+          <TermsModal open onClose={() => setTermsOpen(false)} theme={theme} lang={lang} />
         </Suspense>
       )}
 

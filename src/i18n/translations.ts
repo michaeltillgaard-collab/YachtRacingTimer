@@ -127,6 +127,10 @@ export interface Translations {
   appGuideRowTitle: string;
   appGuideRowDesc: string;
   openGuideBtn: string;
+  legalRowTitle: string;
+  legalRowDesc: string;
+  openLegalBtn: string;
+  legalFooterLink: string;
   doneBtn: string;
   appGuideSteps: Array<{ num: string; title: string; body: string }>;
 
@@ -429,6 +433,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowTitle: 'App guide',
     appGuideRowDesc: 'Walkthrough of timers, GPS tracking, Race Log & tools.',
     openGuideBtn: 'Open guide',
+    legalRowTitle: 'Terms, Data & Privacy',
+    legalRowDesc: 'Local storage, GPS/weather data, liability & license terms.',
+    openLegalBtn: 'Open',
+    legalFooterLink: 'Terms & Data',
     doneBtn: 'Done',
     appGuideSteps: [
       {
@@ -883,6 +891,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowTitle: 'Brugervejledning',
     appGuideRowDesc: 'Gennemgang af timere, GPS-sporing, Race Log & værktøjer.',
     openGuideBtn: 'Åbn guide',
+    legalRowTitle: 'Vilkår, Data & Ansvar',
+    legalRowDesc: 'Lokal lagring, GPS/vejrdata, ansvarsfraskrivelse & licensvilkår.',
+    openLegalBtn: 'Åbn',
+    legalFooterLink: 'Vilkår & Data',
     doneBtn: 'Færdig',
     appGuideSteps: [
       {
@@ -1337,6 +1349,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowTitle: 'App-Anleitung',
     appGuideRowDesc: 'Überblick über Timer, GPS-Tracking, Regattalog & Tools.',
     openGuideBtn: 'Öffnen',
+    legalRowTitle: 'Bedingungen, Datenschutz & Haftung',
+    legalRowDesc: 'Lokale Daten, GPS/Wetterdaten, Haftungsausschluss & Lizenz.',
+    openLegalBtn: 'Öffnen',
+    legalFooterLink: 'Bedingungen & Daten',
     doneBtn: 'Fertig',
     appGuideSteps: [
       {

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Flag, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Flag, Scale, ShieldCheck, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
 import type { AccessStatus } from '../services/licensingLocal';
@@ -32,6 +32,7 @@ interface SettingsModalProps {
   onEnterLicense: () => void;
   onDeactivateLicense: () => void;
   onOpenAdmin: () => void;
+  onOpenTerms: () => void;
   t: Translations;
 }
 
@@ -67,6 +68,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onEnterLicense,
   onDeactivateLicense,
   onOpenAdmin,
+  onOpenTerms,
   t,
 }) => {
   const [showGuide, setShowGuide] = useState(false);
@@ -509,6 +511,25 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               >
                 <BookOpen className="h-3.5 w-3.5" />
                 {t.openGuideBtn}
+              </button>
+            </div>
+
+            {/* Terms, Data & Privacy */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.legalRowTitle}</div>
+                <div className={`text-xs ${subCls}`}>{t.legalRowDesc}</div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenTerms();
+                }}
+                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+              >
+                <Scale className="h-3.5 w-3.5" />
+                {t.openLegalBtn}
               </button>
             </div>
 

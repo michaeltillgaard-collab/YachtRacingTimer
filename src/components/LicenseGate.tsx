@@ -13,6 +13,7 @@ interface LicenseGateProps {
   onActivated: (license: ActiveLicenseInfo) => void;
   onBackToTrial?: () => void;
   onOpenAdmin: () => void;
+  onOpenTerms: () => void;
   theme: DisplayTheme;
   onToggleTheme: () => void;
   lang: Language;
@@ -31,6 +32,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
   onActivated,
   onBackToTrial,
   onOpenAdmin,
+  onOpenTerms,
   theme,
   onToggleTheme,
   lang,
@@ -287,11 +289,21 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
       </main>
 
       <footer
-        className={`text-center text-[11px] tracking-wide ${
+        className={`flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] tracking-wide ${
           isDay ? 'text-slate-400' : 'text-neutral-600'
         }`}
       >
-        © 2026 Michael Tillgaard
+        <span>© 2026 Michael Tillgaard</span>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          onClick={onOpenTerms}
+          className={`underline underline-offset-2 transition ${
+            isDay ? 'hover:text-slate-700' : 'hover:text-neutral-300'
+          }`}
+        >
+          {t.legalFooterLink}
+        </button>
       </footer>
     </div>
   );
