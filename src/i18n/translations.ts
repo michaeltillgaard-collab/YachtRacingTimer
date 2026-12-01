@@ -131,6 +131,12 @@ export interface Translations {
   legalRowDesc: string;
   openLegalBtn: string;
   legalFooterLink: string;
+  accountRowTitle: string;
+  accountSignedOutDesc: string;
+  accountSignedInVerifiedDesc: (email: string) => string;
+  accountUnverifiedDesc: (email: string) => string;
+  accountManageBtn: string;
+  accountSignInBtn: string;
   doneBtn: string;
   appGuideSteps: Array<{ num: string; title: string; body: string }>;
 
@@ -194,6 +200,10 @@ export interface Translations {
   trackFinishLegend: string;
   trackGpxHint: string;
   trackAttachedNote: (nm: number, maxKn: number | null) => string;
+  syncStatusSyncing: string;
+  syncStatusSynced: string;
+  syncStatusOffline: string;
+  syncStatusLocalOnly: string;
 
   // Start Guide
   sgTitle: string;
@@ -264,6 +274,7 @@ export interface Translations {
   openAdminBtn: string;
   licenseSettingsTitle: string;
   licenseActiveText: (masked: string) => string;
+  accountLicenseActiveText: (email: string) => string;
   licenseTrialText: (days: number) => string;
   frontNoLicenseTrial: (days: number) => string;
   licenseOpenModeText: string;
@@ -271,6 +282,10 @@ export interface Translations {
   deactivateDeviceBtn: string;
   confirmRemoveLicenseText: string;
   confirmRemoveLicenseBtn: string;
+  licenseOrAccountDivider: string;
+  licenseSignInWithAccountBtn: string;
+  licenseManageAccountBtn: string;
+  licenseAccountSignedInNote: (email: string) => string;
   adminModalTitle: string;
   adminModalSubtitle: string;
   adminGoogleDesc: string;
@@ -307,6 +322,63 @@ export interface Translations {
   adminRevokeBtn: string;
   adminRestoreBtn: string;
   adminDeleteBtn: string;
+  adminTabLicenses: string;
+  adminTabUsers: string;
+  adminNoUsers: string;
+  adminUserBadgeApproved: string;
+  adminUserBadgeRequested: string;
+  adminUserBadgeTrial: string;
+  adminApproveUserBtn: string;
+  adminRevokeUserBtn: string;
+
+  // Auth & Account Modal
+  authModalTitle: string;
+  authModalSubtitle: string;
+  authTabSignIn: string;
+  authTabSignUp: string;
+  authGoogleBtn: string;
+  authOrEmailDivider: string;
+  authDisplayNameLabel: string;
+  authDisplayNamePlaceholder: string;
+  authEmailLabel: string;
+  authEmailPlaceholder: string;
+  authPasswordLabel: string;
+  authPasswordPlaceholder: string;
+  authForgotPasswordBtn: string;
+  authResetSentMsg: string;
+  authSignInSubmitBtn: string;
+  authSignUpSubmitBtn: string;
+  authVerifyTitle: string;
+  authVerifyBody: (email: string) => string;
+  authVerifyCheckBtn: string;
+  authVerifyResendBtn: string;
+  authVerifySentBadge: string;
+  authStillUnverifiedErr: string;
+  authSignedInAs: string;
+  authCloudSyncReady: string;
+  authSyncNowBtn: string;
+  authSyncedBadge: string;
+  authSignOutBtn: string;
+  authLicenseStatusApproved: string;
+  authLicenseStatusRequested: string;
+  authLicenseStatusTrial: (days: number) => string;
+  authRequestNoteLabel: string;
+  authRequestNotePlaceholder: string;
+  authRequestLicenseBtn: string;
+  authRequestSentMsg: string;
+  authDeleteAccountBtn: string;
+  authDeleteConfirmText: string;
+  authDeletePasswordPlaceholder: string;
+  authDeleteConfirmBtn: string;
+  authDeletingBtn: string;
+  authErrInvalidEmail: string;
+  authErrInvalidCreds: string;
+  authErrEmailInUse: string;
+  authErrWeakPassword: string;
+  authErrPopupBlocked: string;
+  authErrTooManyRequests: string;
+  authErrRequiresRecentLogin: string;
+  authErrGeneric: string;
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -437,6 +509,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     legalRowDesc: 'Local storage, GPS/weather data, liability & license terms.',
     openLegalBtn: 'Open',
     legalFooterLink: 'Terms & Data',
+    accountRowTitle: 'Account & Cloud Sync',
+    accountSignedOutDesc: 'Sign in with Google or email to sync Race Log & license.',
+    accountSignedInVerifiedDesc: (email) => `Signed in: ${email}`,
+    accountUnverifiedDesc: (email) => `Verify email: ${email}`,
+    accountManageBtn: 'Account',
+    accountSignInBtn: 'Sign in',
     doneBtn: 'Done',
     appGuideSteps: [
       {
@@ -476,8 +554,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Free Trial & License',
-        body: 'New devices start with a 30-day free trial, with remaining days shown on the home screen and in Settings. A license is free — email michaeltillgaard@gmail.com to receive a code (YRT-XXXX-XXXX). Activate anytime via Enter code, or use Remove license (with confirmation) to free a seat.',
+        title: 'Account, Cloud Sync & Free License',
+        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request a free license directly in the app — or email michaeltillgaard@gmail.com for a code (YRT-XXXX-XXXX).',
       },
     ],
 
@@ -552,6 +630,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Export the .gpx file to view your exact sailed route in Google My Maps, Google Earth, Navionics, or Strava.',
     trackAttachedNote: (nm, maxKn) =>
       `GPS track recorded: ${nm.toFixed(2)} nm${maxKn !== null ? ` · max ${maxKn.toFixed(1)} kn` : ''}`,
+    syncStatusSyncing: 'Syncing…',
+    syncStatusSynced: 'Cloud synced',
+    syncStatusOffline: 'Saved offline',
+    syncStatusLocalOnly: 'Local only',
 
     sgTitle: 'Know the signals. Find your focus.',
     sgSubtitle: 'The standard five-minute start, at a glance.',
@@ -716,6 +798,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     openAdminBtn: 'Admin / License Manager',
     licenseSettingsTitle: 'License & Admin',
     licenseActiveText: (masked) => `Active: ${masked}`,
+    accountLicenseActiveText: (email) => `Approved via account (${email})`,
     licenseTrialText: (days) =>
       `Free trial: ${days} ${days === 1 ? 'day' : 'days'} remaining`,
     frontNoLicenseTrial: (days) =>
@@ -726,6 +809,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     confirmRemoveLicenseText:
       'Remove the active license from this device? You will need a code again if your trial has ended.',
     confirmRemoveLicenseBtn: 'Yes, remove',
+    licenseOrAccountDivider: 'or use an account',
+    licenseSignInWithAccountBtn: 'Sign in with Google or Email',
+    licenseManageAccountBtn: 'Manage account / Request license',
+    licenseAccountSignedInNote: (email) => `Signed in as ${email}`,
     adminModalTitle: 'License Administration',
     adminModalSubtitle: 'Firebase-backed license & trial manager',
     adminGoogleDesc:
@@ -766,6 +853,65 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Revoke',
     adminRestoreBtn: 'Restore',
     adminDeleteBtn: 'Delete',
+    adminTabLicenses: 'License Codes',
+    adminTabUsers: 'Users',
+    adminNoUsers: 'No verified user accounts registered yet.',
+    adminUserBadgeApproved: 'Approved',
+    adminUserBadgeRequested: 'Requested',
+    adminUserBadgeTrial: 'Trial',
+    adminApproveUserBtn: 'Approve free license',
+    adminRevokeUserBtn: 'Revoke',
+
+    authModalTitle: 'Account & Sync',
+    authModalSubtitle: 'Sync Race Log & manage your free license',
+    authTabSignIn: 'Sign in',
+    authTabSignUp: 'Create account',
+    authGoogleBtn: 'Continue with Google',
+    authOrEmailDivider: 'or with email & password',
+    authDisplayNameLabel: 'Name / Boat (optional)',
+    authDisplayNamePlaceholder: 'e.g. Jens · J/70 DEN 123',
+    authEmailLabel: 'Email address',
+    authEmailPlaceholder: 'sailor@example.com',
+    authPasswordLabel: 'Password (min. 6 chars)',
+    authPasswordPlaceholder: '••••••••',
+    authForgotPasswordBtn: 'Forgot password?',
+    authResetSentMsg: 'Password reset link sent to your email address.',
+    authSignInSubmitBtn: 'Sign in with Email',
+    authSignUpSubmitBtn: 'Create account',
+    authVerifyTitle: 'Verify your email address',
+    authVerifyBody: (email) =>
+      `We sent a verification link to ${email}. Click the link in your inbox (or spam folder), then tap the button below.`,
+    authVerifyCheckBtn: 'I verified — Refresh',
+    authVerifyResendBtn: 'Resend email',
+    authVerifySentBadge: 'Sent!',
+    authStillUnverifiedErr: 'Email is not verified yet. Open the link in your inbox and try again.',
+    authSignedInAs: 'Signed in as',
+    authCloudSyncReady: 'Race Log & GPS tracks sync automatically when online.',
+    authSyncNowBtn: 'Sync now',
+    authSyncedBadge: 'Synced',
+    authSignOutBtn: 'Sign out',
+    authLicenseStatusApproved: 'Free account license approved',
+    authLicenseStatusRequested: 'Free license requested — awaiting approval',
+    authLicenseStatusTrial: (days) =>
+      `Trial active (${days} ${days === 1 ? 'day' : 'days'} left)`,
+    authRequestNoteLabel: 'Boat / Club note (optional)',
+    authRequestNotePlaceholder: 'e.g. Boat name or sailing club',
+    authRequestLicenseBtn: 'Request free license',
+    authRequestSentMsg: 'License request saved! The admin can now approve your account.',
+    authDeleteAccountBtn: 'Delete account & cloud data',
+    authDeleteConfirmText:
+      'Permanently delete your account and all cloud-synced Race Log entries? Local data on this device remains.',
+    authDeletePasswordPlaceholder: 'Confirm password',
+    authDeleteConfirmBtn: 'Yes, delete account',
+    authDeletingBtn: 'Deleting…',
+    authErrInvalidEmail: 'Please enter a valid email address.',
+    authErrInvalidCreds: 'Incorrect email or password.',
+    authErrEmailInUse: 'An account with this email already exists. Try signing in instead.',
+    authErrWeakPassword: 'Password must be at least 6 characters.',
+    authErrPopupBlocked: 'Sign-in popup was blocked. Allow popups for this site and try again.',
+    authErrTooManyRequests: 'Too many attempts. Please wait a moment and try again.',
+    authErrRequiresRecentLogin: 'For security, enter your password or re-authenticate with Google to delete your account.',
+    authErrGeneric: 'Authentication failed. Please check your connection and try again.',
   },
 
   da: {
@@ -892,9 +1038,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowDesc: 'Gennemgang af timere, GPS-sporing, Race Log & værktøjer.',
     openGuideBtn: 'Åbn guide',
     legalRowTitle: 'Vilkår, Data & Ansvar',
-    legalRowDesc: 'Lokal lagring, GPS/vejrdata, ansvarsfraskrivelse & licensvilkår.',
+    legalRowDesc: 'Lokal lagring, konto, GPS/vejrdata, ansvarsfraskrivelse & licens.',
     openLegalBtn: 'Åbn',
     legalFooterLink: 'Vilkår & Data',
+    accountRowTitle: 'Konto & Cloud-synkronisering',
+    accountSignedOutDesc: 'Log ind med Google eller e-mail for at synkronisere Race Log & licens.',
+    accountSignedInVerifiedDesc: (email) => `Logget ind: ${email}`,
+    accountUnverifiedDesc: (email) => `Bekræft e-mail: ${email}`,
+    accountManageBtn: 'Konto',
+    accountSignInBtn: 'Log ind',
     doneBtn: 'Færdig',
     appGuideSteps: [
       {
@@ -934,8 +1086,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Prøveperiode & Licens',
-        body: 'Nye enheder starter med 30 dages gratis prøveperiode, og de resterende dage vises på forsiden og under Indstillinger. En licens er gratis – send en mail til michaeltillgaard@gmail.com og modtag en licens gratis. Indtast koden (YRT-XXXX-XXXX) via Indtast kode, eller brug Fjern licens (med bekræftelse) for at frigøre en enhed.',
+        title: 'Konto, Cloud-synkronisering & Gratis Licens',
+        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om en gratis licens direkte i appen – eller skriv til michaeltillgaard@gmail.com for en kode (YRT-XXXX-XXXX).',
       },
     ],
 
@@ -1010,6 +1162,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Eksportér .gpx-filen for at se din præcise sejlrute i Google My Maps, Google Earth, Navionics eller Strava.',
     trackAttachedNote: (nm, maxKn) =>
       `GPS-rute optaget: ${nm.toFixed(2)} nm${maxKn !== null ? ` · topfart ${maxKn.toFixed(1)} kn` : ''}`,
+    syncStatusSyncing: 'Synkroniserer…',
+    syncStatusSynced: 'Cloud-synkroniseret',
+    syncStatusOffline: 'Gemt offline',
+    syncStatusLocalOnly: 'Kun lokal',
 
     sgTitle: 'Kend signalerne. Hold fokus.',
     sgSubtitle: 'Den klassiske 5-minutters startprocedure i overblik.',
@@ -1174,6 +1330,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     openAdminBtn: 'Admin / Licensstyring',
     licenseSettingsTitle: 'Licens & Admin',
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    accountLicenseActiveText: (email) => `Godkendt via konto (${email})`,
     licenseTrialText: (days) =>
       `Prøveperiode: ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
     frontNoLicenseTrial: (days) =>
@@ -1184,6 +1341,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     confirmRemoveLicenseText:
       'Vil du fjerne licensen fra denne enhed? Hvis prøveperioden er udløbet, kræves der en ny kode.',
     confirmRemoveLicenseBtn: 'Ja, fjern',
+    licenseOrAccountDivider: 'eller brug en konto',
+    licenseSignInWithAccountBtn: 'Log ind med Google eller e-mail',
+    licenseManageAccountBtn: 'Administrér konto / Anmod om licens',
+    licenseAccountSignedInNote: (email) => `Logget ind som ${email}`,
     adminModalTitle: 'Licensadministration',
     adminModalSubtitle: 'Firebase-licenser & prøveperiode',
     adminGoogleDesc:
@@ -1224,6 +1385,65 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Spær',
     adminRestoreBtn: 'Genaktivér',
     adminDeleteBtn: 'Slet',
+    adminTabLicenses: 'Licenskoder',
+    adminTabUsers: 'Brugere',
+    adminNoUsers: 'Ingen bekræftede brugerkonti registreret endnu.',
+    adminUserBadgeApproved: 'Godkendt',
+    adminUserBadgeRequested: 'Anmodet',
+    adminUserBadgeTrial: 'Prøve',
+    adminApproveUserBtn: 'Godkend gratis licens',
+    adminRevokeUserBtn: 'Tilbagekald',
+
+    authModalTitle: 'Konto & Synkronisering',
+    authModalSubtitle: 'Synkronisér Race Log & administrér gratis licens',
+    authTabSignIn: 'Log ind',
+    authTabSignUp: 'Opret konto',
+    authGoogleBtn: 'Fortsæt med Google',
+    authOrEmailDivider: 'eller med e-mail & adgangskode',
+    authDisplayNameLabel: 'Navn / Båd (valgfri)',
+    authDisplayNamePlaceholder: 'f.eks. Jens · J/70 DEN 123',
+    authEmailLabel: 'E-mailadresse',
+    authEmailPlaceholder: 'sejler@eksempel.dk',
+    authPasswordLabel: 'Adgangskode (min. 6 tegn)',
+    authPasswordPlaceholder: '••••••••',
+    authForgotPasswordBtn: 'Glemt adgangskode?',
+    authResetSentMsg: 'Link til nulstilling af adgangskode er sendt til din e-mail.',
+    authSignInSubmitBtn: 'Log ind med e-mail',
+    authSignUpSubmitBtn: 'Opret konto',
+    authVerifyTitle: 'Bekræft din e-mailadresse',
+    authVerifyBody: (email) =>
+      `Vi har sendt et bekræftelseslink til ${email}. Klik på linket i din indbakke (tjek evt. spam), og tryk på knappen nedenfor.`,
+    authVerifyCheckBtn: 'Jeg har bekræftet — Opdatér',
+    authVerifyResendBtn: 'Send mail igen',
+    authVerifySentBadge: 'Sendt!',
+    authStillUnverifiedErr: 'E-mailen er endnu ikke bekræftet. Åbn linket i din mail og prøv igen.',
+    authSignedInAs: 'Logget ind som',
+    authCloudSyncReady: 'Race Log & GPS-ruter synkroniseres automatisk, når du er online.',
+    authSyncNowBtn: 'Synkronisér nu',
+    authSyncedBadge: 'Synkroniseret',
+    authSignOutBtn: 'Log ud',
+    authLicenseStatusApproved: 'Gratis kontolicens godkendt',
+    authLicenseStatusRequested: 'Gratis licens anmodet — afventer godkendelse',
+    authLicenseStatusTrial: (days) =>
+      `Prøveperiode aktiv (${days} ${days === 1 ? 'dag' : 'dage'} tilbage)`,
+    authRequestNoteLabel: 'Båd / Sejlklub (valgfri)',
+    authRequestNotePlaceholder: 'f.eks. Bådnavn eller sejlklub',
+    authRequestLicenseBtn: 'Anmod om gratis licens',
+    authRequestSentMsg: 'Anmodning sendt! Administratoren kan nu godkende din konto.',
+    authDeleteAccountBtn: 'Slet konto & cloud-data',
+    authDeleteConfirmText:
+      'Vil du slette din konto og alle cloud-synkroniserede Race Log-opslag permanent? Lokale data på denne enhed forbliver.',
+    authDeletePasswordPlaceholder: 'Bekræft adgangskode',
+    authDeleteConfirmBtn: 'Ja, slet konto',
+    authDeletingBtn: 'Sletter…',
+    authErrInvalidEmail: 'Indtast venligst en gyldig e-mailadresse.',
+    authErrInvalidCreds: 'Forkert e-mail eller adgangskode.',
+    authErrEmailInUse: 'Der findes allerede en konto med denne e-mail. Prøv at logge ind i stedet.',
+    authErrWeakPassword: 'Adgangskoden skal være på mindst 6 tegn.',
+    authErrPopupBlocked: 'Login-vinduet blev blokeret. Tillad popups for siden og prøv igen.',
+    authErrTooManyRequests: 'For mange forsøg. Vent et øjeblik og prøv igen.',
+    authErrRequiresRecentLogin: 'Af sikkerhedshensyn skal du indtaste din adgangskode eller logge ind med Google igen for at slette kontoen.',
+    authErrGeneric: 'Login mislykkedes. Tjek forbindelsen og prøv igen.',
   },
 
   de: {
@@ -1350,9 +1570,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowDesc: 'Überblick über Timer, GPS-Tracking, Regattalog & Tools.',
     openGuideBtn: 'Öffnen',
     legalRowTitle: 'Bedingungen, Datenschutz & Haftung',
-    legalRowDesc: 'Lokale Daten, GPS/Wetterdaten, Haftungsausschluss & Lizenz.',
+    legalRowDesc: 'Lokale Daten, Konto, GPS/Wetterdaten, Haftung & Lizenz.',
     openLegalBtn: 'Öffnen',
     legalFooterLink: 'Bedingungen & Daten',
+    accountRowTitle: 'Konto & Cloud-Sync',
+    accountSignedOutDesc: 'Mit Google oder E-Mail anmelden für Log-Sync & Lizenz.',
+    accountSignedInVerifiedDesc: (email) => `Angemeldet: ${email}`,
+    accountUnverifiedDesc: (email) => `E-Mail bestätigen: ${email}`,
+    accountManageBtn: 'Konto',
+    accountSignInBtn: 'Anmelden',
     doneBtn: 'Fertig',
     appGuideSteps: [
       {
@@ -1392,8 +1618,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Testphase & Lizenz',
-        body: 'Neue Geräte starten mit einer 30-tägigen Testphase; die verbleibenden Tage werden auf der Startseite und in den Einstellungen angezeigt. Eine Lizenz ist kostenlos – sende eine E-Mail an michaeltillgaard@gmail.com für einen Code (YRT-XXXX-XXXX). Aktiviere ihn über Code eingeben oder nutze Lizenz entfernen (mit Bestätigung).',
+        title: 'Konto, Cloud-Sync & Kostenlose Lizenz',
+        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt eine kostenlose Lizenz anzufordern — oder schreibe an michaeltillgaard@gmail.com für einen Code (YRT-XXXX-XXXX).',
       },
     ],
 
@@ -1468,6 +1694,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       'Exportiere die .gpx-Datei, um deine gesegelte Route in Google My Maps, Google Earth, Navionics oder Strava anzusehen.',
     trackAttachedNote: (nm, maxKn) =>
       `GPS-Track erfasst: ${nm.toFixed(2)} nm${maxKn !== null ? ` · Max ${maxKn.toFixed(1)} kn` : ''}`,
+    syncStatusSyncing: 'Synchronisiert…',
+    syncStatusSynced: 'Cloud synchronisiert',
+    syncStatusOffline: 'Offline gespeichert',
+    syncStatusLocalOnly: 'Nur lokal',
 
     sgTitle: 'Signale kennen. Fokus behalten.',
     sgSubtitle: 'Die klassische 5-Minuten-Startsequenz auf einen Blick.',
@@ -1632,6 +1862,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     openAdminBtn: 'Admin / Lizenzverwaltung',
     licenseSettingsTitle: 'Lizenz & Admin',
     licenseActiveText: (masked) => `Aktiv: ${masked}`,
+    accountLicenseActiveText: (email) => `Über Konto freigeschaltet (${email})`,
     licenseTrialText: (days) =>
       `Testphase: noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
     frontNoLicenseTrial: (days) =>
@@ -1642,6 +1873,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     confirmRemoveLicenseText:
       'Lizenz von diesem Gerät entfernen? Falls die Testphase abgelaufen ist, wird wieder ein Code benötigt.',
     confirmRemoveLicenseBtn: 'Ja, entfernen',
+    licenseOrAccountDivider: 'oder mit Konto',
+    licenseSignInWithAccountBtn: 'Mit Google oder E-Mail anmelden',
+    licenseManageAccountBtn: 'Konto verwalten / Lizenz anfordern',
+    licenseAccountSignedInNote: (email) => `Angemeldet als ${email}`,
     adminModalTitle: 'Lizenzverwaltung',
     adminModalSubtitle: 'Firebase-Lizenz- & Testphasen-Verwaltung',
     adminGoogleDesc:
@@ -1682,6 +1917,65 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminRevokeBtn: 'Sperren',
     adminRestoreBtn: 'Freigeben',
     adminDeleteBtn: 'Löschen',
+    adminTabLicenses: 'Lizenzcodes',
+    adminTabUsers: 'Nutzer',
+    adminNoUsers: 'Noch keine bestätigten Nutzerkonten registriert.',
+    adminUserBadgeApproved: 'Freigegeben',
+    adminUserBadgeRequested: 'Angefragt',
+    adminUserBadgeTrial: 'Test',
+    adminApproveUserBtn: 'Kostenlose Lizenz freigeben',
+    adminRevokeUserBtn: 'Entziehen',
+
+    authModalTitle: 'Konto & Synchronisierung',
+    authModalSubtitle: 'Regattalog synchronisieren & Lizenz verwalten',
+    authTabSignIn: 'Anmelden',
+    authTabSignUp: 'Konto erstellen',
+    authGoogleBtn: 'Mit Google fortfahren',
+    authOrEmailDivider: 'oder mit E-Mail & Passwort',
+    authDisplayNameLabel: 'Name / Boot (optional)',
+    authDisplayNamePlaceholder: 'z. B. Jens · J/70 GER 123',
+    authEmailLabel: 'E-Mail-Adresse',
+    authEmailPlaceholder: 'segler@beispiel.de',
+    authPasswordLabel: 'Passwort (mind. 6 Zeichen)',
+    authPasswordPlaceholder: '••••••••',
+    authForgotPasswordBtn: 'Passwort vergessen?',
+    authResetSentMsg: 'Link zum Zurücksetzen des Passworts wurde per E-Mail gesendet.',
+    authSignInSubmitBtn: 'Mit E-Mail anmelden',
+    authSignUpSubmitBtn: 'Konto erstellen',
+    authVerifyTitle: 'E-Mail-Adresse bestätigen',
+    authVerifyBody: (email) =>
+      `Wir haben einen Bestätigungslink an ${email} gesendet. Klicke auf den Link im Postfach (oder Spam-Ordner) und tippe dann unten.`,
+    authVerifyCheckBtn: 'Bestätigt — Aktualisieren',
+    authVerifyResendBtn: 'E-Mail erneut senden',
+    authVerifySentBadge: 'Gesendet!',
+    authStillUnverifiedErr: 'E-Mail noch nicht bestätigt. Öffne den Link in deinem Postfach und versuche es erneut.',
+    authSignedInAs: 'Angemeldet als',
+    authCloudSyncReady: 'Regattalog & GPS-Tracks werden online automatisch synchronisiert.',
+    authSyncNowBtn: 'Jetzt syncen',
+    authSyncedBadge: 'Synchronisiert',
+    authSignOutBtn: 'Abmelden',
+    authLicenseStatusApproved: 'Kostenlose Kontolizenz freigegeben',
+    authLicenseStatusRequested: 'Kostenlose Lizenz angefragt — wartet auf Freigabe',
+    authLicenseStatusTrial: (days) =>
+      `Testphase aktiv (noch ${days} ${days === 1 ? 'Tag' : 'Tage'})`,
+    authRequestNoteLabel: 'Boot / Verein (optional)',
+    authRequestNotePlaceholder: 'z. B. Bootsname oder Segelclub',
+    authRequestLicenseBtn: 'Kostenlose Lizenz anfordern',
+    authRequestSentMsg: 'Anfrage gespeichert! Der Administrator kann dein Konto nun freischalten.',
+    authDeleteAccountBtn: 'Konto & Cloud-Daten löschen',
+    authDeleteConfirmText:
+      'Konto und alle in der Cloud gespeicherten Regattalog-Einträge dauerhaft löschen? Lokale Daten auf diesem Gerät bleiben erhalten.',
+    authDeletePasswordPlaceholder: 'Passwort bestätigen',
+    authDeleteConfirmBtn: 'Ja, Konto löschen',
+    authDeletingBtn: 'Wird gelöscht…',
+    authErrInvalidEmail: 'Bitte gib eine gültige E-Mail-Adresse ein.',
+    authErrInvalidCreds: 'Ungültige E-Mail oder falsches Passwort.',
+    authErrEmailInUse: 'Mit dieser E-Mail existiert bereits ein Konto. Bitte melde dich an.',
+    authErrWeakPassword: 'Das Passwort muss mindestens 6 Zeichen lang sein.',
+    authErrPopupBlocked: 'Anmeldefenster wurde blockiert. Bitte Popups erlauben und erneut versuchen.',
+    authErrTooManyRequests: 'Zu viele Versuche. Bitte kurz warten und erneut versuchen.',
+    authErrRequiresRecentLogin: 'Bitte gib aus Sicherheitsgründen dein Passwort ein oder melde dich erneut mit Google an.',
+    authErrGeneric: 'Anmeldung fehlgeschlagen. Verbindung prüfen und erneut versuchen.',
   },
 };
 

@@ -183,6 +183,178 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Authenticated sailor account storing verified email, account-linked trial start timestamp, license request state, and admin-controlled license approval.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email address of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional sailor or boat display name."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Optional boat/club note sent with a free license request."
+        },
+        "trialStartedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Immutable server timestamp when the account first started its trial."
+        },
+        "licenseApproved": {
+          "type": "boolean",
+          "description": "Whether an admin has approved full free license access for this verified account."
+        },
+        "licenseRequested": {
+          "type": "boolean",
+          "description": "Whether the user has requested free license approval."
+        },
+        "licenseRequestedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp of the latest free license request (or null)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of account creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last account update."
+        }
+      },
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "note",
+        "trialStartedAt",
+        "licenseApproved",
+        "licenseRequested",
+        "licenseRequestedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedRaceEntry": {
+      "title": "SyncedRaceEntry",
+      "description": "User-owned Race Log entry including optional sailed GPS track data synced across devices.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique race entry identifier matching document ID."
+        },
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "raceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Name of the regatta or race."
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Race date in YYYY-MM-DD format."
+        },
+        "startTime": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional start clock time."
+        },
+        "elapsedTime": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Optional elapsed race time."
+        },
+        "startMode": {
+          "type": "string",
+          "enum": ["fleet", "clock"],
+          "description": "Start mode used for the race."
+        },
+        "boatClass": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional boat name or class."
+        },
+        "windSummary": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Recorded wind conditions summary."
+        },
+        "result": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Race placement or result."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Course and tactical notes."
+        },
+        "track": {
+          "type": "object",
+          "description": "Optional sailed GPS track object (up to 2400 points) or null."
+        },
+        "clientCreatedAt": {
+          "type": "integer",
+          "description": "Client creation epoch milliseconds for offline ordering."
+        },
+        "clientUpdatedAt": {
+          "type": "integer",
+          "description": "Client update epoch milliseconds for offline merge resolution."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerUid",
+        "raceName",
+        "date",
+        "startTime",
+        "elapsedTime",
+        "startMode",
+        "boatClass",
+        "windSummary",
+        "result",
+        "notes",
+        "track",
+        "clientCreatedAt",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -201,6 +373,14 @@
     "/licenses/{codeHash}": {
       "schema": { "$ref": "#/entities/LicenseRedemption" },
       "description": "Hashed license redemption records keyed by 64-char SHA-256 hex digest."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserAccount" },
+      "description": "Verified sailor accounts with account-linked trial start and admin license approval."
+    },
+    "/users/{userId}/races/{raceId}": {
+      "schema": { "$ref": "#/entities/SyncedRaceEntry" },
+      "description": "Owner-only synced Race Log entries and optional GPS race tracks."
     }
   }
 }

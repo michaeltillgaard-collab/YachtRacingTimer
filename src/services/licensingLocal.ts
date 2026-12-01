@@ -2,6 +2,7 @@ export const ADMIN_PRIMARY_EMAIL = 'michaeltillgaard@gmail.com';
 const TRIAL_START_KEY = 'racetimer.trialStartMs';
 const LICENSE_RECEIPT_KEY = 'racetimer.licenseReceipt';
 const POLICY_CACHE_KEY = 'racetimer.licensingPolicy';
+const ACCOUNT_CACHE_KEY = 'racetimer.accountCache';
 
 export interface ActiveLicenseInfo {
   codeHash: string;
@@ -9,6 +10,17 @@ export interface ActiveLicenseInfo {
   label: string;
   activationVersion: number;
   expiresAtMs: number | null;
+}
+
+export interface CachedAccountInfo {
+  uid: string;
+  email: string;
+  emailVerified: boolean;
+  displayName: string;
+  note: string;
+  licenseApproved: boolean;
+  licenseRequested: boolean;
+  trialStartedAtMs: number | null;
 }
 
 export interface LicensingPolicy {
@@ -25,6 +37,7 @@ export interface AccessStatus {
   trialDaysRemaining: number;
   trialEndsAtMs: number;
   license: ActiveLicenseInfo | null;
+  account: CachedAccountInfo | null;
 }
 
 export interface AdminLicenseItem {
@@ -39,6 +52,18 @@ export interface AdminLicenseItem {
   revoked: boolean;
   createdAtMs: number;
   expiresAtMs: number | null;
+}
+
+export interface AdminUserAccount {
+  uid: string;
+  email: string;
+  displayName: string;
+  note: string;
+  licenseApproved: boolean;
+  licenseRequested: boolean;
+  licenseRequestedAtMs: number | null;
+  trialStartedAtMs: number;
+  createdAtMs: number;
 }
 
 export type LicenseActivationErrorCode =
@@ -118,6 +143,44 @@ export function saveLocalReceipt(receipt: ActiveLicenseInfo | null): void {
   }
 }
 
+export function loadCachedAccount(): CachedAccountInfo | null {
+  try {
+    const raw = localStorage.getItem(ACCOUNT_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<CachedAccountInfo>;
+    if (typeof parsed.uid === 'string' && typeof parsed.email === 'string') {
+      return {
+        uid: parsed.uid,
+        email: parsed.email,
+        emailVerified: parsed.emailVerified === true,
+        displayName: typeof parsed.displayName === 'string' ? parsed.displayName : '',
+        note: typeof parsed.note === 'string' ? parsed.note : '',
+        licenseApproved: parsed.licenseApproved === true,
+        licenseRequested: parsed.licenseRequested === true,
+        trialStartedAtMs:
+          typeof parsed.trialStartedAtMs === 'number' && Number.isFinite(parsed.trialStartedAtMs)
+            ? parsed.trialStartedAtMs
+            : null,
+      };
+    }
+  } catch {
+    // Ignore malformed cache
+  }
+  return null;
+}
+
+export function saveCachedAccount(account: CachedAccountInfo | null): void {
+  try {
+    if (!account) {
+      localStorage.removeItem(ACCOUNT_CACHE_KEY);
+    } else {
+      localStorage.setItem(ACCOUNT_CACHE_KEY, JSON.stringify(account));
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function loadCachedPolicy(): LicensingPolicy {
   try {
     const raw = localStorage.getItem(POLICY_CACHE_KEY);
@@ -172,13 +235,20 @@ export function resetLocalTrial(): void {
 export function computeAccessStatus(
   trialStartMs: number,
   policy: LicensingPolicy,
-  receipt: ActiveLicenseInfo | null
+  receipt: ActiveLicenseInfo | null,
+  account: CachedAccountInfo | null = null
 ): AccessStatus {
-  const trialEndsAtMs = trialStartMs + policy.trialDays * 86_400_000;
+  const effectiveTrialStart =
+    account?.trialStartedAtMs && account.trialStartedAtMs > 0
+      ? Math.min(trialStartMs, account.trialStartedAtMs)
+      : trialStartMs;
+  const trialEndsAtMs = effectiveTrialStart + policy.trialDays * 86_400_000;
   const msRemaining = Math.max(0, trialEndsAtMs - Date.now());
   const trialDaysRemaining = Math.ceil(msRemaining / 86_400_000);
 
-  if (receipt) {
+  const accountLicensed = Boolean(account && account.emailVerified && account.licenseApproved);
+
+  if (receipt || accountLicensed) {
     return {
       mode: 'licensed',
       licensingEnabled: policy.licensingEnabled,
@@ -186,6 +256,7 @@ export function computeAccessStatus(
       trialDaysRemaining,
       trialEndsAtMs,
       license: receipt,
+      account,
     };
   }
 
@@ -197,6 +268,7 @@ export function computeAccessStatus(
       trialDaysRemaining,
       trialEndsAtMs,
       license: null,
+      account,
     };
   }
 
@@ -208,6 +280,7 @@ export function computeAccessStatus(
       trialDaysRemaining,
       trialEndsAtMs,
       license: null,
+      account,
     };
   }
 
@@ -218,6 +291,7 @@ export function computeAccessStatus(
     trialDaysRemaining: 0,
     trialEndsAtMs,
     license: null,
+    account,
   };
 }
 
@@ -228,10 +302,11 @@ export function computeAccessStatus(
 export function getInstantAccessStatus(): AccessStatus {
   const trialStartMs = getOrCreateTrialStartMs();
   const policy = loadCachedPolicy();
+  const account = loadCachedAccount();
   let receipt = loadLocalReceipt();
   if (receipt && receipt.expiresAtMs !== null && receipt.expiresAtMs <= Date.now()) {
     saveLocalReceipt(null);
     receipt = null;
   }
-  return computeAccessStatus(trialStartMs, policy, receipt);
+  return computeAccessStatus(trialStartMs, policy, receipt, account);
 }

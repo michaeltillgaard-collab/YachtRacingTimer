@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'rea
 import {
   AlertTriangle,
   Check,
+  Cloud,
   Download,
   Navigation,
   Pencil,
@@ -32,6 +33,7 @@ export interface RaceLogEntry {
   notes: string;
   track?: RaceTrackData;
   createdAt: number;
+  updatedAt?: number;
 }
 
 export interface RaceLogDraft {
@@ -42,10 +44,13 @@ export interface RaceLogDraft {
   track?: RaceTrackData;
 }
 
+export type RaceSyncStatus = 'local' | 'syncing' | 'synced' | 'offline';
+
 interface RaceLogViewProps {
   entries: RaceLogEntry[];
   onSaveEntry: (entry: RaceLogEntry) => void;
   onDeleteEntry: (id: string) => void;
+  syncStatus?: RaceSyncStatus;
   currentWind: WindReading | null;
   windUnit: WindUnit;
   defaultStartMode: 'fleet' | 'clock';
@@ -69,6 +74,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   entries,
   onSaveEntry,
   onDeleteEntry,
+  syncStatus = 'local',
   currentWind,
   windUnit,
   defaultStartMode,
@@ -187,8 +193,9 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       ? entries.find((item) => item.id === editingId)?.track
       : undefined;
 
+    const now = Date.now();
     const entry: RaceLogEntry = {
-      id: editingId || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      id: editingId || `${now}-${Math.random().toString(36).slice(2, 7)}`,
       raceName: trimmedName,
       date: date || todayISO(),
       startTime: startTime.trim(),
@@ -200,8 +207,9 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       notes: notes.trim(),
       track: trackData ?? existingTrack,
       createdAt: editingId
-        ? entries.find((item) => item.id === editingId)?.createdAt ?? Date.now()
-        : Date.now(),
+        ? entries.find((item) => item.id === editingId)?.createdAt ?? now
+        : now,
+      updatedAt: now,
     };
 
     onSaveEntry(entry);
@@ -323,7 +331,33 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
         {/* Header row */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
           <div>
-            <h1 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">{t.raceLogTitle}</h1>
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="m-0 text-xl font-bold tracking-tight sm:text-2xl">{t.raceLogTitle}</h1>
+              {syncStatus !== 'local' && (
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold ${
+                    syncStatus === 'synced'
+                      ? isDay
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                        : 'border-[#22c55e]/35 bg-[#22c55e]/10 text-[#22c55e]'
+                      : syncStatus === 'syncing'
+                      ? isDay
+                        ? 'border-amber-200 bg-amber-50 text-amber-800'
+                        : 'border-amber-500/35 bg-amber-500/10 text-amber-300'
+                      : isDay
+                      ? 'border-slate-200 bg-slate-100 text-slate-600'
+                      : 'border-neutral-700 bg-neutral-900 text-neutral-400'
+                  }`}
+                >
+                  <Cloud className="h-3 w-3" />
+                  {syncStatus === 'synced'
+                    ? t.syncStatusSynced
+                    : syncStatus === 'syncing'
+                    ? t.syncStatusSyncing
+                    : t.syncStatusOffline}
+                </span>
+              )}
+            </div>
             <p className={`m-0 mt-0.5 text-xs ${mutedCls}`}>
               {entries.length === 0
                 ? t.raceLogSubtitleEmpty

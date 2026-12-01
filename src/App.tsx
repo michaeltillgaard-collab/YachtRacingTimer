@@ -15,11 +15,12 @@ import {
   RotateCcw,
   Settings,
   Sun,
+  UserCheck,
 } from 'lucide-react';
 import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
-import type { RaceLogDraft, RaceLogEntry } from './components/RaceLogView';
+import type { RaceLogDraft, RaceLogEntry, RaceSyncStatus } from './components/RaceLogView';
 import type { DisplayTheme } from './components/SettingsModal';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
@@ -35,6 +36,9 @@ import {
 
 const AdminLicenseModal = lazy(() =>
   import('./components/AdminLicenseModal').then((m) => ({ default: m.AdminLicenseModal }))
+);
+const AuthModal = lazy(() =>
+  import('./components/AuthModal').then((m) => ({ default: m.AuthModal }))
 );
 const LicenseGate = lazy(() =>
   import('./components/LicenseGate').then((m) => ({ default: m.LicenseGate }))
@@ -254,25 +258,12 @@ export default function App() {
       return [];
     }
   });
+  const raceLogEntriesRef = useRef<RaceLogEntry[]>(raceLogEntries);
+  raceLogEntriesRef.current = raceLogEntries;
 
-  const handleSaveRaceLogEntry = useCallback((entry: RaceLogEntry) => {
-    setRaceLogEntries((prev) => {
-      const exists = prev.some((item) => item.id === entry.id);
-      const next = exists
-        ? prev.map((item) => (item.id === entry.id ? entry : item))
-        : [entry, ...prev];
-      saveStorage(STORE.raceLog, JSON.stringify(next));
-      return next;
-    });
-  }, []);
-
-  const handleDeleteRaceLogEntry = useCallback((id: string) => {
-    setRaceLogEntries((prev) => {
-      const next = prev.filter((item) => item.id !== id);
-      saveStorage(STORE.raceLog, JSON.stringify(next));
-      return next;
-    });
-  }, []);
+  const [syncStatus, setSyncStatus] = useState<RaceSyncStatus>(() =>
+    getInstantAccessStatus().account?.emailVerified ? 'offline' : 'local'
+  );
 
   const [target, setTarget] = useState<number | null>(() => {
     const storedTarget = Number(loadStorage(STORE.target));
@@ -296,6 +287,7 @@ export default function App() {
 
   const [accessStatus, setAccessStatus] = useState<AccessStatus>(() => getInstantAccessStatus());
   const [showEarlyActivation, setShowEarlyActivation] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
 
@@ -353,8 +345,54 @@ export default function App() {
     }
   }, [isDay, lang]);
 
+  const syncCloudNow = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      if (getInstantAccessStatus().account?.emailVerified) {
+        setSyncStatus('offline');
+      }
+      return;
+    }
+    try {
+      const {
+        ensureAndFetchUserAccount,
+        getCurrentAuthUser,
+        syncRaceLogsWithCloud,
+      } = await import('./services/userAccount');
+      const currentUser = getCurrentAuthUser();
+      if (!currentUser) {
+        setSyncStatus('local');
+        return;
+      }
+      const info = await ensureAndFetchUserAccount(currentUser);
+      if (!info.emailVerified) {
+        setSyncStatus('local');
+        return;
+      }
+      setSyncStatus('syncing');
+      const merged = await syncRaceLogsWithCloud(currentUser.uid, raceLogEntriesRef.current);
+      setRaceLogEntries(merged);
+      saveStorage(STORE.raceLog, JSON.stringify(merged));
+      setSyncStatus('synced');
+    } catch {
+      if (getInstantAccessStatus().account?.emailVerified) {
+        setSyncStatus('offline');
+      }
+    }
+  }, []);
+
   const refreshLicenseStatus = useCallback(async () => {
     try {
+      const cachedAcc = getInstantAccessStatus().account;
+      if (cachedAcc && typeof navigator !== 'undefined' && navigator.onLine !== false) {
+        const {
+          ensureAndFetchUserAccount,
+          getCurrentAuthUser,
+        } = await import('./services/userAccount');
+        const cur = getCurrentAuthUser();
+        if (cur) {
+          await ensureAndFetchUserAccount(cur);
+        }
+      }
       const { resolveAccessStatus } = await import('./services/licensing');
       const status = await resolveAccessStatus();
       setAccessStatus(status);
@@ -366,15 +404,100 @@ export default function App() {
     }
   }, []);
 
+  const handleAuthUpdated = useCallback(async () => {
+    setAccessStatus(getInstantAccessStatus());
+    await refreshLicenseStatus();
+    await syncCloudNow();
+  }, [refreshLicenseStatus, syncCloudNow]);
+
+  const handleSaveRaceLogEntry = useCallback((entry: RaceLogEntry) => {
+    setRaceLogEntries((prev) => {
+      const exists = prev.some((item) => item.id === entry.id);
+      const next = exists
+        ? prev.map((item) => (item.id === entry.id ? entry : item))
+        : [entry, ...prev];
+      saveStorage(STORE.raceLog, JSON.stringify(next));
+      return next;
+    });
+
+    const cachedAcc = getInstantAccessStatus().account;
+    if (cachedAcc?.emailVerified) {
+      setSyncStatus(
+        typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'syncing'
+      );
+      void import('./services/userAccount')
+        .then(({ getCurrentAuthUser, upsertCloudRaceEntry }) => {
+          const cur = getCurrentAuthUser();
+          if (!cur || !cur.emailVerified) return;
+          return upsertCloudRaceEntry(cur.uid, entry).then(() => setSyncStatus('synced'));
+        })
+        .catch(() => setSyncStatus('offline'));
+    }
+  }, []);
+
+  const handleDeleteRaceLogEntry = useCallback((id: string) => {
+    setRaceLogEntries((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      saveStorage(STORE.raceLog, JSON.stringify(next));
+      return next;
+    });
+
+    const cachedAcc = getInstantAccessStatus().account;
+    if (cachedAcc?.emailVerified) {
+      setSyncStatus(
+        typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'syncing'
+      );
+      void import('./services/userAccount')
+        .then(({ deleteCloudRaceEntry, getCurrentAuthUser }) => {
+          const cur = getCurrentAuthUser();
+          if (!cur || !cur.emailVerified) return;
+          return deleteCloudRaceEntry(cur.uid, id).then(() => setSyncStatus('synced'));
+        })
+        .catch(() => setSyncStatus('offline'));
+    }
+  }, []);
+
   useEffect(() => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       return;
     }
+    let unsubAuth: (() => void) | undefined;
     const timer = window.setTimeout(() => {
       void refreshLicenseStatus();
+      if (getInstantAccessStatus().account) {
+        void import('./services/userAccount').then(
+          ({ ensureAndFetchUserAccount, subscribeUserAuth }) => {
+            unsubAuth = subscribeUserAuth(async (u) => {
+              if (!u) {
+                setAccessStatus(getInstantAccessStatus());
+                setSyncStatus('local');
+                return;
+              }
+              try {
+                await ensureAndFetchUserAccount(u);
+                await refreshLicenseStatus();
+                await syncCloudNow();
+              } catch {
+                // Keep offline cache on error
+              }
+            });
+          }
+        );
+      }
     }, 600);
-    return () => window.clearTimeout(timer);
-  }, [refreshLicenseStatus]);
+
+    const onOnline = () => {
+      void refreshLicenseStatus();
+      void syncCloudNow();
+    };
+    window.addEventListener('online', onOnline);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('online', onOnline);
+      unsubAuth?.();
+    };
+  }, [refreshLicenseStatus, syncCloudNow]);
 
   const handleDeactivateLicense = useCallback(() => {
     clearLocalLicense();
@@ -1018,6 +1141,7 @@ export default function App() {
         >
           <LicenseGate
             trialExpired={accessStatus.mode === 'locked'}
+            account={accessStatus.account}
             onActivated={() => {
               setShowEarlyActivation(false);
               setAccessStatus(getInstantAccessStatus());
@@ -1028,6 +1152,7 @@ export default function App() {
                 ? () => setShowEarlyActivation(false)
                 : undefined
             }
+            onOpenAuth={() => setAuthModalOpen(true)}
             onOpenAdmin={() => setAdminModalOpen(true)}
             onOpenTerms={() => setTermsOpen(true)}
             theme={theme}
@@ -1044,6 +1169,19 @@ export default function App() {
             t={t}
           />
         </Suspense>
+        {authModalOpen && (
+          <Suspense fallback={null}>
+            <AuthModal
+              open
+              onClose={() => setAuthModalOpen(false)}
+              onAuthUpdated={handleAuthUpdated}
+              onSyncNow={syncCloudNow}
+              accessStatus={accessStatus}
+              theme={theme}
+              t={t}
+            />
+          </Suspense>
+        )}
         {adminModalOpen && (
           <Suspense fallback={null}>
             <AdminLicenseModal
@@ -1200,6 +1338,29 @@ export default function App() {
                 <Minimize2 className="h-4 w-4" />
               ) : (
                 <Maximize2 className="h-4 w-4" />
+              )}
+            </button>
+          )}
+
+          {target === null && (
+            <button
+              type="button"
+              onClick={() => setAuthModalOpen(true)}
+              aria-label={t.accountRowTitle}
+              title={accessStatus.account ? accessStatus.account.email : t.accountSignInBtn}
+              className={`relative inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg border px-2 transition ${
+                authModalOpen
+                  ? 'border-[#18ff4d] bg-[#18ff4d]/15 text-[#18ff4d]'
+                  : iconBtnCls
+              }`}
+            >
+              <UserCheck
+                className={`h-4 w-4 ${
+                  accessStatus.account?.emailVerified ? 'text-[#22c55e]' : ''
+                }`}
+              />
+              {accessStatus.account && !accessStatus.account.emailVerified && (
+                <span className="absolute top-1 right-1 h-1.5 w-1.5 rounded-full bg-amber-400" />
               )}
             </button>
           )}
@@ -1701,6 +1862,7 @@ export default function App() {
             entries={raceLogEntries}
             onSaveEntry={handleSaveRaceLogEntry}
             onDeleteEntry={handleDeleteRaceLogEntry}
+            syncStatus={syncStatus}
             currentWind={wind}
             windUnit={windUnit}
             defaultStartMode={activeMode}
@@ -2031,8 +2193,23 @@ export default function App() {
               setShowEarlyActivation(true);
             }}
             onDeactivateLicense={handleDeactivateLicense}
+            onOpenAccount={() => setAuthModalOpen(true)}
             onOpenAdmin={() => setAdminModalOpen(true)}
             onOpenTerms={() => setTermsOpen(true)}
+            t={t}
+          />
+        </Suspense>
+      )}
+
+      {authModalOpen && (
+        <Suspense fallback={null}>
+          <AuthModal
+            open
+            onClose={() => setAuthModalOpen(false)}
+            onAuthUpdated={handleAuthUpdated}
+            onSyncNow={syncCloudNow}
+            accessStatus={accessStatus}
+            theme={theme}
             t={t}
           />
         </Suspense>

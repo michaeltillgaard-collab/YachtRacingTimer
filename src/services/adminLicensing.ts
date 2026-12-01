@@ -9,6 +9,7 @@ import {
   serverTimestamp,
   setDoc,
   Timestamp,
+  updateDoc,
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
@@ -16,9 +17,12 @@ import { auth, googleProvider } from '../firebaseAuth';
 import { fetchLicensingPolicy } from './licensing';
 import {
   ADMIN_PRIMARY_EMAIL,
+  loadCachedAccount,
+  saveCachedAccount,
   saveCachedPolicy,
   sha256Hex,
   type AdminLicenseItem,
+  type AdminUserAccount,
   type LicensingPolicy,
 } from './licensingLocal';
 
@@ -257,5 +261,48 @@ export async function deleteFirebaseLicense(item: AdminLicenseItem): Promise<voi
     await batch.commit();
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `adminLicenses/${item.id}`, auth.currentUser);
+  }
+}
+
+export async function fetchAdminUsers(): Promise<AdminUserAccount[]> {
+  const path = 'users';
+  let snap;
+  try {
+    snap = await getDocs(query(collection(db, path), orderBy('createdAt', 'desc')));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path, auth.currentUser);
+  }
+
+  return snap.docs.map((d) => {
+    const data = d.data();
+    return {
+      uid: typeof data.uid === 'string' ? data.uid : d.id,
+      email: typeof data.email === 'string' ? data.email : '',
+      displayName: typeof data.displayName === 'string' ? data.displayName : '',
+      note: typeof data.note === 'string' ? data.note : '',
+      licenseApproved: data.licenseApproved === true,
+      licenseRequested: data.licenseRequested === true,
+      licenseRequestedAtMs:
+        data.licenseRequestedAt instanceof Timestamp ? data.licenseRequestedAt.toMillis() : null,
+      trialStartedAtMs:
+        data.trialStartedAt instanceof Timestamp ? data.trialStartedAt.toMillis() : Date.now(),
+      createdAtMs: data.createdAt instanceof Timestamp ? data.createdAt.toMillis() : Date.now(),
+    };
+  });
+}
+
+export async function setUserLicenseApproval(uid: string, approved: boolean): Promise<void> {
+  const path = `users/${uid}`;
+  try {
+    await updateDoc(doc(db, 'users', uid), {
+      licenseApproved: approved,
+      updatedAt: serverTimestamp(),
+    });
+    const cached = loadCachedAccount();
+    if (cached && cached.uid === uid) {
+      saveCachedAccount({ ...cached, licenseApproved: approved });
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path, auth.currentUser);
   }
 }

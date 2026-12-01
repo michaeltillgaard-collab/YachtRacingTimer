@@ -156,6 +156,134 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidUserAccount(data) {
+      return data.keys().hasAll([
+          'uid',
+          'email',
+          'displayName',
+          'note',
+          'trialStartedAt',
+          'licenseApproved',
+          'licenseRequested',
+          'licenseRequestedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'email',
+          'displayName',
+          'note',
+          'trialStartedAt',
+          'licenseApproved',
+          'licenseRequested',
+          'licenseRequestedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 200
+        && data.displayName is string
+        && data.displayName.size() <= 80
+        && data.note is string
+        && data.note.size() <= 160
+        && data.trialStartedAt is timestamp
+        && data.licenseApproved is bool
+        && data.licenseRequested is bool
+        && (data.licenseRequestedAt == null || data.licenseRequestedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRaceTrack(track) {
+      return track == null || (
+        track is map
+        && track.keys().hasAll(['startedAt', 'endedAt', 'distanceNm', 'maxSpeedKn', 'avgSpeedKn', 'points'])
+        && track.keys().hasOnly(['startedAt', 'endedAt', 'distanceNm', 'maxSpeedKn', 'avgSpeedKn', 'points'])
+        && track.startedAt is number
+        && track.endedAt is number
+        && track.distanceNm is number
+        && (track.maxSpeedKn == null || track.maxSpeedKn is number)
+        && (track.avgSpeedKn == null || track.avgSpeedKn is number)
+        && track.points is list
+        && track.points.size() >= 2
+        && track.points.size() <= 2400
+        && track.points[0] is map
+      );
+    }
+
+    function isValidRaceEntry(data) {
+      return data.keys().hasAll([
+          'id',
+          'ownerUid',
+          'raceName',
+          'date',
+          'startTime',
+          'elapsedTime',
+          'startMode',
+          'boatClass',
+          'windSummary',
+          'result',
+          'notes',
+          'track',
+          'clientCreatedAt',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'ownerUid',
+          'raceName',
+          'date',
+          'startTime',
+          'elapsedTime',
+          'startMode',
+          'boatClass',
+          'windSummary',
+          'result',
+          'notes',
+          'track',
+          'clientCreatedAt',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.id is string
+        && isValidId(data.id)
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.raceName is string
+        && data.raceName.size() >= 1
+        && data.raceName.size() <= 160
+        && data.date is string
+        && data.date.size() <= 20
+        && data.startTime is string
+        && data.startTime.size() <= 20
+        && data.elapsedTime is string
+        && data.elapsedTime.size() <= 20
+        && data.startMode in ['fleet', 'clock']
+        && data.boatClass is string
+        && data.boatClass.size() <= 80
+        && data.windSummary is string
+        && data.windSummary.size() <= 120
+        && data.result is string
+        && data.result.size() <= 60
+        && data.notes is string
+        && data.notes.size() <= 4000
+        && isValidRaceTrack(data.track)
+        && data.clientCreatedAt is int
+        && data.clientUpdatedAt is int
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /test/{docId} {
       allow get: if docId == 'connection';
     }
@@ -233,6 +361,89 @@ service cloud.firestore {
           )
         );
       allow delete: if isValidHashId(codeHash) && isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && request.auth.uid == userId
+        && isValidUserAccount(incoming())
+        && incoming().uid == userId
+        && incoming().licenseApproved == false
+        && incoming().trialStartedAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidUserAccount(incoming())
+        && incoming().uid == existing().uid
+        && incoming().trialStartedAt == existing().trialStartedAt
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['licenseApproved', 'licenseRequested', 'licenseRequestedAt', 'note', 'updatedAt'])
+          ) || (
+            isVerifiedUser()
+            && request.auth.uid == userId
+            && incoming().licenseApproved == existing().licenseApproved
+            && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'note', 'licenseRequested', 'licenseRequestedAt', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+
+      match /races/{raceId} {
+        allow get: if isValidId(userId)
+          && isValidId(raceId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && existing().ownerUid == request.auth.uid;
+        allow list: if isValidId(userId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && resource.data.ownerUid == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(raceId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidRaceEntry(incoming())
+          && incoming().id == raceId
+          && incoming().ownerUid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && isValidId(raceId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && isValidRaceEntry(incoming())
+          && incoming().id == existing().id
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'raceName',
+            'date',
+            'startTime',
+            'elapsedTime',
+            'startMode',
+            'boatClass',
+            'windSummary',
+            'result',
+            'notes',
+            'track',
+            'clientCreatedAt',
+            'clientUpdatedAt',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && isValidId(raceId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && existing().ownerUid == request.auth.uid;
+      }
     }
   }
 }

@@ -10,6 +10,7 @@ import {
   computeAccessStatus,
   getOrCreateTrialStartMs,
   LicenseActivationError,
+  loadCachedAccount,
   loadCachedPolicy,
   loadLocalReceipt,
   saveCachedPolicy,
@@ -113,7 +114,8 @@ export async function resolveAccessStatus(): Promise<AccessStatus> {
     }
   }
 
-  return computeAccessStatus(trialStartMs, policy, receipt);
+  const account = loadCachedAccount();
+  return computeAccessStatus(trialStartMs, policy, receipt, account);
 }
 
 export async function activateLicenseCode(rawCode: string): Promise<ActiveLicenseInfo> {

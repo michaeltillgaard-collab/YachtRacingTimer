@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Flag, Scale, ShieldCheck, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Flag, Scale, ShieldCheck, UserCheck, X } from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
 import type { AccessStatus } from '../services/licensingLocal';
@@ -31,6 +31,7 @@ interface SettingsModalProps {
   accessStatus: AccessStatus | null;
   onEnterLicense: () => void;
   onDeactivateLicense: () => void;
+  onOpenAccount: () => void;
   onOpenAdmin: () => void;
   onOpenTerms: () => void;
   t: Translations;
@@ -67,6 +68,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   accessStatus,
   onEnterLicense,
   onDeactivateLicense,
+  onOpenAccount,
   onOpenAdmin,
   onOpenTerms,
   t,
@@ -533,14 +535,41 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </button>
             </div>
 
+            {/* Account & Cloud Sync */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.accountRowTitle}</div>
+                <div className={`truncate text-xs ${subCls}`}>
+                  {accessStatus?.account
+                    ? accessStatus.account.emailVerified
+                      ? t.accountSignedInVerifiedDesc(accessStatus.account.email)
+                      : t.accountUnverifiedDesc(accessStatus.account.email)
+                    : t.accountSignedOutDesc}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenAccount();
+                }}
+                className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+              >
+                <UserCheck className="h-3.5 w-3.5 text-[#22c55e]" />
+                {accessStatus?.account ? t.accountManageBtn : t.accountSignInBtn}
+              </button>
+            </div>
+
             {/* License & Admin */}
             <div className="py-3.5">
               <div className="flex items-center justify-between gap-3">
                 <div className="min-w-0">
                   <div className="text-sm font-semibold">{t.licenseSettingsTitle}</div>
-                  <div className={`text-xs ${subCls}`}>
+                  <div className={`truncate text-xs ${subCls}`}>
                     {accessStatus?.mode === 'licensed' && accessStatus.license
                       ? t.licenseActiveText(accessStatus.license.codeMasked)
+                      : accessStatus?.mode === 'licensed' && accessStatus.account?.licenseApproved
+                      ? t.accountLicenseActiveText(accessStatus.account.email)
                       : accessStatus?.mode === 'trial'
                       ? t.licenseTrialText(accessStatus.trialDaysRemaining)
                       : t.licenseOpenModeText}

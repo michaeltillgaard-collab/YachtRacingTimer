@@ -1,17 +1,20 @@
 import React, { useState } from 'react';
-import { ArrowLeft, KeyRound, Lock, Mail, Moon, ShieldCheck, Sun } from 'lucide-react';
+import { ArrowLeft, KeyRound, Lock, Mail, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
 import {
   LicenseActivationError,
   type ActiveLicenseInfo,
+  type CachedAccountInfo,
   type LicenseActivationErrorCode,
 } from '../services/licensingLocal';
 import type { DisplayTheme } from './SettingsModal';
 
 interface LicenseGateProps {
   trialExpired: boolean;
+  account: CachedAccountInfo | null;
   onActivated: (license: ActiveLicenseInfo) => void;
   onBackToTrial?: () => void;
+  onOpenAuth: () => void;
   onOpenAdmin: () => void;
   onOpenTerms: () => void;
   theme: DisplayTheme;
@@ -29,8 +32,10 @@ const LANGS: Array<{ code: Language; short: string }> = [
 
 export const LicenseGate: React.FC<LicenseGateProps> = ({
   trialExpired,
+  account,
   onActivated,
   onBackToTrial,
+  onOpenAuth,
   onOpenAdmin,
   onOpenTerms,
   theme,
@@ -262,6 +267,45 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
               </button>
             )}
           </form>
+
+          <div className="mt-4 flex items-center gap-2.5">
+            <div className={`h-px flex-1 ${isDay ? 'bg-slate-200' : 'bg-neutral-800'}`} />
+            <span className={`text-[11px] font-medium ${isDay ? 'text-slate-500' : 'text-neutral-400'}`}>
+              {t.licenseOrAccountDivider}
+            </span>
+            <div className={`h-px flex-1 ${isDay ? 'bg-slate-200' : 'bg-neutral-800'}`} />
+          </div>
+
+          <div className="mt-3 flex flex-col gap-2">
+            {account && (
+              <div
+                className={`rounded-xl border px-3 py-2 text-center text-xs ${
+                  isDay
+                    ? 'border-slate-200 bg-slate-50 text-slate-700'
+                    : 'border-neutral-800 bg-neutral-900/70 text-neutral-300'
+                }`}
+              >
+                {t.licenseAccountSignedInNote(account.email)}
+                {!account.emailVerified
+                  ? ` · ${t.authVerifyTitle}`
+                  : account.licenseRequested && !account.licenseApproved
+                  ? ` · ${t.adminUserBadgeRequested}`
+                  : ''}
+              </div>
+            )}
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition ${
+                isDay
+                  ? 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 active:bg-slate-100'
+                  : 'border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800 active:bg-neutral-800'
+              }`}
+            >
+              <UserCheck className="h-4 w-4 text-[#22c55e]" />
+              {account ? t.licenseManageAccountBtn : t.licenseSignInWithAccountBtn}
+            </button>
+          </div>
 
           <p
             className={`mt-3 mb-0 text-center text-[11px] ${
