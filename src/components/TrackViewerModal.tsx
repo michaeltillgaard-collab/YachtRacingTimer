@@ -1,7 +1,11 @@
-import React, { useMemo } from 'react';
-import { Download, ExternalLink, MapPin, Navigation, X } from 'lucide-react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import { Compass, Download, ExternalLink, Map, Navigation, X } from 'lucide-react';
 import { buildGpxXml, haversineMeters, type RaceTrackData } from '../hooks/useRaceTracker';
 import type { Translations } from '../i18n/translations';
+
+const OpenSeaMapChart = React.lazy(() =>
+  import('./OpenSeaMapChart').then((m) => ({ default: m.OpenSeaMapChart }))
+);
 
 interface TrackViewerModalProps {
   open: boolean;
@@ -24,10 +28,23 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
   isDay,
   t,
 }) => {
+  const [viewMode, setViewMode] = useState<'seamap' | 'track'>(() =>
+    typeof navigator !== 'undefined' && navigator.onLine === false ? 'track' : 'seamap'
+  );
+
+  useEffect(() => {
+    if (open) {
+      setViewMode(
+        typeof navigator !== 'undefined' && navigator.onLine === false ? 'track' : 'seamap'
+      );
+    }
+  }, [open]);
+
   const plot = useMemo(() => {
     if (!track || track.points.length < 2) return null;
 
     const origin = track.points[0];
+    const finishPt = track.points[track.points.length - 1];
     const rad = Math.PI / 180;
     const cosLat = Math.cos(origin.lat * rad);
     const R = 6371000;
@@ -41,11 +58,21 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
     let maxX = -Infinity;
     let minY = Infinity;
     let maxY = -Infinity;
-    for (const pt of xy) {
+    let minLat = Infinity;
+    let maxLat = -Infinity;
+    let minLon = Infinity;
+    let maxLon = -Infinity;
+    for (let i = 0; i < xy.length; i++) {
+      const pt = xy[i];
+      const raw = track.points[i];
       if (pt.x < minX) minX = pt.x;
       if (pt.x > maxX) maxX = pt.x;
       if (pt.y < minY) minY = pt.y;
       if (pt.y > maxY) maxY = pt.y;
+      if (raw.lat < minLat) minLat = raw.lat;
+      if (raw.lat > maxLat) maxLat = raw.lat;
+      if (raw.lon < minLon) minLon = raw.lon;
+      if (raw.lon > maxLon) maxLon = raw.lon;
     }
 
     const spanX = Math.max(40, maxX - minX);
@@ -77,13 +104,11 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
       scaleMeters >= 1000 ? `${(scaleMeters / 1000).toFixed(1)} km` : `${scaleMeters} m`;
 
     const straightM = Math.round(
-      haversineMeters(
-        origin.lat,
-        origin.lon,
-        track.points[track.points.length - 1].lat,
-        track.points[track.points.length - 1].lon
-      )
+      haversineMeters(origin.lat, origin.lon, finishPt.lat, finishPt.lon)
     );
+
+    const seaMapZoom =
+      span < 450 ? 16 : span < 1200 ? 15 : span < 3500 ? 14 : span < 9000 ? 13 : span < 25000 ? 12 : 11;
 
     return {
       size,
@@ -93,8 +118,11 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
       scalePx,
       scaleLabel,
       straightM,
-      centerLat: (track.points[0].lat + track.points[track.points.length - 1].lat) / 2,
-      centerLon: (track.points[0].lon + track.points[track.points.length - 1].lon) / 2,
+      centerLat: (minLat + maxLat) / 2,
+      centerLon: (minLon + maxLon) / 2,
+      startLat: origin.lat,
+      startLon: origin.lon,
+      seaMapZoom,
     };
   }, [track]);
 
@@ -115,9 +143,9 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${plot.centerLat.toFixed(
-    6
-  )},${plot.centerLon.toFixed(6)}`;
+  const openSeaMapUrl = `https://map.openseamap.org/?zoom=${plot.seaMapZoom}&lat=${plot.centerLat.toFixed(
+    5
+  )}&lon=${plot.centerLon.toFixed(5)}&mlat=${plot.startLat.toFixed(5)}&mlon=${plot.startLon.toFixed(5)}`;
 
   const overlayCls = isDay ? 'bg-slate-900/50' : 'bg-black/80';
   const panelCls = isDay
@@ -128,6 +156,13 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
   const btnMutedCls = isDay
     ? 'border-slate-300 bg-slate-100 text-slate-800 active:bg-slate-200'
     : 'border-neutral-700 bg-neutral-900 text-neutral-200 active:bg-neutral-800';
+  const tabWrapCls = isDay ? 'border-slate-200 bg-slate-100' : 'border-neutral-800 bg-black/60';
+  const tabActiveCls = isDay
+    ? 'bg-white text-slate-900 shadow-sm'
+    : 'bg-neutral-800 text-white';
+  const tabInactiveCls = isDay
+    ? 'text-slate-500 hover:text-slate-800'
+    : 'text-neutral-400 hover:text-neutral-200';
 
   return (
     <div
@@ -190,105 +225,148 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
             </div>
           </div>
 
-          {/* Offline Course Plot */}
+          {/* Chart Card: OpenSeaMap Nautical Chart & Offline Track */}
           <div
             className={`relative overflow-hidden rounded-2xl border ${
               isDay ? 'border-slate-200 bg-slate-50' : 'border-neutral-800 bg-[#05080a]'
             }`}
           >
-            <svg
-              viewBox={`0 0 ${plot.size} ${plot.size}`}
-              className="block h-auto max-h-[300px] w-full"
-              role="img"
-              aria-label={raceName}
-            >
-              {/* Subtle chart grid */}
-              {[64, 128, 192, 256].map((pos) => (
-                <g key={pos} opacity={isDay ? 0.14 : 0.12}>
-                  <line
-                    x1={pos}
-                    y1={0}
-                    x2={pos}
-                    y2={plot.size}
-                    stroke={isDay ? '#475569' : '#94a3b8'}
-                    strokeWidth="1"
-                  />
-                  <line
-                    x1={0}
-                    y1={pos}
-                    x2={plot.size}
-                    y2={pos}
-                    stroke={isDay ? '#475569' : '#94a3b8'}
-                    strokeWidth="1"
-                  />
-                </g>
-              ))}
-
-              {/* North indicator */}
-              <g transform={`translate(${plot.size - 24}, 24)`}>
-                <text
-                  x="0"
-                  y="0"
-                  textAnchor="middle"
-                  fontSize="10"
-                  fontWeight="700"
-                  fill={isDay ? '#475569' : '#9ca3af'}
+            <div className={`flex items-center justify-between border-b px-3 py-2 ${dividerCls}`}>
+              <div className={`grid w-full grid-cols-2 rounded-lg border p-0.5 ${tabWrapCls}`}>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('seamap')}
+                  className={`inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
+                    viewMode === 'seamap' ? tabActiveCls : tabInactiveCls
+                  }`}
                 >
-                  N ↑
-                </text>
-              </g>
+                  <Map className="h-3.5 w-3.5" />
+                  {t.trackViewSeaMapTab}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('track')}
+                  className={`inline-flex min-h-[32px] items-center justify-center gap-1.5 rounded-md px-3 text-xs font-semibold transition ${
+                    viewMode === 'track' ? tabActiveCls : tabInactiveCls
+                  }`}
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  {t.trackViewPlotTab}
+                </button>
+              </div>
+            </div>
 
-              {/* Track path */}
-              <path
-                d={plot.pathD}
-                fill="none"
-                stroke={isDay ? '#dc2626' : '#ff5a47'}
-                strokeWidth="3"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
+            {viewMode === 'seamap' ? (
+              <Suspense
+                fallback={
+                  <div
+                    className={`flex h-[270px] items-center justify-center text-xs ${subCls}`}
+                  >
+                    {t.openSeaMapLoading}
+                  </div>
+                }
+              >
+                <OpenSeaMapChart
+                  track={track}
+                  isDay={isDay}
+                  offlineHint={t.openSeaMapOfflineHint}
+                />
+              </Suspense>
+            ) : (
+              <svg
+                viewBox={`0 0 ${plot.size} ${plot.size}`}
+                className="block h-[270px] w-full"
+                role="img"
+                aria-label={raceName}
+              >
+                {/* Subtle chart grid */}
+                {[64, 128, 192, 256].map((pos) => (
+                  <g key={pos} opacity={isDay ? 0.14 : 0.12}>
+                    <line
+                      x1={pos}
+                      y1={0}
+                      x2={pos}
+                      y2={plot.size}
+                      stroke={isDay ? '#475569' : '#94a3b8'}
+                      strokeWidth="1"
+                    />
+                    <line
+                      x1={0}
+                      y1={pos}
+                      x2={plot.size}
+                      y2={pos}
+                      stroke={isDay ? '#475569' : '#94a3b8'}
+                      strokeWidth="1"
+                    />
+                  </g>
+                ))}
 
-              {/* Start point */}
-              <circle
-                cx={plot.start.sx}
-                cy={plot.start.sy}
-                r="5.5"
-                fill="#18ff4d"
-                stroke={isDay ? '#ffffff' : '#000000'}
-                strokeWidth="2"
-              />
+                {/* North indicator */}
+                <g transform={`translate(${plot.size - 24}, 24)`}>
+                  <text
+                    x="0"
+                    y="0"
+                    textAnchor="middle"
+                    fontSize="10"
+                    fontWeight="700"
+                    fill={isDay ? '#475569' : '#9ca3af'}
+                  >
+                    N ↑
+                  </text>
+                </g>
 
-              {/* Finish point */}
-              <circle
-                cx={plot.finish.sx}
-                cy={plot.finish.sy}
-                r="5.5"
-                fill={isDay ? '#dc2626' : '#ffffff'}
-                stroke={isDay ? '#ffffff' : '#ff2a1f'}
-                strokeWidth="2"
-              />
+                {/* Track path */}
+                <path
+                  d={plot.pathD}
+                  fill="none"
+                  stroke={isDay ? '#dc2626' : '#ff5a47'}
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
 
-              {/* Scale bar */}
-              <g transform={`translate(16, ${plot.size - 16})`}>
-                <line
-                  x1="0"
-                  y1="0"
-                  x2={plot.scalePx}
-                  y2="0"
-                  stroke={isDay ? '#334155' : '#9ca3af'}
+                {/* Start point */}
+                <circle
+                  cx={plot.start.sx}
+                  cy={plot.start.sy}
+                  r="5.5"
+                  fill="#18ff4d"
+                  stroke={isDay ? '#ffffff' : '#000000'}
                   strokeWidth="2"
                 />
-                <text
-                  x="0"
-                  y="-5"
-                  fontSize="9.5"
-                  fontFamily="monospace"
-                  fill={isDay ? '#334155' : '#9ca3af'}
-                >
-                  {plot.scaleLabel}
-                </text>
-              </g>
-            </svg>
+
+                {/* Finish point */}
+                <circle
+                  cx={plot.finish.sx}
+                  cy={plot.finish.sy}
+                  r="5.5"
+                  fill={isDay ? '#dc2626' : '#ffffff'}
+                  stroke={isDay ? '#ffffff' : '#ff2a1f'}
+                  strokeWidth="2"
+                />
+
+                {/* Scale bar */}
+                <g transform={`translate(16, ${plot.size - 16})`}>
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2={plot.scalePx}
+                    y2="0"
+                    stroke={isDay ? '#334155' : '#9ca3af'}
+                    strokeWidth="2"
+                  />
+                  <text
+                    x="0"
+                    y="-5"
+                    fontSize="9.5"
+                    fontFamily="monospace"
+                    fill={isDay ? '#334155' : '#9ca3af'}
+                  >
+                    {plot.scaleLabel}
+                  </text>
+                </g>
+              </svg>
+            )}
 
             <div
               className={`flex items-center justify-between border-t px-3 py-2 text-[11px] ${dividerCls} ${subCls}`}
@@ -319,12 +397,12 @@ export const TrackViewerModal: React.FC<TrackViewerModalProps> = ({
               {t.exportGpxBtn}
             </button>
             <a
-              href={mapsUrl}
+              href={openSeaMapUrl}
               target="_blank"
               rel="noopener noreferrer"
               className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold no-underline transition ${btnMutedCls}`}
             >
-              <MapPin className="h-4 w-4" />
+              <Compass className="h-4 w-4" />
               {t.openAreaInMapsBtn}
               <ExternalLink className="h-3.5 w-3.5" />
             </a>

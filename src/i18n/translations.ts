@@ -192,6 +192,10 @@ export interface Translations {
   viewTrackBtn: string;
   exportGpxBtn: string;
   openAreaInMapsBtn: string;
+  trackViewPlotTab: string;
+  trackViewSeaMapTab: string;
+  openSeaMapLoading: string;
+  openSeaMapOfflineHint: string;
   trackPointsLabel: (n: number) => string;
   trackDistanceLabel: string;
   trackAvgSpeedLabel: string;
@@ -545,7 +549,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '06.',
         title: 'Race Log, Course Plot & GPX Export',
-        body: 'Review saved races in Race Log: tap View track on logged races to inspect an offline course plot with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the start area in Google Maps. Share entries, export CSV, and confirm before permanently deleting an entry.',
+        body: 'Review saved races in Race Log: tap View track on logged races to inspect an offline course plot or interactive OpenSeaMap nautical chart with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the area on OpenSeaMap. Share entries, export CSV, and confirm before permanently deleting an entry.',
       },
       {
         num: '07.',
@@ -619,7 +623,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     trackingDeniedText: 'GPS tracking blocked',
     viewTrackBtn: 'View track',
     exportGpxBtn: 'Export GPX',
-    openAreaInMapsBtn: 'Course in Maps',
+    openAreaInMapsBtn: 'OpenSeaMap',
+    trackViewPlotTab: 'Track',
+    trackViewSeaMapTab: 'OpenSeaMap',
+    openSeaMapLoading: 'Loading OpenSeaMap chart…',
+    openSeaMapOfflineHint: 'Offline — switch to Track for the offline plot.',
     trackPointsLabel: (n) => `${n} GPS points`,
     trackDistanceLabel: 'Distance',
     trackAvgSpeedLabel: 'Avg speed',
@@ -1077,7 +1085,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '06.',
         title: 'Race Log, Banetegning & GPX-eksport',
-        body: 'Se gemte sejladser i Race Log: Tryk Se rute for at se en offline banetegning med distance, snit- og topfart, eksportér ruten som .gpx-fil (til Google My Maps, Google Earth, Navionics eller Strava) eller åbn startområdet i Google Maps. Del sejladser, eksportér CSV og bekræft altid inden permanent sletning.',
+        body: 'Se gemte sejladser i Race Log: Tryk Se rute for at se enten en offline banetegning eller et interaktivt OpenSeaMap-søkort med distance, snit- og topfart, eksportér ruten som .gpx-fil (til Google My Maps, Google Earth, Navionics eller Strava) eller åbn området i OpenSeaMap. Del sejladser, eksportér CSV og bekræft altid inden permanent sletning.',
       },
       {
         num: '07.',
@@ -1151,7 +1159,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     trackingDeniedText: 'GPS-sporing blokeret',
     viewTrackBtn: 'Se rute',
     exportGpxBtn: 'Eksportér GPX',
-    openAreaInMapsBtn: 'Bane på kort',
+    openAreaInMapsBtn: 'OpenSeaMap',
+    trackViewPlotTab: 'Rute',
+    trackViewSeaMapTab: 'OpenSeaMap',
+    openSeaMapLoading: 'Indlæser OpenSeaMap-søkort…',
+    openSeaMapOfflineHint: 'Offline — skift til Rute for offline-visning.',
     trackPointsLabel: (n) => `${n} GPS-punkter`,
     trackDistanceLabel: 'Distance',
     trackAvgSpeedLabel: 'Snitfart',
@@ -1609,7 +1621,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '06.',
         title: 'Regattalog, Kursansicht & GPX-Export',
-        body: 'Tippe im Regattalog bei gespeicherten Läufen auf Track ansehen, um die Offline-Kursgrafik mit Distanz, Ø- und Max-Speed zu prüfen, eine .gpx-Datei (für Google My Maps, Google Earth, Navionics oder Strava) zu exportieren oder das Revier in Google Maps zu öffnen. Läufe teilen, CSV exportieren und vor dem endgültigen Löschen bestätigen.',
+        body: 'Tippe im Regattalog bei gespeicherten Läufen auf Track ansehen, um die Offline-Kursgrafik oder die interaktive OpenSeaMap-Seekarte mit Distanz, Ø- und Max-Speed zu prüfen, eine .gpx-Datei (für Google My Maps, Google Earth, Navionics oder Strava) zu exportieren oder das Revier in OpenSeaMap zu öffnen. Läufe teilen, CSV exportieren und vor dem endgültigen Löschen bestätigen.',
       },
       {
         num: '07.',
@@ -1683,7 +1695,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     trackingDeniedText: 'GPS-Tracking blockiert',
     viewTrackBtn: 'Track ansehen',
     exportGpxBtn: 'GPX exportieren',
-    openAreaInMapsBtn: 'Revier in Maps',
+    openAreaInMapsBtn: 'OpenSeaMap',
+    trackViewPlotTab: 'Track',
+    trackViewSeaMapTab: 'OpenSeaMap',
+    openSeaMapLoading: 'Lade OpenSeaMap-Seekarte…',
+    openSeaMapOfflineHint: 'Offline — wechsle zu Track für die Offline-Grafik.',
     trackPointsLabel: (n) => `${n} GPS-Punkte`,
     trackDistanceLabel: 'Distanz',
     trackAvgSpeedLabel: 'Ø Speed',
