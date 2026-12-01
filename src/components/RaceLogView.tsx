@@ -7,6 +7,7 @@ import {
   Navigation,
   Pencil,
   Plus,
+  Sailboat,
   Share2,
   Trash2,
   Wind,
@@ -15,6 +16,13 @@ import {
 import { formatWindSpeed, type WindReading, type WindUnit } from '../hooks/useLocalWind';
 import type { RaceTrackData } from '../hooks/useRaceTracker';
 import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
+import {
+  formatBoatLogSummary,
+  loadBoatProfile,
+  saveBoatProfile,
+  type BoatProfile,
+} from '../services/boatProfile';
+import { MyBoatPanel } from './MyBoatPanel';
 
 const TrackViewerModal = lazy(() =>
   import('./TrackViewerModal').then((m) => ({ default: m.TrackViewerModal }))
@@ -85,6 +93,18 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   lang,
   t,
 }) => {
+  const [activeTab, setActiveTab] = useState<'races' | 'boat'>('races');
+  const [boatProfile, setBoatProfile] = useState<BoatProfile>(() => loadBoatProfile());
+
+  const boatAutoSummary = useMemo(
+    () =>
+      formatBoatLogSummary(boatProfile, {
+        spinnakerShort: t.myBoatSailConfigSpinShort,
+        nonSpinnakerShort: t.myBoatSailConfigNoSpinShort,
+      }),
+    [boatProfile, t.myBoatSailConfigSpinShort, t.myBoatSailConfigNoSpinShort]
+  );
+
   const [formOpen, setFormOpen] = useState(entries.length === 0 || !!draftEntry);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
@@ -94,7 +114,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const [startTime, setStartTime] = useState(defaultStartTime);
   const [elapsedTime, setElapsedTime] = useState('');
   const [startMode, setStartMode] = useState<'fleet' | 'clock'>(defaultStartMode);
-  const [boatClass, setBoatClass] = useState('');
+  const [boatClass, setBoatClass] = useState(() => boatAutoSummary);
   const [windSummary, setWindSummary] = useState('');
   const [result, setResult] = useState('');
   const [notes, setNotes] = useState('');
@@ -127,20 +147,21 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
 
   useEffect(() => {
     if (!draftEntry) return;
+    setActiveTab('races');
     setEditingId(null);
     setRaceName('');
     setDate(todayISO());
     setStartTime(draftEntry.startTime);
     setElapsedTime(draftEntry.elapsedTime);
     setStartMode(draftEntry.startMode);
-    setBoatClass('');
+    setBoatClass(boatAutoSummary);
     setWindSummary(draftEntry.windSummary || currentWindText);
     setResult('');
     setNotes('');
     setTrackData(draftEntry.track);
     setFormError('');
     setFormOpen(true);
-  }, [draftEntry, currentWindText]);
+  }, [draftEntry, currentWindText, boatAutoSummary]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -149,13 +170,26 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setStartTime(defaultStartTime);
     setElapsedTime('');
     setStartMode(defaultStartMode);
-    setBoatClass('');
+    setBoatClass(boatAutoSummary);
     setWindSummary(currentWindText);
     setResult('');
     setNotes('');
     setTrackData(undefined);
     setFormError('');
     onClearDraft?.();
+  };
+
+  const handleSaveBoatProfile = (next: BoatProfile): BoatProfile => {
+    const saved = saveBoatProfile(next);
+    setBoatProfile(saved);
+    if (!editingId && !boatClass.trim()) {
+      const nextSummary = formatBoatLogSummary(saved, {
+        spinnakerShort: t.myBoatSailConfigSpinShort,
+        nonSpinnakerShort: t.myBoatSailConfigNoSpinShort,
+      });
+      if (nextSummary) setBoatClass(nextSummary);
+    }
+    return saved;
   };
 
   const openNewForm = () => {
@@ -201,7 +235,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       startTime: startTime.trim(),
       elapsedTime: elapsedTime.trim(),
       startMode,
-      boatClass: boatClass.trim(),
+      boatClass: boatClass.trim().slice(0, 80),
       windSummary: windSummary.trim(),
       result: result.trim(),
       notes: notes.trim(),
@@ -366,7 +400,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           </div>
 
           <div className="flex items-center gap-2">
-            {entries.length > 0 && (
+            {activeTab === 'races' && entries.length > 0 && (
               <button
                 type="button"
                 onClick={handleExportCSV}
@@ -377,7 +411,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
               </button>
             )}
 
-            {!formOpen && (
+            {activeTab === 'races' && !formOpen && (
               <button
                 type="button"
                 onClick={openNewForm}
@@ -390,6 +424,73 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           </div>
         </div>
 
+        {/* Sub-navigation: Races | My Boat */}
+        <div
+          className={`mb-4 grid grid-cols-2 gap-1 rounded-xl border p-1 ${
+            isDay ? 'border-slate-200 bg-slate-100' : 'border-neutral-800 bg-[#0d151b]'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveTab('races')}
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'races'
+                ? isDay
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'bg-[#19232b] text-white'
+                : mutedCls
+            }`}
+          >
+            <span>{t.raceLogTabRaces}</span>
+            <span
+              className={`rounded-md px-1.5 py-0.5 font-mono text-[11px] tabular-nums ${
+                isDay ? 'bg-slate-100 text-slate-600' : 'bg-black/50 text-neutral-400'
+              }`}
+            >
+              {entries.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('boat')}
+            className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition sm:text-sm ${
+              activeTab === 'boat'
+                ? isDay
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'bg-[#19232b] text-white'
+                : mutedCls
+            }`}
+          >
+            <Sailboat
+              className={`h-3.5 w-3.5 shrink-0 ${
+                activeTab === 'boat'
+                  ? isDay
+                    ? 'text-[#dc2626]'
+                    : 'text-[#ff5a47]'
+                  : ''
+              }`}
+            />
+            <span className="truncate">
+              {t.myBoatTabTitle}
+              {boatProfile.boatName.trim()
+                ? ` · ${boatProfile.boatName.trim()}`
+                : boatProfile.sailNumber.trim()
+                ? ` · ${boatProfile.sailNumber.trim()}`
+                : ''}
+            </span>
+          </button>
+        </div>
+
+        {activeTab === 'boat' ? (
+          <MyBoatPanel
+            profile={boatProfile}
+            onSaveProfile={handleSaveBoatProfile}
+            isDay={isDay}
+            t={t}
+          />
+        ) : (
+          <>
         {/* Add / Edit Race Form */}
         {formOpen && (
           <form
@@ -492,14 +593,47 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
               </div>
 
               <div>
-                <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
-                  {t.boatClassLabel}
-                </label>
+                <div className="mb-1 flex items-center justify-between gap-2">
+                  <label className={`text-xs font-medium ${mutedCls}`}>{t.boatClassLabel}</label>
+                  {boatAutoSummary ? (
+                    boatClass.trim() === boatAutoSummary ? (
+                      <span
+                        className={`text-[11px] font-semibold ${
+                          isDay ? 'text-emerald-700' : 'text-[#22c55e]'
+                        }`}
+                      >
+                        {t.myBoatAutoFilledHint}
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setBoatClass(boatAutoSummary)}
+                        className={`inline-flex items-center gap-1 text-[11px] font-semibold ${
+                          isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                        }`}
+                      >
+                        <Sailboat className="h-3 w-3" />
+                        {t.myBoatInsertBtn}
+                      </button>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('boat')}
+                      className={`text-[11px] font-semibold underline underline-offset-2 ${
+                        isDay ? 'text-slate-500 hover:text-[#dc2626]' : 'text-neutral-400 hover:text-[#ff5a47]'
+                      }`}
+                    >
+                      {t.myBoatSetupLink}
+                    </button>
+                  )}
+                </div>
                 <input
                   type="text"
                   value={boatClass}
                   onChange={(e) => setBoatClass(e.target.value)}
                   placeholder={t.boatClassPlaceholder}
+                  maxLength={80}
                   className={`w-full rounded-xl border px-3 py-2.5 text-sm focus:outline-none ${inputCls}`}
                 />
               </div>
@@ -871,6 +1005,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
               );
             })}
           </div>
+        )}
+          </>
         )}
       </div>
 

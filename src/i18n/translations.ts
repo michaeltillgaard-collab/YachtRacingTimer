@@ -208,6 +208,52 @@ export interface Translations {
   syncStatusSynced: string;
   syncStatusOffline: string;
   syncStatusLocalOnly: string;
+  raceLogTabRaces: string;
+  myBoatTabTitle: string;
+  myBoatSubtitle: string;
+  myBoatSectionIdTitle: string;
+  myBoatNameLabel: string;
+  myBoatNamePlaceholder: string;
+  myBoatSailNoLabel: string;
+  myBoatSailNoPlaceholder: string;
+  myBoatClassLabel: string;
+  myBoatClassPlaceholder: string;
+  myBoatPortClubLabel: string;
+  myBoatPortClubPlaceholder: string;
+  myBoatHullColorLabel: string;
+  myBoatHullColorPlaceholder: string;
+  myBoatSectionCertTitle: string;
+  myBoatSectionCertDesc: string;
+  myBoatCertTypeLabel: string;
+  myBoatCertNone: string;
+  myBoatCertOther: string;
+  myBoatCertNoLabel: string;
+  myBoatCertNoPlaceholder: string;
+  myBoatSailConfigLabel: string;
+  myBoatSailConfigUnset: string;
+  myBoatSailConfigSpin: string;
+  myBoatSailConfigNoSpin: string;
+  myBoatSailConfigSpinShort: string;
+  myBoatSailConfigNoSpinShort: string;
+  myBoatLengthLabel: string;
+  myBoatLengthPlaceholder: string;
+  myBoatDraftLabel: string;
+  myBoatDraftPlaceholder: string;
+  myBoatVhfLabel: string;
+  myBoatVhfPlaceholder: string;
+  myBoatMmsiLabel: string;
+  myBoatMmsiPlaceholder: string;
+  myBoatAutoFillPreviewLabel: string;
+  myBoatAutoFillEmpty: string;
+  myBoatSaveBtn: string;
+  myBoatSavedBadge: string;
+  myBoatCopyBtn: string;
+  myBoatCopiedBtn: string;
+  myBoatClearBtn: string;
+  myBoatClearConfirmBtn: string;
+  myBoatAutoFilledHint: string;
+  myBoatInsertBtn: string;
+  myBoatSetupLink: string;
 
   // Start Guide
   sgTitle: string;
@@ -642,6 +688,52 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusSynced: 'Cloud synced',
     syncStatusOffline: 'Saved offline',
     syncStatusLocalOnly: 'Local only',
+    raceLogTabRaces: 'Races',
+    myBoatTabTitle: 'My Boat',
+    myBoatSubtitle: 'Optional boat & certificate details — automatically added to new Race Log entries.',
+    myBoatSectionIdTitle: '1. Identification & Basic Details',
+    myBoatNameLabel: 'Boat name',
+    myBoatNamePlaceholder: 'e.g. Freja',
+    myBoatSailNoLabel: 'Sail number',
+    myBoatSailNoPlaceholder: 'e.g. DEN 412',
+    myBoatClassLabel: 'Boat type / Class',
+    myBoatClassPlaceholder: 'e.g. X-332, Folkboat, H-Boat, J/70',
+    myBoatPortClubLabel: 'Home port & sailing club',
+    myBoatPortClubPlaceholder: 'e.g. Sønderborg · Sønderborg Yacht Club',
+    myBoatHullColorLabel: 'Hull color',
+    myBoatHullColorPlaceholder: 'e.g. White w/ red waterline',
+    myBoatSectionCertTitle: '2. Measurement Certificate & Handicap (optional)',
+    myBoatSectionCertDesc: 'For mixed-fleet handicap racing (DH, ORC, etc.) and harbor/race registration.',
+    myBoatCertTypeLabel: 'Certificate type',
+    myBoatCertNone: 'None / One-Design',
+    myBoatCertOther: 'Other',
+    myBoatCertNoLabel: 'DH / ORC certificate no.',
+    myBoatCertNoPlaceholder: 'e.g. DEN-1234',
+    myBoatSailConfigLabel: 'Sail configuration',
+    myBoatSailConfigUnset: 'Not specified',
+    myBoatSailConfigSpin: 'With spinnaker / gennaker',
+    myBoatSailConfigNoSpin: 'Without spinnaker',
+    myBoatSailConfigSpinShort: 'Spinnaker',
+    myBoatSailConfigNoSpinShort: 'No spinnaker',
+    myBoatLengthLabel: 'Length (m)',
+    myBoatLengthPlaceholder: 'e.g. 10.06',
+    myBoatDraftLabel: 'Draft (m)',
+    myBoatDraftPlaceholder: 'e.g. 1.95',
+    myBoatVhfLabel: 'VHF call sign',
+    myBoatVhfPlaceholder: 'e.g. OX2345',
+    myBoatMmsiLabel: 'MMSI number',
+    myBoatMmsiPlaceholder: 'e.g. 219012345',
+    myBoatAutoFillPreviewLabel: 'Auto-inserted into new races:',
+    myBoatAutoFillEmpty: 'Fill in any fields above to auto-populate Race Log entries.',
+    myBoatSaveBtn: 'Save Boat Data',
+    myBoatSavedBadge: 'Saved',
+    myBoatCopyBtn: 'Copy Boat Info',
+    myBoatCopiedBtn: 'Copied',
+    myBoatClearBtn: 'Clear',
+    myBoatClearConfirmBtn: 'Confirm clear',
+    myBoatAutoFilledHint: 'From My Boat',
+    myBoatInsertBtn: 'Use My Boat',
+    myBoatSetupLink: 'Set up My Boat →',
 
     sgTitle: 'Know the signals. Find your focus.',
     sgSubtitle: 'The standard five-minute start, at a glance.',
@@ -1178,6 +1270,52 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusSynced: 'Cloud-synkroniseret',
     syncStatusOffline: 'Gemt offline',
     syncStatusLocalOnly: 'Kun lokal',
+    raceLogTabRaces: 'Sejladser',
+    myBoatTabTitle: 'Min båd',
+    myBoatSubtitle: 'Valgfrie båd- og målebrevsdata – lægges automatisk ind i nye Race Log-opslag.',
+    myBoatSectionIdTitle: '1. Identifikation & grunddata',
+    myBoatNameLabel: 'Bådnavn',
+    myBoatNamePlaceholder: 'f.eks. Freja',
+    myBoatSailNoLabel: 'Sejlnummer',
+    myBoatSailNoPlaceholder: 'f.eks. DEN 412',
+    myBoatClassLabel: 'Bådtype / Klasse',
+    myBoatClassPlaceholder: 'f.eks. X-332, Folkebåd, H-båd, J/70',
+    myBoatPortClubLabel: 'Hjemhavn & sejlklub',
+    myBoatPortClubPlaceholder: 'f.eks. Sønderborg · Sønderborg Sejlklub',
+    myBoatHullColorLabel: 'Skrogfarve',
+    myBoatHullColorPlaceholder: 'f.eks. Hvid med rød vandlinje',
+    myBoatSectionCertTitle: '2. Målebrev & handicap (valgfri)',
+    myBoatSectionCertDesc: 'Hvis I ikke sejler entype (f.eks. DH eller ORC), samt til løbsopdeling og havneanløb.',
+    myBoatCertTypeLabel: 'Målebrevstype',
+    myBoatCertNone: 'Intet / Entype',
+    myBoatCertOther: 'Andet',
+    myBoatCertNoLabel: 'DH- eller ORC-nummer',
+    myBoatCertNoPlaceholder: 'f.eks. DEN-1234',
+    myBoatSailConfigLabel: 'Sejlføring',
+    myBoatSailConfigUnset: 'Ikke angivet',
+    myBoatSailConfigSpin: 'Med spiler / gennaker',
+    myBoatSailConfigNoSpin: 'Uden spiler',
+    myBoatSailConfigSpinShort: 'Med spiler',
+    myBoatSailConfigNoSpinShort: 'Uden spiler',
+    myBoatLengthLabel: 'Længde (m)',
+    myBoatLengthPlaceholder: 'f.eks. 10,06',
+    myBoatDraftLabel: 'Dybgang (m)',
+    myBoatDraftPlaceholder: 'f.eks. 1,95',
+    myBoatVhfLabel: 'VHF-kaldenavn',
+    myBoatVhfPlaceholder: 'f.eks. OX2345',
+    myBoatMmsiLabel: 'MMSI-nummer',
+    myBoatMmsiPlaceholder: 'f.eks. 219012345',
+    myBoatAutoFillPreviewLabel: 'Indsættes automatisk i nye sejladser:',
+    myBoatAutoFillEmpty: 'Udfyld de felter du ønsker — alt er frivilligt.',
+    myBoatSaveBtn: 'Gem båddata',
+    myBoatSavedBadge: 'Gemt',
+    myBoatCopyBtn: 'Kopiér båddata',
+    myBoatCopiedBtn: 'Kopieret',
+    myBoatClearBtn: 'Ryd',
+    myBoatClearConfirmBtn: 'Bekræft rydning',
+    myBoatAutoFilledHint: 'Fra Min båd',
+    myBoatInsertBtn: 'Indsæt Min båd',
+    myBoatSetupLink: 'Udfyld Min båd →',
 
     sgTitle: 'Kend signalerne. Hold fokus.',
     sgSubtitle: 'Den klassiske 5-minutters startprocedure i overblik.',
@@ -1714,6 +1852,52 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusSynced: 'Cloud synchronisiert',
     syncStatusOffline: 'Offline gespeichert',
     syncStatusLocalOnly: 'Nur lokal',
+    raceLogTabRaces: 'Läufe',
+    myBoatTabTitle: 'Mein Boot',
+    myBoatSubtitle: 'Optionale Boots- & Messbriefdaten – werden automatisch in neue Log-Einträge übernommen.',
+    myBoatSectionIdTitle: '1. Identifikation & Basisdaten',
+    myBoatNameLabel: 'Bootsname',
+    myBoatNamePlaceholder: 'z. B. Freja',
+    myBoatSailNoLabel: 'Segelnummer',
+    myBoatSailNoPlaceholder: 'z. B. DEN 412',
+    myBoatClassLabel: 'Bootstyp / Klasse',
+    myBoatClassPlaceholder: 'z. B. X-332, Folkeboot, H-Boot, J/70',
+    myBoatPortClubLabel: 'Heimathafen & Segelclub',
+    myBoatPortClubPlaceholder: 'z. B. Sonderburg · Segelclub',
+    myBoatHullColorLabel: 'Rumpffarbe',
+    myBoatHullColorPlaceholder: 'z. B. Weiß mit rotem Wasserpass',
+    myBoatSectionCertTitle: '2. Messbrief & Handicap (optional)',
+    myBoatSectionCertDesc: 'Für Yardstick/ORC/DH-Regatten sowie Gruppeneinteilung und Hafenansteuerung.',
+    myBoatCertTypeLabel: 'Messbrieftyp',
+    myBoatCertNone: 'Keiner / Einheitsklasse',
+    myBoatCertOther: 'Sonstiges',
+    myBoatCertNoLabel: 'DH- oder ORC-Nummer',
+    myBoatCertNoPlaceholder: 'z. B. DEN-1234',
+    myBoatSailConfigLabel: 'Segelführung',
+    myBoatSailConfigUnset: 'Nicht angegeben',
+    myBoatSailConfigSpin: 'Mit Spinnaker / Gennaker',
+    myBoatSailConfigNoSpin: 'Ohne Spinnaker',
+    myBoatSailConfigSpinShort: 'Mit Spi',
+    myBoatSailConfigNoSpinShort: 'Ohne Spi',
+    myBoatLengthLabel: 'Länge (m)',
+    myBoatLengthPlaceholder: 'z. B. 10,06',
+    myBoatDraftLabel: 'Tiefgang (m)',
+    myBoatDraftPlaceholder: 'z. B. 1,95',
+    myBoatVhfLabel: 'UKW-Rufzeichen',
+    myBoatVhfPlaceholder: 'z. B. OX2345',
+    myBoatMmsiLabel: 'MMSI-Nummer',
+    myBoatMmsiPlaceholder: 'z. B. 219012345',
+    myBoatAutoFillPreviewLabel: 'Automatisch in neuen Läufen:',
+    myBoatAutoFillEmpty: 'Alle Angaben sind freiwillig.',
+    myBoatSaveBtn: 'Bootsdaten speichern',
+    myBoatSavedBadge: 'Gespeichert',
+    myBoatCopyBtn: 'Bootsdaten kopieren',
+    myBoatCopiedBtn: 'Kopiert',
+    myBoatClearBtn: 'Leeren',
+    myBoatClearConfirmBtn: 'Wirklich leeren',
+    myBoatAutoFilledHint: 'Aus Mein Boot',
+    myBoatInsertBtn: 'Mein Boot einfügen',
+    myBoatSetupLink: 'Mein Boot einrichten →',
 
     sgTitle: 'Signale kennen. Fokus behalten.',
     sgSubtitle: 'Die klassische 5-Minuten-Startsequenz auf einen Blick.',
