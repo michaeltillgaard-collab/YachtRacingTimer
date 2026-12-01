@@ -121,6 +121,48 @@ const loadStorage = (key: string): string | null => {
   }
 };
 
+const getRaceLogStorageKey = (uid: string | null): string =>
+  uid ? `${STORE.raceLog}.${uid}` : STORE.raceLog;
+
+const parseRaceLogJson = (raw: string | null): RaceLogEntry[] => {
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as RaceLogEntry[]) : [];
+  } catch {
+    return [];
+  }
+};
+
+const loadRaceLogForAccount = (uid: string | null): RaceLogEntry[] => {
+  if (!uid) {
+    return parseRaceLogJson(loadStorage(STORE.raceLog));
+  }
+  const userKey = getRaceLogStorageKey(uid);
+  const userEntries = parseRaceLogJson(loadStorage(userKey));
+  const guestEntries = parseRaceLogJson(loadStorage(STORE.raceLog));
+
+  if (guestEntries.length === 0) {
+    return userEntries;
+  }
+
+  // Move races logged before signing in into this user's private cache once
+  const byId = new Map<string, RaceLogEntry>();
+  for (const item of userEntries) byId.set(item.id, item);
+  for (const item of guestEntries) {
+    const existing = byId.get(item.id);
+    if (!existing || (item.updatedAt ?? item.createdAt) > (existing.updatedAt ?? existing.createdAt)) {
+      byId.set(item.id, item);
+    }
+  }
+  const merged = Array.from(byId.values()).sort((a, b) =>
+    a.date !== b.date ? b.date.localeCompare(a.date) : b.createdAt - a.createdAt
+  );
+  saveStorage(userKey, JSON.stringify(merged));
+  saveStorage(STORE.raceLog, null);
+  return merged;
+};
+
 function getDigitSizeClass(length: number): string {
   if (length <= 5) return 'text-[min(28vw,36vh)]';
   if (length === 6) return 'text-[min(24vw,35vh)]';
@@ -247,16 +289,13 @@ export default function App() {
 
   const [raceLogDraft, setRaceLogDraft] = useState<RaceLogDraft | null>(null);
 
-  const [raceLogEntries, setRaceLogEntries] = useState<RaceLogEntry[]>(() => {
-    try {
-      const raw = loadStorage(STORE.raceLog);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? (parsed as RaceLogEntry[]) : [];
-    } catch {
-      return [];
-    }
-  });
+  const activeRaceLogUidRef = useRef<string | null>(
+    getInstantAccessStatus().account?.uid ?? null
+  );
+
+  const [raceLogEntries, setRaceLogEntries] = useState<RaceLogEntry[]>(() =>
+    loadRaceLogForAccount(activeRaceLogUidRef.current)
+  );
   const raceLogEntriesRef = useRef<RaceLogEntry[]>(raceLogEntries);
   raceLogEntriesRef.current = raceLogEntries;
 
@@ -343,6 +382,14 @@ export default function App() {
     }
   }, [isDay, lang]);
 
+  const syncActiveRaceLogAccount = useCallback((uid: string | null) => {
+    if (activeRaceLogUidRef.current === uid) return;
+    activeRaceLogUidRef.current = uid;
+    const nextEntries = loadRaceLogForAccount(uid);
+    raceLogEntriesRef.current = nextEntries;
+    setRaceLogEntries(nextEntries);
+  }, []);
+
   const syncCloudNow = useCallback(async () => {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       if (getInstantAccessStatus().account?.emailVerified) {
@@ -358,9 +405,11 @@ export default function App() {
       } = await import('./services/userAccount');
       const currentUser = getCurrentAuthUser();
       if (!currentUser) {
+        syncActiveRaceLogAccount(null);
         setSyncStatus('local');
         return;
       }
+      syncActiveRaceLogAccount(currentUser.uid);
       const info = await ensureAndFetchUserAccount(currentUser);
       if (!info.emailVerified) {
         setSyncStatus('local');
@@ -368,15 +417,18 @@ export default function App() {
       }
       setSyncStatus('syncing');
       const merged = await syncRaceLogsWithCloud(currentUser.uid, raceLogEntriesRef.current);
-      setRaceLogEntries(merged);
-      saveStorage(STORE.raceLog, JSON.stringify(merged));
+      if (activeRaceLogUidRef.current === currentUser.uid) {
+        raceLogEntriesRef.current = merged;
+        setRaceLogEntries(merged);
+      }
+      saveStorage(getRaceLogStorageKey(currentUser.uid), JSON.stringify(merged));
       setSyncStatus('synced');
     } catch {
       if (getInstantAccessStatus().account?.emailVerified) {
         setSyncStatus('offline');
       }
     }
-  }, []);
+  }, [syncActiveRaceLogAccount]);
 
   const refreshLicenseStatus = useCallback(async () => {
     try {
@@ -400,18 +452,21 @@ export default function App() {
   }, []);
 
   const handleAuthUpdated = useCallback(async () => {
-    setAccessStatus(getInstantAccessStatus());
+    const instant = getInstantAccessStatus();
+    setAccessStatus(instant);
+    syncActiveRaceLogAccount(instant.account?.uid ?? null);
     await refreshLicenseStatus();
     await syncCloudNow();
-  }, [refreshLicenseStatus, syncCloudNow]);
+  }, [refreshLicenseStatus, syncActiveRaceLogAccount, syncCloudNow]);
 
   const handleSaveRaceLogEntry = useCallback((entry: RaceLogEntry) => {
+    const targetKey = getRaceLogStorageKey(activeRaceLogUidRef.current);
     setRaceLogEntries((prev) => {
       const exists = prev.some((item) => item.id === entry.id);
       const next = exists
         ? prev.map((item) => (item.id === entry.id ? entry : item))
         : [entry, ...prev];
-      saveStorage(STORE.raceLog, JSON.stringify(next));
+      saveStorage(targetKey, JSON.stringify(next));
       return next;
     });
 
@@ -431,9 +486,10 @@ export default function App() {
   }, []);
 
   const handleDeleteRaceLogEntry = useCallback((id: string) => {
+    const targetKey = getRaceLogStorageKey(activeRaceLogUidRef.current);
     setRaceLogEntries((prev) => {
       const next = prev.filter((item) => item.id !== id);
-      saveStorage(STORE.raceLog, JSON.stringify(next));
+      saveStorage(targetKey, JSON.stringify(next));
       return next;
     });
 
@@ -465,10 +521,12 @@ export default function App() {
             unsubAuth = subscribeUserAuth(async (u) => {
               if (!u) {
                 setAccessStatus(getInstantAccessStatus());
+                syncActiveRaceLogAccount(null);
                 setSyncStatus('local');
                 return;
               }
               try {
+                syncActiveRaceLogAccount(u.uid);
                 await ensureAndFetchUserAccount(u);
                 await refreshLicenseStatus();
                 await syncCloudNow();
@@ -492,7 +550,7 @@ export default function App() {
       window.removeEventListener('online', onOnline);
       unsubAuth?.();
     };
-  }, [refreshLicenseStatus, syncCloudNow]);
+  }, [refreshLicenseStatus, syncActiveRaceLogAccount, syncCloudNow]);
 
   const syncAudioStatus = useCallback(() => {
     const ctx = audioCtxRef.current;

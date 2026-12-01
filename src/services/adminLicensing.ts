@@ -30,6 +30,7 @@ export async function signInAdminWithGoogle(): Promise<User> {
 
 export async function signOutAdmin(): Promise<void> {
   await signOut(auth);
+  saveCachedAccount(null);
 }
 
 export async function checkIsUserAdmin(user: User | null): Promise<boolean> {
