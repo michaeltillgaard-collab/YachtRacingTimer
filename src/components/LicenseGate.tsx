@@ -1,19 +1,11 @@
-import React, { useState } from 'react';
-import { ArrowLeft, KeyRound, Lock, Mail, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react';
+import React from 'react';
+import { Lock, Mail, Moon, ShieldCheck, Sun, UserCheck } from 'lucide-react';
 import type { Language, Translations } from '../i18n/translations';
-import {
-  LicenseActivationError,
-  type ActiveLicenseInfo,
-  type CachedAccountInfo,
-  type LicenseActivationErrorCode,
-} from '../services/licensingLocal';
+import type { CachedAccountInfo } from '../services/licensingLocal';
 import type { DisplayTheme } from './SettingsModal';
 
 interface LicenseGateProps {
-  trialExpired: boolean;
   account: CachedAccountInfo | null;
-  onActivated: (license: ActiveLicenseInfo) => void;
-  onBackToTrial?: () => void;
   onOpenAuth: () => void;
   onOpenAdmin: () => void;
   onOpenTerms: () => void;
@@ -31,10 +23,7 @@ const LANGS: Array<{ code: Language; short: string }> = [
 ];
 
 export const LicenseGate: React.FC<LicenseGateProps> = ({
-  trialExpired,
   account,
-  onActivated,
-  onBackToTrial,
   onOpenAuth,
   onOpenAdmin,
   onOpenTerms,
@@ -44,53 +33,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
   onChangeLanguage,
   t,
 }) => {
-  const [code, setCode] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
-
   const isDay = theme === 'day';
-
-  const mapActivationError = (codeKey?: LicenseActivationErrorCode): string => {
-    switch (codeKey) {
-      case 'INVALID_FORMAT':
-        return t.licenseErrFormat;
-      case 'CODE_NOT_FOUND':
-        return t.licenseErrNotFound;
-      case 'CODE_REVOKED':
-        return t.licenseErrRevoked;
-      case 'CODE_EXPIRED':
-        return t.licenseErrExpired;
-      case 'MAX_ACTIVATIONS':
-        return t.licenseErrMaxActivations;
-      default:
-        return t.licenseErrGeneric;
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = code.trim().toUpperCase();
-    if (!/^[A-Z0-9-]{4,32}$/.test(cleaned)) {
-      setErrorMsg(t.licenseErrFormat);
-      return;
-    }
-
-    setSubmitting(true);
-    setErrorMsg('');
-    try {
-      const { activateLicenseCode } = await import('../services/licensing');
-      const receipt = await activateLicenseCode(cleaned);
-      onActivated(receipt);
-    } catch (err) {
-      if (err instanceof LicenseActivationError) {
-        setErrorMsg(mapActivationError(err.code));
-      } else {
-        setErrorMsg(t.licenseErrGeneric);
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   return (
     <div
@@ -142,7 +85,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
         </div>
       </div>
 
-      {/* License card */}
+      {/* Access card */}
       <main className="mx-auto my-auto w-full max-w-md py-6">
         <div
           className={`rounded-2xl border p-5 shadow-xl sm:p-6 ${
@@ -162,7 +105,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             <div>
               <h1 className="m-0 text-lg font-extrabold leading-tight">{t.licenseGateTitle}</h1>
               <p className={`mt-0.5 mb-0 text-xs ${isDay ? 'text-slate-500' : 'text-neutral-400'}`}>
-                {trialExpired ? t.licenseGateTrialExpiredSubtitle : t.licenseGateSubtitle}
+                {t.licenseGateTrialExpiredSubtitle}
               </p>
             </div>
           </div>
@@ -182,7 +125,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             <p className="m-0">
               {t.licenseFreeInfoPrefix}{' '}
               <a
-                href="mailto:michaeltillgaard@gmail.com?subject=YachtRacing%20Timer%20License"
+                href="mailto:michaeltillgaard@gmail.com?subject=YachtRacing%20Timer%20Access"
                 className={`font-semibold underline underline-offset-2 ${
                   isDay ? 'text-emerald-800' : 'text-[#18ff4d]'
                 }`}
@@ -193,116 +136,50 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             </p>
           </div>
 
-          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3">
-            <div>
-              <label
-                htmlFor="license-code-input"
-                className={`mb-1.5 block text-xs font-semibold ${
-                  isDay ? 'text-slate-700' : 'text-neutral-300'
-                }`}
-              >
-                {t.licenseCodeLabel}
-              </label>
-              <div className="relative">
-                <KeyRound
-                  className={`pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 ${
-                    isDay ? 'text-slate-400' : 'text-neutral-500'
-                  }`}
-                />
-                <input
-                  id="license-code-input"
-                  type="text"
-                  autoComplete="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  placeholder={t.licenseCodePlaceholder}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.toUpperCase())}
-                  className={`min-h-[48px] w-full rounded-xl border pl-10 pr-3 font-mono text-base font-bold tracking-wider uppercase focus:outline-none ${
-                    isDay
-                      ? 'border-slate-300 bg-slate-50 text-slate-900 focus:border-[#dc2626]'
-                      : 'border-neutral-700 bg-black text-white focus:border-[#ff5a47]'
-                  }`}
-                />
-              </div>
-            </div>
-
-            {errorMsg && (
-              <p
-                role="alert"
-                className={`m-0 rounded-xl border px-3 py-2 text-xs font-medium ${
-                  isDay
-                    ? 'border-red-200 bg-red-50 text-[#dc2626]'
-                    : 'border-[#ff5a47]/40 bg-[#ff5a47]/10 text-[#ff7a6b]'
-                }`}
-              >
-                {errorMsg}
-              </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={submitting}
-              className={`min-h-[48px] rounded-xl font-bold transition disabled:opacity-60 ${
-                isDay
-                  ? 'bg-[#dc2626] text-white active:bg-[#b91c1c]'
-                  : 'bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
-              }`}
-            >
-              {submitting ? t.activatingBtn : t.activateLicenseBtn}
-            </button>
-
-            {onBackToTrial && (
-              <button
-                type="button"
-                onClick={onBackToTrial}
-                className={`inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold ${
-                  isDay
-                    ? 'border-slate-300 bg-slate-100 text-slate-700 active:bg-slate-200'
-                    : 'border-neutral-800 bg-neutral-900 text-neutral-300 active:bg-neutral-800'
-                }`}
-              >
-                <ArrowLeft className="h-3.5 w-3.5" />
-                {t.backToTrialBtn}
-              </button>
-            )}
-          </form>
-
-          <div className="mt-4 flex items-center gap-2.5">
-            <div className={`h-px flex-1 ${isDay ? 'bg-slate-200' : 'bg-neutral-800'}`} />
-            <span className={`text-[11px] font-medium ${isDay ? 'text-slate-500' : 'text-neutral-400'}`}>
-              {t.licenseOrAccountDivider}
-            </span>
-            <div className={`h-px flex-1 ${isDay ? 'bg-slate-200' : 'bg-neutral-800'}`} />
-          </div>
-
-          <div className="mt-3 flex flex-col gap-2">
+          <div className="mt-4 flex flex-col gap-3">
             {account && (
               <div
-                className={`rounded-xl border px-3 py-2 text-center text-xs ${
+                className={`rounded-xl border px-3.5 py-2.5 text-center text-xs font-medium ${
                   isDay
                     ? 'border-slate-200 bg-slate-50 text-slate-700'
-                    : 'border-neutral-800 bg-neutral-900/70 text-neutral-300'
+                    : 'border-neutral-800 bg-neutral-900/70 text-neutral-200'
                 }`}
               >
-                {t.licenseAccountSignedInNote(account.email)}
-                {!account.emailVerified
-                  ? ` · ${t.authVerifyTitle}`
-                  : account.licenseRequested && !account.licenseApproved
-                  ? ` · ${t.adminUserBadgeRequested}`
-                  : ''}
+                <div>{t.licenseAccountSignedInNote(account.email)}</div>
+                <div
+                  className={`mt-1 text-[11px] font-semibold ${
+                    !account.emailVerified
+                      ? isDay
+                        ? 'text-amber-700'
+                        : 'text-amber-300'
+                      : account.licenseRequested && !account.licenseApproved
+                      ? isDay
+                        ? 'text-amber-700'
+                        : 'text-amber-300'
+                      : isDay
+                      ? 'text-slate-600'
+                      : 'text-neutral-400'
+                  }`}
+                >
+                  {!account.emailVerified
+                    ? t.authVerifyTitle
+                    : account.licenseRequested && !account.licenseApproved
+                    ? t.authLicenseStatusRequested
+                    : t.licenseRequestPromptHint}
+                </div>
               </div>
             )}
+
             <button
               type="button"
               onClick={onOpenAuth}
-              className={`inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border px-4 text-xs font-bold transition ${
+              className={`inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition ${
                 isDay
-                  ? 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50 active:bg-slate-100'
-                  : 'border-neutral-700 bg-neutral-900 text-white hover:bg-neutral-800 active:bg-neutral-800'
+                  ? 'bg-[#dc2626] text-white active:bg-[#b91c1c]'
+                  : 'bg-[#22c55e] text-black active:bg-[#16a34a]'
               }`}
             >
-              <UserCheck className="h-4 w-4 text-[#22c55e]" />
+              <UserCheck className="h-4 w-4" />
               {account ? t.licenseManageAccountBtn : t.licenseSignInWithAccountBtn}
             </button>
           </div>

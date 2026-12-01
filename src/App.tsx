@@ -29,7 +29,6 @@ import { useRaceTracker } from './hooks/useRaceTracker';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
 import {
-  clearLocalLicense,
   getInstantAccessStatus,
   type AccessStatus,
 } from './services/licensingLocal';
@@ -286,7 +285,6 @@ export default function App() {
   const [heroLoaded, setHeroLoaded] = useState(true);
 
   const [accessStatus, setAccessStatus] = useState<AccessStatus>(() => getInstantAccessStatus());
-  const [showEarlyActivation, setShowEarlyActivation] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [adminModalOpen, setAdminModalOpen] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
@@ -396,9 +394,6 @@ export default function App() {
       const { resolveAccessStatus } = await import('./services/licensing');
       const status = await resolveAccessStatus();
       setAccessStatus(status);
-      if (status.mode === 'licensed' || status.mode === 'open') {
-        setShowEarlyActivation(false);
-      }
     } catch (error) {
       console.error('Failed to resolve access status:', error);
     }
@@ -498,13 +493,6 @@ export default function App() {
       unsubAuth?.();
     };
   }, [refreshLicenseStatus, syncCloudNow]);
-
-  const handleDeactivateLicense = useCallback(() => {
-    clearLocalLicense();
-    setSettingsOpen(false);
-    setAccessStatus(getInstantAccessStatus());
-    void refreshLicenseStatus();
-  }, [refreshLicenseStatus]);
 
   const syncAudioStatus = useCallback(() => {
     const ctx = audioCtxRef.current;
@@ -1127,7 +1115,7 @@ export default function App() {
     ? 'border-[#dc2626] bg-white text-[#dc2626] caret-[#dc2626] focus:outline-slate-900'
     : 'border-[#ff2a1f] bg-black text-[#ff2a1f] caret-[#ff2a1f] focus:outline-white';
 
-  if (accessStatus.mode === 'locked' || showEarlyActivation) {
+  if (accessStatus.mode === 'locked') {
     return (
       <>
         <Suspense
@@ -1140,18 +1128,7 @@ export default function App() {
           }
         >
           <LicenseGate
-            trialExpired={accessStatus.mode === 'locked'}
             account={accessStatus.account}
-            onActivated={() => {
-              setShowEarlyActivation(false);
-              setAccessStatus(getInstantAccessStatus());
-              void refreshLicenseStatus();
-            }}
-            onBackToTrial={
-              showEarlyActivation && accessStatus.mode !== 'locked'
-                ? () => setShowEarlyActivation(false)
-                : undefined
-            }
             onOpenAuth={() => setAuthModalOpen(true)}
             onOpenAdmin={() => setAdminModalOpen(true)}
             onOpenTerms={() => setTermsOpen(true)}
@@ -1827,7 +1804,7 @@ export default function App() {
                 </span>
                 <button
                   type="button"
-                  onClick={() => setShowEarlyActivation(true)}
+                  onClick={() => setAuthModalOpen(true)}
                   className={`font-semibold underline underline-offset-2 transition ${
                     isDay ? 'text-amber-950 hover:text-[#dc2626]' : 'text-white hover:text-[#ff5a47]'
                   }`}
@@ -2188,11 +2165,6 @@ export default function App() {
               saveStorage(STORE.lang, next);
             }}
             accessStatus={accessStatus}
-            onEnterLicense={() => {
-              setSettingsOpen(false);
-              setShowEarlyActivation(true);
-            }}
-            onDeactivateLicense={handleDeactivateLicense}
             onOpenAccount={() => setAuthModalOpen(true)}
             onOpenAdmin={() => setAdminModalOpen(true)}
             onOpenTerms={() => setTermsOpen(true)}

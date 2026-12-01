@@ -304,38 +304,22 @@ export interface Translations {
   lineOcsMeters: (meters: number) => string;
   lineAcquiringGps: (meters: number) => string;
 
-  // License & Admin
+  // Access & Admin
   licenseGateTitle: string;
-  licenseGateSubtitle: string;
   licenseGateTrialExpiredSubtitle: string;
-  licenseCodeLabel: string;
-  licenseCodePlaceholder: string;
-  activateLicenseBtn: string;
-  activatingBtn: string;
-  backToTrialBtn: string;
   licenseOfflineHint: string;
   licenseFreeInfoPrefix: string;
-  licenseErrFormat: string;
-  licenseErrNotFound: string;
-  licenseErrRevoked: string;
-  licenseErrExpired: string;
-  licenseErrMaxActivations: string;
-  licenseErrGeneric: string;
   openAdminBtn: string;
   licenseSettingsTitle: string;
-  licenseActiveText: (masked: string) => string;
   accountLicenseActiveText: (email: string) => string;
   licenseTrialText: (days: number) => string;
   frontNoLicenseTrial: (days: number) => string;
   licenseOpenModeText: string;
   enterLicenseBtn: string;
-  deactivateDeviceBtn: string;
-  confirmRemoveLicenseText: string;
-  confirmRemoveLicenseBtn: string;
-  licenseOrAccountDivider: string;
   licenseSignInWithAccountBtn: string;
   licenseManageAccountBtn: string;
   licenseAccountSignedInNote: (email: string) => string;
+  licenseRequestPromptHint: string;
   adminModalTitle: string;
   adminModalSubtitle: string;
   adminGoogleDesc: string;
@@ -354,26 +338,9 @@ export interface Translations {
   adminSavedBadge: string;
   adminTestLockBtn: string;
   adminResetTrialBtn: string;
-  adminCreateTitle: string;
-  adminLabelPlaceholder: string;
-  adminMaxDevicesLabel: string;
-  adminValidityLabel: string;
-  adminValidityUnlimited: string;
-  adminValidityDays: (days: number) => string;
-  adminGenerateBtn: string;
-  adminNoLicenses: string;
-  adminActivationsText: (used: number, max: number) => string;
-  adminStatusActive: string;
-  adminStatusRevoked: string;
-  adminStatusExpired: string;
-  adminCopyBtn: string;
-  adminCopiedBtn: string;
-  adminResetBtn: string;
-  adminRevokeBtn: string;
-  adminRestoreBtn: string;
-  adminDeleteBtn: string;
-  adminTabLicenses: string;
+  adminRefreshBtn: string;
   adminTabUsers: string;
+  adminPendingCountLabel: (n: number) => string;
   adminNoUsers: string;
   adminUserBadgeApproved: string;
   adminUserBadgeRequested: string;
@@ -556,11 +523,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowDesc: 'Walkthrough of timers, GPS tracking, Race Log & tools.',
     openGuideBtn: 'Open guide',
     legalRowTitle: 'Terms, Data & Privacy',
-    legalRowDesc: 'Local storage, GPS/weather data, liability & license terms.',
+    legalRowDesc: 'Local storage, account, GPS/weather data, liability & terms.',
     openLegalBtn: 'Open',
     legalFooterLink: 'Terms & Data',
     accountRowTitle: 'Account & Cloud Sync',
-    accountSignedOutDesc: 'Sign in with Google or email to sync Race Log & license.',
+    accountSignedOutDesc: 'Sign in with Google or email to sync Race Log & request access.',
     accountSignedInVerifiedDesc: (email) => `Signed in: ${email}`,
     accountUnverifiedDesc: (email) => `Verify email: ${email}`,
     accountManageBtn: 'Account',
@@ -594,8 +561,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Race Log, Course Plot & GPX Export',
-        body: 'Review saved races in Race Log: tap View track on logged races to inspect an offline course plot or interactive OpenSeaMap nautical chart with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the area on OpenSeaMap. Share entries, export CSV, and confirm before permanently deleting an entry.',
+        title: 'Race Log, My Boat, OpenSeaMap & GPX Export',
+        body: 'Save your boat name, sail number, class, home port, and optional DH/ORC measurement details under My Boat in Race Log to auto-fill new races. Tap View track on logged races to inspect an offline course plot or interactive OpenSeaMap nautical chart with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the area in OpenSeaMap.',
       },
       {
         num: '07.',
@@ -604,8 +571,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Account, Cloud Sync & Free License',
-        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request a free license directly in the app — or email michaeltillgaard@gmail.com for a code (YRT-XXXX-XXXX).',
+        title: 'Account, Cloud Sync & Free Access',
+        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email michaeltillgaard@gmail.com).',
       },
     ],
 
@@ -878,45 +845,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Line ${meters} m · Acquiring GPS…`,
 
-    licenseGateTitle: 'License Required',
-    licenseGateSubtitle: 'Enter your YachtRacing Timer license code to unlock this device.',
+    licenseGateTitle: 'Access Required',
     licenseGateTrialExpiredSubtitle:
-      'Your 30-day free trial has ended. Enter a license code to continue using YachtRacing Timer.',
-    licenseCodeLabel: 'License code',
-    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
-    activateLicenseBtn: 'Activate License',
-    activatingBtn: 'Activating…',
-    backToTrialBtn: 'Back to free trial',
-    licenseOfflineHint: 'Once activated, the app works offline on the water.',
-    licenseFreeInfoPrefix: 'A license is free and available by sending an email to',
-    licenseErrFormat: 'Enter a valid license code (e.g. YRT-XXXX-XXXX).',
-    licenseErrNotFound: 'License code not found. Check spelling and try again.',
-    licenseErrRevoked: 'This license code has been revoked by the administrator.',
-    licenseErrExpired: 'This license code has expired.',
-    licenseErrMaxActivations: 'Maximum device activations reached for this code.',
-    licenseErrGeneric: 'Could not verify license. Check your internet connection and try again.',
-    openAdminBtn: 'Admin / License Manager',
-    licenseSettingsTitle: 'License & Admin',
-    licenseActiveText: (masked) => `Active: ${masked}`,
+      'Your 30-day free trial has ended. Sign in with Google or a verified email to request free access.',
+    licenseOfflineHint: 'Once your account is approved, the app works offline on the water.',
+    licenseFreeInfoPrefix: 'Access is free — request it via your account below or email',
+    openAdminBtn: 'Admin Manager',
+    licenseSettingsTitle: 'Access & Admin',
     accountLicenseActiveText: (email) => `Approved via account (${email})`,
     licenseTrialText: (days) =>
       `Free trial: ${days} ${days === 1 ? 'day' : 'days'} remaining`,
     frontNoLicenseTrial: (days) =>
-      `No active license · ${days} ${days === 1 ? 'day' : 'days'} left in trial`,
-    licenseOpenModeText: 'Open mode (license gate disabled)',
-    enterLicenseBtn: 'Enter code',
-    deactivateDeviceBtn: 'Remove license',
-    confirmRemoveLicenseText:
-      'Remove the active license from this device? You will need a code again if your trial has ended.',
-    confirmRemoveLicenseBtn: 'Yes, remove',
-    licenseOrAccountDivider: 'or use an account',
+      `Free trial · ${days} ${days === 1 ? 'day' : 'days'} left`,
+    licenseOpenModeText: 'Open mode (approval check disabled)',
+    enterLicenseBtn: 'Request access',
     licenseSignInWithAccountBtn: 'Sign in with Google or Email',
-    licenseManageAccountBtn: 'Manage account / Request license',
+    licenseManageAccountBtn: 'Manage account / Request access',
     licenseAccountSignedInNote: (email) => `Signed in as ${email}`,
-    adminModalTitle: 'License Administration',
-    adminModalSubtitle: 'Firebase-backed license & trial manager',
+    licenseRequestPromptHint: 'Tap below to submit an access request for approval.',
+    adminModalTitle: 'Admin Manager',
+    adminModalSubtitle: 'Access control, free trial & user approvals',
     adminGoogleDesc:
-      'Sign in with the administrator Google account to create, manage, and revoke license codes.',
+      'Sign in with the administrator Google account to manage the 30-day trial and approve user access.',
     adminGoogleLoginBtn: 'Sign in with Google',
     adminSignedInAs: (email) => `Signed in as ${email}`,
     adminNotAuthorized: (email) =>
@@ -927,43 +877,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminErrGeneric: 'Sign-in failed or was canceled. Please try again.',
     adminPermissionErr:
       'Firestore rejected this action (Missing or insufficient permissions). Open Firebase Console → Firestore Database → Rules, paste the contents of firestore.rules, and click Publish.',
-    adminRequireLicenseLabel: 'Require license after trial',
-    adminRequireLicenseDesc: 'Lock the app once the free trial expires.',
+    adminRequireLicenseLabel: 'Require approval after trial',
+    adminRequireLicenseDesc: 'Lock the app once the 30-day free trial expires.',
     adminTrialDaysLabel: 'Free trial length (days)',
-    adminTrialDaysDesc: 'Days new users can use the app before entering a code.',
+    adminTrialDaysDesc: 'Days new users can use the app before requiring account approval.',
     adminSavePolicyBtn: 'Save',
     adminSavedBadge: 'Saved',
     adminTestLockBtn: 'Test expired trial',
     adminResetTrialBtn: 'Reset local trial (30d)',
-    adminCreateTitle: 'Generate new license code',
-    adminLabelPlaceholder: 'Boat, club or sailor name (optional)',
-    adminMaxDevicesLabel: 'Max devices',
-    adminValidityLabel: 'Validity',
-    adminValidityUnlimited: 'Unlimited',
-    adminValidityDays: (days) => `${days} days`,
-    adminGenerateBtn: 'Create Code',
-    adminNoLicenses: 'No license codes created yet.',
-    adminActivationsText: (used, max) => `${used}/${max} devices`,
-    adminStatusActive: 'Active',
-    adminStatusRevoked: 'Revoked',
-    adminStatusExpired: 'Expired',
-    adminCopyBtn: 'Copy',
-    adminCopiedBtn: 'Copied',
-    adminResetBtn: 'Reset',
-    adminRevokeBtn: 'Revoke',
-    adminRestoreBtn: 'Restore',
-    adminDeleteBtn: 'Delete',
-    adminTabLicenses: 'License Codes',
+    adminRefreshBtn: 'Refresh',
     adminTabUsers: 'Users',
+    adminPendingCountLabel: (n) => `${n} pending`,
     adminNoUsers: 'No verified user accounts registered yet.',
     adminUserBadgeApproved: 'Approved',
     adminUserBadgeRequested: 'Requested',
     adminUserBadgeTrial: 'Trial',
-    adminApproveUserBtn: 'Approve free license',
+    adminApproveUserBtn: 'Approve free access',
     adminRevokeUserBtn: 'Revoke',
 
     authModalTitle: 'Account & Sync',
-    authModalSubtitle: 'Sync Race Log & manage your free license',
+    authModalSubtitle: 'Sync Race Log & manage your free access',
     authTabSignIn: 'Sign in',
     authTabSignUp: 'Create account',
     authGoogleBtn: 'Continue with Google',
@@ -990,14 +923,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authSyncNowBtn: 'Sync now',
     authSyncedBadge: 'Synced',
     authSignOutBtn: 'Sign out',
-    authLicenseStatusApproved: 'Free account license approved',
-    authLicenseStatusRequested: 'Free license requested — awaiting approval',
+    authLicenseStatusApproved: 'Free access approved',
+    authLicenseStatusRequested: 'Free access requested — awaiting approval',
     authLicenseStatusTrial: (days) =>
       `Trial active (${days} ${days === 1 ? 'day' : 'days'} left)`,
     authRequestNoteLabel: 'Boat / Club note (optional)',
     authRequestNotePlaceholder: 'e.g. Boat name or sailing club',
-    authRequestLicenseBtn: 'Request free license',
-    authRequestSentMsg: 'License request saved! The admin can now approve your account.',
+    authRequestLicenseBtn: 'Request free access',
+    authRequestSentMsg: 'Access request saved! The admin can now approve your account.',
     authDeleteAccountBtn: 'Delete account & cloud data',
     authDeleteConfirmText:
       'Permanently delete your account and all cloud-synced Race Log entries? Local data on this device remains.',
@@ -1138,11 +1071,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowDesc: 'Gennemgang af timere, GPS-sporing, Race Log & værktøjer.',
     openGuideBtn: 'Åbn guide',
     legalRowTitle: 'Vilkår, Data & Ansvar',
-    legalRowDesc: 'Lokal lagring, konto, GPS/vejrdata, ansvarsfraskrivelse & licens.',
+    legalRowDesc: 'Lokal lagring, konto, GPS/vejrdata, ansvarsfraskrivelse & vilkår.',
     openLegalBtn: 'Åbn',
     legalFooterLink: 'Vilkår & Data',
     accountRowTitle: 'Konto & Cloud-synkronisering',
-    accountSignedOutDesc: 'Log ind med Google eller e-mail for at synkronisere Race Log & licens.',
+    accountSignedOutDesc: 'Log ind med Google eller e-mail for at synkronisere Race Log & adgang.',
     accountSignedInVerifiedDesc: (email) => `Logget ind: ${email}`,
     accountUnverifiedDesc: (email) => `Bekræft e-mail: ${email}`,
     accountManageBtn: 'Konto',
@@ -1176,8 +1109,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Race Log, Banetegning & GPX-eksport',
-        body: 'Se gemte sejladser i Race Log: Tryk Se rute for at se enten en offline banetegning eller et interaktivt OpenSeaMap-søkort med distance, snit- og topfart, eksportér ruten som .gpx-fil (til Google My Maps, Google Earth, Navionics eller Strava) eller åbn området i OpenSeaMap. Del sejladser, eksportér CSV og bekræft altid inden permanent sletning.',
+        title: 'Race Log, Min båd, OpenSeaMap & GPX-eksport',
+        body: 'Gem bådnavn, sejlnummer, klasse, hjemhavn og valgfrie DH/ORC-målebrevsdata under Min båd i Race Log, så oplysningerne automatisk indsættes i nye sejladser. Tryk Se rute på gemte sejladser for at se enten offline banetegning eller interaktivt OpenSeaMap-søkort med distance, snit- og topfart, eller eksportér til .gpx og CSV.',
       },
       {
         num: '07.',
@@ -1186,8 +1119,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Konto, Cloud-synkronisering & Gratis Licens',
-        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om en gratis licens direkte i appen – eller skriv til michaeltillgaard@gmail.com for en kode (YRT-XXXX-XXXX).',
+        title: 'Konto, Cloud-synkronisering & Gratis adgang',
+        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til michaeltillgaard@gmail.com).',
       },
     ],
 
@@ -1460,45 +1393,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linje ${meters} m · Søger GPS…`,
 
-    licenseGateTitle: 'Licens påkrævet',
-    licenseGateSubtitle: 'Indtast din YachtRacing Timer-licenskode for at låse denne enhed op.',
+    licenseGateTitle: 'Adgang påkrævet',
     licenseGateTrialExpiredSubtitle:
-      'Din 30 dages gratis prøveperiode er udløbet. Indtast en licenskode for at fortsætte.',
-    licenseCodeLabel: 'Licenskode',
-    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
-    activateLicenseBtn: 'Aktiver licens',
-    activatingBtn: 'Aktiverer…',
-    backToTrialBtn: 'Tilbage til prøveperiode',
-    licenseOfflineHint: 'Når licensen er aktiveret, virker appen offline på vandet.',
-    licenseFreeInfoPrefix: 'En licens er gratis og fås ved at sende en mail til',
-    licenseErrFormat: 'Indtast en gyldig licenskode (f.eks. YRT-XXXX-XXXX).',
-    licenseErrNotFound: 'Licenskoden blev ikke fundet. Tjek stavning og prøv igen.',
-    licenseErrRevoked: 'Denne licenskode er spærret af administratoren.',
-    licenseErrExpired: 'Denne licenskode er udløbet.',
-    licenseErrMaxActivations: 'Maksimalt antal enheder er nået for denne kode.',
-    licenseErrGeneric: 'Kunne ikke godkende licensen. Tjek forbindelsen og prøv igen.',
-    openAdminBtn: 'Admin / Licensstyring',
-    licenseSettingsTitle: 'Licens & Admin',
-    licenseActiveText: (masked) => `Aktiv: ${masked}`,
+      'Din 30 dages gratis prøveperiode er udløbet. Log ind med Google eller bekræftet e-mail for at anmode om gratis adgang.',
+    licenseOfflineHint: 'Når din konto er godkendt, virker appen offline på vandet.',
+    licenseFreeInfoPrefix: 'Adgang er gratis — anmod via din konto nedenfor eller skriv til',
+    openAdminBtn: 'Admin / Adgangsstyring',
+    licenseSettingsTitle: 'Adgang & Admin',
     accountLicenseActiveText: (email) => `Godkendt via konto (${email})`,
     licenseTrialText: (days) =>
       `Prøveperiode: ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
     frontNoLicenseTrial: (days) =>
-      `Ingen licens endnu · ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
-    licenseOpenModeText: 'Åben tilstand (licenskrav slået fra)',
-    enterLicenseBtn: 'Indtast kode',
-    deactivateDeviceBtn: 'Fjern licens',
-    confirmRemoveLicenseText:
-      'Vil du fjerne licensen fra denne enhed? Hvis prøveperioden er udløbet, kræves der en ny kode.',
-    confirmRemoveLicenseBtn: 'Ja, fjern',
-    licenseOrAccountDivider: 'eller brug en konto',
+      `Gratis prøveperiode · ${days} ${days === 1 ? 'dag' : 'dage'} tilbage`,
+    licenseOpenModeText: 'Åben tilstand (godkendelseskrav slået fra)',
+    enterLicenseBtn: 'Anmod om adgang',
     licenseSignInWithAccountBtn: 'Log ind med Google eller e-mail',
-    licenseManageAccountBtn: 'Administrér konto / Anmod om licens',
+    licenseManageAccountBtn: 'Administrér konto / Anmod om adgang',
     licenseAccountSignedInNote: (email) => `Logget ind som ${email}`,
-    adminModalTitle: 'Licensadministration',
-    adminModalSubtitle: 'Firebase-licenser & prøveperiode',
+    licenseRequestPromptHint: 'Tryk nedenfor for at sende din adgangsanmodning til godkendelse.',
+    adminModalTitle: 'Admin Manager',
+    adminModalSubtitle: 'Adgangsstyring, prøveperiode & godkendelser',
     adminGoogleDesc:
-      'Log ind med din administrator Google-konto for at oprette, styre og spærre licenskoder.',
+      'Log ind med din administrator Google-konto for at styre den 30 dages prøveperiode og godkende brugere.',
     adminGoogleLoginBtn: 'Log ind med Google',
     adminSignedInAs: (email) => `Logget ind som ${email}`,
     adminNotAuthorized: (email) =>
@@ -1509,43 +1425,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminErrGeneric: 'Login mislykkedes eller blev annulleret. Prøv igen.',
     adminPermissionErr:
       'Firestore afviste handlingen (manglende tilladelser). Åbn Firebase Console → Firestore Database → Rules, indsæt reglerne fra firestore.rules, og husk at trykke Publish.',
-    adminRequireLicenseLabel: 'Kræv licens efter prøveperiode',
+    adminRequireLicenseLabel: 'Kræv godkendelse efter prøveperiode',
     adminRequireLicenseDesc: 'Lås appen, når de gratis prøvedage udløber.',
     adminTrialDaysLabel: 'Gratis prøveperiode (dage)',
-    adminTrialDaysDesc: 'Antal dage nye brugere kan bruge appen før licenskode.',
+    adminTrialDaysDesc: 'Antal dage nye brugere kan bruge appen før kontogodkendelse.',
     adminSavePolicyBtn: 'Gem',
     adminSavedBadge: 'Gemt',
     adminTestLockBtn: 'Test udløbet prøveperiode',
     adminResetTrialBtn: 'Nulstil lokal prøveperiode (30d)',
-    adminCreateTitle: 'Opret ny licenskode',
-    adminLabelPlaceholder: 'Båd, klub eller sejler (valgfri)',
-    adminMaxDevicesLabel: 'Maks. enheder',
-    adminValidityLabel: 'Gyldighed',
-    adminValidityUnlimited: 'Ubegrænset',
-    adminValidityDays: (days) => `${days} dage`,
-    adminGenerateBtn: 'Opret kode',
-    adminNoLicenses: 'Ingen licenskoder oprettet endnu.',
-    adminActivationsText: (used, max) => `${used}/${max} enheder`,
-    adminStatusActive: 'Aktiv',
-    adminStatusRevoked: 'Spærret',
-    adminStatusExpired: 'Udløbet',
-    adminCopyBtn: 'Kopiér',
-    adminCopiedBtn: 'Kopieret',
-    adminResetBtn: 'Nulstil',
-    adminRevokeBtn: 'Spær',
-    adminRestoreBtn: 'Genaktivér',
-    adminDeleteBtn: 'Slet',
-    adminTabLicenses: 'Licenskoder',
+    adminRefreshBtn: 'Opdatér',
     adminTabUsers: 'Brugere',
+    adminPendingCountLabel: (n) => `${n} afventer`,
     adminNoUsers: 'Ingen bekræftede brugerkonti registreret endnu.',
     adminUserBadgeApproved: 'Godkendt',
     adminUserBadgeRequested: 'Anmodet',
     adminUserBadgeTrial: 'Prøve',
-    adminApproveUserBtn: 'Godkend gratis licens',
+    adminApproveUserBtn: 'Godkend gratis adgang',
     adminRevokeUserBtn: 'Tilbagekald',
 
     authModalTitle: 'Konto & Synkronisering',
-    authModalSubtitle: 'Synkronisér Race Log & administrér gratis licens',
+    authModalSubtitle: 'Synkronisér Race Log & administrér gratis adgang',
     authTabSignIn: 'Log ind',
     authTabSignUp: 'Opret konto',
     authGoogleBtn: 'Fortsæt med Google',
@@ -1572,14 +1471,14 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authSyncNowBtn: 'Synkronisér nu',
     authSyncedBadge: 'Synkroniseret',
     authSignOutBtn: 'Log ud',
-    authLicenseStatusApproved: 'Gratis kontolicens godkendt',
-    authLicenseStatusRequested: 'Gratis licens anmodet — afventer godkendelse',
+    authLicenseStatusApproved: 'Gratis adgang godkendt',
+    authLicenseStatusRequested: 'Gratis adgang anmodet — afventer godkendelse',
     authLicenseStatusTrial: (days) =>
       `Prøveperiode aktiv (${days} ${days === 1 ? 'dag' : 'dage'} tilbage)`,
     authRequestNoteLabel: 'Båd / Sejlklub (valgfri)',
     authRequestNotePlaceholder: 'f.eks. Bådnavn eller sejlklub',
-    authRequestLicenseBtn: 'Anmod om gratis licens',
-    authRequestSentMsg: 'Anmodning sendt! Administratoren kan nu godkende din konto.',
+    authRequestLicenseBtn: 'Anmod om gratis adgang',
+    authRequestSentMsg: 'Anmodning gemt! Administratoren kan nu godkende din konto.',
     authDeleteAccountBtn: 'Slet konto & cloud-data',
     authDeleteConfirmText:
       'Vil du slette din konto og alle cloud-synkroniserede Race Log-opslag permanent? Lokale data på denne enhed forbliver.',
@@ -1720,11 +1619,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     appGuideRowDesc: 'Überblick über Timer, GPS-Tracking, Regattalog & Tools.',
     openGuideBtn: 'Öffnen',
     legalRowTitle: 'Bedingungen, Datenschutz & Haftung',
-    legalRowDesc: 'Lokale Daten, Konto, GPS/Wetterdaten, Haftung & Lizenz.',
+    legalRowDesc: 'Lokale Daten, Konto, GPS/Wetterdaten, Haftung & Bedingungen.',
     openLegalBtn: 'Öffnen',
     legalFooterLink: 'Bedingungen & Daten',
     accountRowTitle: 'Konto & Cloud-Sync',
-    accountSignedOutDesc: 'Mit Google oder E-Mail anmelden für Log-Sync & Lizenz.',
+    accountSignedOutDesc: 'Mit Google oder E-Mail anmelden für Log-Sync & Zugang.',
     accountSignedInVerifiedDesc: (email) => `Angemeldet: ${email}`,
     accountUnverifiedDesc: (email) => `E-Mail bestätigen: ${email}`,
     accountManageBtn: 'Konto',
@@ -1758,8 +1657,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Regattalog, Kursansicht & GPX-Export',
-        body: 'Tippe im Regattalog bei gespeicherten Läufen auf Track ansehen, um die Offline-Kursgrafik oder die interaktive OpenSeaMap-Seekarte mit Distanz, Ø- und Max-Speed zu prüfen, eine .gpx-Datei (für Google My Maps, Google Earth, Navionics oder Strava) zu exportieren oder das Revier in OpenSeaMap zu öffnen. Läufe teilen, CSV exportieren und vor dem endgültigen Löschen bestätigen.',
+        title: 'Regattalog, Mein Boot, OpenSeaMap & GPX-Export',
+        body: 'Speichere Bootsname, Segelnummer, Klasse, Heimathafen und optionale DH-/ORC-Messbriefdaten unter Mein Boot im Regattalog, um neue Einträge automatisch auszufüllen. Tippe auf Track ansehen für die Offline-Kursgrafik oder die interaktive OpenSeaMap-Seekarte mit Distanz, Ø- und Max-Speed sowie .gpx- und CSV-Export.',
       },
       {
         num: '07.',
@@ -1768,8 +1667,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '08.',
-        title: 'Konto, Cloud-Sync & Kostenlose Lizenz',
-        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt eine kostenlose Lizenz anzufordern — oder schreibe an michaeltillgaard@gmail.com für einen Code (YRT-XXXX-XXXX).',
+        title: 'Konto, Cloud-Sync & Kostenloser Zugang',
+        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an michaeltillgaard@gmail.com).',
       },
     ],
 
@@ -2042,45 +1941,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     lineOcsMeters: (meters) => `OCS +${meters} m`,
     lineAcquiringGps: (meters) => `Linie ${meters} m · GPS wird gesucht…`,
 
-    licenseGateTitle: 'Lizenz erforderlich',
-    licenseGateSubtitle: 'Gib deinen YachtRacing Timer-Lizenzcode ein, um dieses Gerät freizuschalten.',
+    licenseGateTitle: 'Zugang erforderlich',
     licenseGateTrialExpiredSubtitle:
-      'Deine 30-tägige Testphase ist abgelaufen. Gib einen Lizenzcode ein, um fortzufahren.',
-    licenseCodeLabel: 'Lizenzcode',
-    licenseCodePlaceholder: 'YRT-XXXX-XXXX',
-    activateLicenseBtn: 'Lizenz aktivieren',
-    activatingBtn: 'Wird aktiviert…',
-    backToTrialBtn: 'Zurück zur Testphase',
-    licenseOfflineHint: 'Nach der Aktivierung funktioniert die App offline auf dem Wasser.',
-    licenseFreeInfoPrefix: 'Eine Lizenz ist kostenlos und erhältlich per E-Mail an',
-    licenseErrFormat: 'Bitte gib einen gültigen Lizenzcode ein (z. B. YRT-XXXX-XXXX).',
-    licenseErrNotFound: 'Lizenzcode nicht gefunden. Bitte Schreibweise prüfen.',
-    licenseErrRevoked: 'Dieser Lizenzcode wurde vom Administrator gesperrt.',
-    licenseErrExpired: 'Dieser Lizenzcode ist abgelaufen.',
-    licenseErrMaxActivations: 'Maximale Geräteanzahl für diesen Code erreicht.',
-    licenseErrGeneric: 'Lizenz konnte nicht geprüft werden. Verbindung prüfen und erneut versuchen.',
-    openAdminBtn: 'Admin / Lizenzverwaltung',
-    licenseSettingsTitle: 'Lizenz & Admin',
-    licenseActiveText: (masked) => `Aktiv: ${masked}`,
+      'Deine 30-tägige Testphase ist abgelaufen. Melde dich mit Google oder bestätigter E-Mail an, um kostenlosen Zugang anzufragen.',
+    licenseOfflineHint: 'Nach der Freigabe funktioniert die App offline auf dem Wasser.',
+    licenseFreeInfoPrefix: 'Der Zugang ist kostenlos — über dein Konto anfordern oder per E-Mail an',
+    openAdminBtn: 'Admin-Verwaltung',
+    licenseSettingsTitle: 'Zugang & Admin',
     accountLicenseActiveText: (email) => `Über Konto freigeschaltet (${email})`,
     licenseTrialText: (days) =>
       `Testphase: noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
     frontNoLicenseTrial: (days) =>
-      `Keine aktive Lizenz · noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
-    licenseOpenModeText: 'Offener Modus (Lizenzpflicht aus)',
-    enterLicenseBtn: 'Code eingeben',
-    deactivateDeviceBtn: 'Lizenz entfernen',
-    confirmRemoveLicenseText:
-      'Lizenz von diesem Gerät entfernen? Falls die Testphase abgelaufen ist, wird wieder ein Code benötigt.',
-    confirmRemoveLicenseBtn: 'Ja, entfernen',
-    licenseOrAccountDivider: 'oder mit Konto',
+      `Testphase · noch ${days} ${days === 1 ? 'Tag' : 'Tage'}`,
+    licenseOpenModeText: 'Offener Modus (Freigabeprüfung aus)',
+    enterLicenseBtn: 'Zugang anfordern',
     licenseSignInWithAccountBtn: 'Mit Google oder E-Mail anmelden',
-    licenseManageAccountBtn: 'Konto verwalten / Lizenz anfordern',
+    licenseManageAccountBtn: 'Konto verwalten / Zugang anfordern',
     licenseAccountSignedInNote: (email) => `Angemeldet als ${email}`,
-    adminModalTitle: 'Lizenzverwaltung',
-    adminModalSubtitle: 'Firebase-Lizenz- & Testphasen-Verwaltung',
+    licenseRequestPromptHint: 'Tippe unten, um eine Freigabeanfrage zu senden.',
+    adminModalTitle: 'Admin-Verwaltung',
+    adminModalSubtitle: 'Zugangskontrolle, Testphase & Freigaben',
     adminGoogleDesc:
-      'Melde dich mit dem Administrator-Google-Konto an, um Lizenzcodes zu erstellen, zu verwalten und zu sperren.',
+      'Melde dich mit dem Administrator-Google-Konto an, um die 30-tägige Testphase zu steuern und Nutzer freizugeben.',
     adminGoogleLoginBtn: 'Mit Google anmelden',
     adminSignedInAs: (email) => `Angemeldet als ${email}`,
     adminNotAuthorized: (email) =>
@@ -2091,43 +1973,26 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminErrGeneric: 'Anmeldung fehlgeschlagen oder abgebrochen. Bitte erneut versuchen.',
     adminPermissionErr:
       'Firestore hat diese Aktion abgelehnt (fehlende Berechtigungen). Öffne Firebase Console → Firestore Database → Rules, füge die Regeln aus firestore.rules ein und klicke auf Publish.',
-    adminRequireLicenseLabel: 'Lizenz nach Testphase verlangen',
+    adminRequireLicenseLabel: 'Freigabe nach Testphase verlangen',
     adminRequireLicenseDesc: 'App sperren, sobald die kostenlose Testphase abläuft.',
     adminTrialDaysLabel: 'Kostenlose Testphase (Tage)',
-    adminTrialDaysDesc: 'Tage, die neue Nutzer die App vor der Code-Eingabe nutzen können.',
+    adminTrialDaysDesc: 'Tage, die neue Nutzer die App vor der Kontofreigabe nutzen können.',
     adminSavePolicyBtn: 'Speichern',
     adminSavedBadge: 'Gespeichert',
     adminTestLockBtn: 'Abgelaufene Testphase testen',
     adminResetTrialBtn: 'Lokale Testphase zurücksetzen (30T)',
-    adminCreateTitle: 'Neuen Lizenzcode erstellen',
-    adminLabelPlaceholder: 'Boot, Verein oder Segler (optional)',
-    adminMaxDevicesLabel: 'Max. Geräte',
-    adminValidityLabel: 'Gültigkeit',
-    adminValidityUnlimited: 'Unbegrenzt',
-    adminValidityDays: (days) => `${days} Tage`,
-    adminGenerateBtn: 'Code erstellen',
-    adminNoLicenses: 'Noch keine Lizenzcodes erstellt.',
-    adminActivationsText: (used, max) => `${used}/${max} Geräte`,
-    adminStatusActive: 'Aktiv',
-    adminStatusRevoked: 'Gesperrt',
-    adminStatusExpired: 'Abgelaufen',
-    adminCopyBtn: 'Kopieren',
-    adminCopiedBtn: 'Kopiert',
-    adminResetBtn: 'Zurücksetzen',
-    adminRevokeBtn: 'Sperren',
-    adminRestoreBtn: 'Freigeben',
-    adminDeleteBtn: 'Löschen',
-    adminTabLicenses: 'Lizenzcodes',
+    adminRefreshBtn: 'Aktualisieren',
     adminTabUsers: 'Nutzer',
+    adminPendingCountLabel: (n) => `${n} ausstehend`,
     adminNoUsers: 'Noch keine bestätigten Nutzerkonten registriert.',
     adminUserBadgeApproved: 'Freigegeben',
     adminUserBadgeRequested: 'Angefragt',
     adminUserBadgeTrial: 'Test',
-    adminApproveUserBtn: 'Kostenlose Lizenz freigeben',
+    adminApproveUserBtn: 'Kostenlosen Zugang freigeben',
     adminRevokeUserBtn: 'Entziehen',
 
     authModalTitle: 'Konto & Synchronisierung',
-    authModalSubtitle: 'Regattalog synchronisieren & Lizenz verwalten',
+    authModalSubtitle: 'Regattalog synchronisieren & Zugang verwalten',
     authTabSignIn: 'Anmelden',
     authTabSignUp: 'Konto erstellen',
     authGoogleBtn: 'Mit Google fortfahren',
@@ -2154,13 +2019,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authSyncNowBtn: 'Jetzt syncen',
     authSyncedBadge: 'Synchronisiert',
     authSignOutBtn: 'Abmelden',
-    authLicenseStatusApproved: 'Kostenlose Kontolizenz freigegeben',
-    authLicenseStatusRequested: 'Kostenlose Lizenz angefragt — wartet auf Freigabe',
+    authLicenseStatusApproved: 'Kostenloser Zugang freigegeben',
+    authLicenseStatusRequested: 'Kostenloser Zugang angefragt — wartet auf Freigabe',
     authLicenseStatusTrial: (days) =>
       `Testphase aktiv (noch ${days} ${days === 1 ? 'Tag' : 'Tage'})`,
     authRequestNoteLabel: 'Boot / Verein (optional)',
     authRequestNotePlaceholder: 'z. B. Bootsname oder Segelclub',
-    authRequestLicenseBtn: 'Kostenlose Lizenz anfordern',
+    authRequestLicenseBtn: 'Kostenlosen Zugang anfordern',
     authRequestSentMsg: 'Anfrage gespeichert! Der Administrator kann dein Konto nun freischalten.',
     authDeleteAccountBtn: 'Konto & Cloud-Daten löschen',
     authDeleteConfirmText:

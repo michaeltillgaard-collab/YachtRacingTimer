@@ -30,10 +30,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '2.',
-        title: 'Brug af tjenesten & Licens',
+        title: 'Brug af tjenesten & Adgang',
         paragraphs: [
-          '2.1 Licens og prøveperiode: Nye enheder tilbydes som udgangspunkt en gratis prøveperiode (f.eks. 30 dage), hvorefter adgangen kan begrænses, medmindre der indtastes en gyldig licenskode. Licenser stilles gratis til rådighed efter henvendelse pr. e-mail og gives uden garanti for oppetid eller fortsat adgang.',
-          '2.2 Tilladt brug: Tjenesten må kun bruges til lovlige formål og i overensstemmelse med dens tilsigtede anvendelse (tidsregistrering og logning under sejlads). Du må ikke forsøge at omgå licensmekanismer, reverse-engineere appen eller skade tjenestens infrastruktur eller andre brugeres adgang.',
+          '2.1 Prøveperiode og adgang: Nye brugere tilbydes som udgangspunkt en gratis prøveperiode (f.eks. 30 dage), hvorefter adgangen kræver en bekræftet brugerkonto (Google eller e-mail), der er godkendt af administratoren. Adgang stilles gratis til rådighed efter anmodning i appen eller pr. e-mail og gives uden garanti for oppetid eller fortsat adgang.',
+          '2.2 Tilladt brug: Tjenesten må kun bruges til lovlige formål og i overensstemmelse med dens tilsigtede anvendelse (tidsregistrering og logning under sejlads). Du må ikke forsøge at omgå adgangskontroller, reverse-engineere appen eller skade tjenestens infrastruktur eller andre brugeres adgang.',
           '2.3 Teknisk tilgængelighed: Tjenesten leveres "som den er" og "som tilgængelig". Der garanteres ikke uafbrudt drift, og funktioner kan ændres, suspenderes eller fjernes uden forudgående varsel, herunder ved misbrug eller tekniske/driftsmæssige hensyn.',
         ],
       },
@@ -50,8 +50,8 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Data, Privatliv & Tredjeparter (GDPR)',
         paragraphs: [
-          '4.1 Lokal lagring i browseren (localStorage): Appen kan bruges helt uden brugerkonto. Som udgangspunkt gemmes følgende data lokalt på din enhed: timer- og visningsindstillinger (lyd, vibration, sprog, tema, enheder), valgfrie båd- og målebrevsdata ("Min båd"), Race Log-opslag, pingede startlinjekoordinater, optagede GPS-sejlruter og hastigheder, cachede vinddata samt starttidspunkt for prøveperiode og lokal konto-/licensstatus (ved licenskode gemmes udelukkende en kryptografisk hashværdi).',
-          '4.2 Valgfri brugerkonto, e-mailbekræftelse & Cloud-synkronisering (Google Firebase): Hvis du vælger at logge ind med Google eller e-mail og adgangskode (med obligatorisk e-mailbekræftelse), behandles din e-mailadresse, dit valgfrie navn/bådnavn, din prøveperiodes starttidspunkt og licensstatus i Google Firebase Authentication og Cloud Firestore (/users/{uid}). Når din e-mail er bekræftet, synkroniseres dine Race Log-opslag og tilknyttede GPS-ruter (/users/{uid}/races/{raceId}) automatisk på tværs af dine enheder, så snart der er internetforbindelse. Dataene er strengt begrænset til din egen konto (samt administratorens adgang til at godkende gratis licensanmodninger).',
+          '4.1 Lokal lagring i browseren (localStorage): Appen kan bruges helt uden brugerkonto i prøveperioden. Som udgangspunkt gemmes følgende data lokalt på din enhed: timer- og visningsindstillinger (lyd, vibration, sprog, tema, enheder), valgfrie båd- og målebrevsdata ("Min båd"), Race Log-opslag, pingede startlinjekoordinater, optagede GPS-sejlruter og hastigheder, cachede vinddata samt starttidspunkt for prøveperiode og lokal kontostatus.',
+          '4.2 Brugerkonto, e-mailbekræftelse & Cloud-synkronisering (Google Firebase): Hvis du logger ind med Google eller e-mail og adgangskode (med obligatorisk e-mailbekræftelse), behandles din e-mailadresse, dit valgfrie navn/bådnavn, din prøveperiodes starttidspunkt og godkendelsesstatus i Google Firebase Authentication og Cloud Firestore (/users/{uid}). Når din e-mail er bekræftet, synkroniseres dine Race Log-opslag og tilknyttede GPS-ruter (/users/{uid}/races/{raceId}) automatisk på tværs af dine enheder, så snart der er internetforbindelse. Dataene er strengt begrænset til din egen konto (samt administratorens adgang til at godkende gratis adgangsanmodninger).',
           '4.3 Vejrdata (Open-Meteo): Hvis lokal vindvisning er aktiv, sender appen dine afrundede GPS-koordinater (4 decimaler) til Open-Meteo (api.open-meteo.com) uden bruger-ID for at hente aktuelle vinddata. Brug af vejrdata er underlagt Open-Meteos tilgængelighed og vilkår.',
           '4.4 Søkort (OpenSeaMap), eksport & sletning af konto: Når du ser en rute i OpenSeaMap-visningen eller åbner linket til OpenSeaMap, henter din browser søkort- og sømærkefliser fra OpenStreetMap (tile.openstreetmap.org) og OpenSeaMap (tiles.openseamap.org / map.openseamap.org) uden bruger-ID, underlagt deres respektive vilkår. Eksport til GPX/CSV sker lokalt. Du kan til enhver tid slette din konto og alle cloud-synkroniserede Race Log- og GPS-data direkte i appen under Indstillinger → Konto → Slet konto & cloud-data.',
           '4.5 Ingen reklamecookies eller sporing: YachtRacing Timer bruger ingen reklamecookies, tracking-pixels eller adfærdsanalyse.',
@@ -104,7 +104,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Kontakt & Sprogversioner',
         paragraphs: [
-          'Har du spørgsmål til disse vilkår, dine lokale data eller ønsker du en gratis licens, kan du kontakte udbyderen direkte. Ved eventuel fortolkningstvivl mellem den danske, engelske og tyske udgave af disse vilkår har den danske udgave forrang.',
+          'Har du spørgsmål til disse vilkår, dine lokale data eller ønsker du gratis adgang, kan du kontakte udbyderen direkte. Ved eventuel fortolkningstvivl mellem den danske, engelske og tyske udgave af disse vilkår har den danske udgave forrang.',
         ],
         showContactLink: true,
       },
@@ -126,10 +126,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '2.',
-        title: 'Use of the Service & License',
+        title: 'Use of the Service & Access',
         paragraphs: [
-          '2.1 License & Free Trial: New devices generally receive a free trial period (e.g., 30 days), after which access may be limited unless a valid license code is entered. Licenses are issued free of charge upon email request without any guarantee of uptime or continued availability.',
-          '2.2 Permitted Use: You may use the app solely for lawful purposes consistent with sailing race timing and logging. You must not attempt to bypass licensing checks, reverse-engineer the app, or interfere with the service infrastructure.',
+          '2.1 Free Trial & Access: New users generally receive a free trial period (e.g., 30 days), after which continued access requires a verified user account (Google or email) approved by the administrator. Access is granted free of charge upon in-app request or email inquiry without any guarantee of uptime or continued availability.',
+          '2.2 Permitted Use: You may use the app solely for lawful purposes consistent with sailing race timing and logging. You must not attempt to bypass access controls, reverse-engineer the app, or interfere with the service infrastructure.',
           '2.3 Availability: The service is provided "as is" and "as available". Uninterrupted operation is not guaranteed, and features may be modified or removed without prior notice where reasonably justified by technical, operational, or abuse-prevention reasons.',
         ],
       },
@@ -146,8 +146,8 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Data, Privacy & Third Parties (GDPR)',
         paragraphs: [
-          '4.1 Local Browser Storage (localStorage): The app can be used without an account. By default, the following data is stored locally on your device: timer and display preferences (sound, vibration, language, theme, units), optional boat and certificate profile ("My Boat"), Race Log entries, start-line GPS pings, recorded race GPS tracks/speeds, cached local wind readings, trial start timestamp, and local license/account cache (license codes store only a cryptographic hash, never plaintext).',
-          '4.2 Optional User Account, Email Verification & Cloud Sync (Google Firebase): If you choose to sign in with Google or email and password (with mandatory email verification), your email address, optional boat/sailor name, trial start timestamp, and license approval status are stored in Google Firebase Authentication and Cloud Firestore (/users/{uid}). Once verified, your Race Log entries and attached GPS tracks (/users/{uid}/races/{raceId}) sync automatically across your devices whenever online. Access is restricted strictly to your authenticated account (plus admin approval of free license requests).',
+          '4.1 Local Browser Storage (localStorage): The app can be used without an account during the free trial. By default, the following data is stored locally on your device: timer and display preferences (sound, vibration, language, theme, units), optional boat and certificate profile ("My Boat"), Race Log entries, start-line GPS pings, recorded race GPS tracks/speeds, cached local wind readings, trial start timestamp, and local account cache.',
+          '4.2 User Account, Email Verification & Cloud Sync (Google Firebase): If you sign in with Google or email and password (with mandatory email verification), your email address, optional boat/sailor name, trial start timestamp, and approval status are stored in Google Firebase Authentication and Cloud Firestore (/users/{uid}). Once verified, your Race Log entries and attached GPS tracks (/users/{uid}/races/{raceId}) sync automatically across your devices whenever online. Access is restricted strictly to your authenticated account (plus admin approval of free access requests).',
           '4.3 Weather Data (Open-Meteo): When local wind telemetry is active, the app sends your rounded GPS coordinates (4 decimal places) without any user identifier to Open-Meteo (api.open-meteo.com) to fetch current wind conditions.',
           '4.4 Nautical Charts (OpenSeaMap), Exports & Account Deletion: When viewing a track in the OpenSeaMap tab or opening the OpenSeaMap link, your browser requests chart and seamark tiles from OpenStreetMap (tile.openstreetmap.org) and OpenSeaMap (tiles.openseamap.org / map.openseamap.org) without any user identifier, subject to their respective terms. CSV/GPX exports run locally. You can permanently delete your account and all cloud-synced Race Log & GPS records anytime inside Settings → Account → Delete account & cloud data.',
           '4.5 No Advertising Cookies or Tracking: YachtRacing Timer uses zero ad cookies, tracking pixels, or behavioral analytics.',
@@ -200,7 +200,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Contact & Language Precedence',
         paragraphs: [
-          'For questions about these terms, your local data, or to request a free license, please contact the publisher directly. In the event of any discrepancy between the Danish, English, and German versions, the Danish version prevails.',
+          'For questions about these terms, your local data, or to request free access, please contact the publisher directly. In the event of any discrepancy between the Danish, English, and German versions, the Danish version prevails.',
         ],
         showContactLink: true,
       },
@@ -222,10 +222,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '2.',
-        title: 'Nutzung des Dienstes & Lizenz',
+        title: 'Nutzung des Dienstes & Zugang',
         paragraphs: [
-          '2.1 Lizenz & Testphase: Neue Geräte erhalten grundsätzlich eine kostenlose Testphase (z. B. 30 Tage); danach kann der Zugriff eingeschränkt werden, sofern kein gültiger Lizenzcode eingegeben wird. Lizenzen werden auf Anfrage per E-Mail kostenlos vergeben – ohne Garantie für Verfügbarkeit oder dauerhaften Betrieb.',
-          '2.2 Zulässige Nutzung: Der Dienst darf nur zu rechtmäßigen Zwecken für Zeitnahme und Logbuchführung beim Segeln genutzt werden. Das Umgehen von Lizenzprüfungen, Reverse Engineering oder Stören der Infrastruktur ist untersagt.',
+          '2.1 Testphase & Zugang: Neue Nutzer erhalten grundsätzlich eine kostenlose Testphase (z. B. 30 Tage); danach erfordert der weitere Zugang ein bestätigtes Benutzerkonto (Google oder E-Mail), das vom Administrator freigegeben wurde. Der Zugang wird auf Anfrage in der App oder per E-Mail kostenlos gewährt – ohne Garantie für Verfügbarkeit oder dauerhaften Betrieb.',
+          '2.2 Zulässige Nutzung: Der Dienst darf nur zu rechtmäßigen Zwecken für Zeitnahme und Logbuchführung beim Segeln genutzt werden. Das Umgehen von Zugangskontrollen, Reverse Engineering oder Stören der Infrastruktur ist untersagt.',
           '2.3 Verfügbarkeit: Der Dienst wird „wie besehen“ und „wie verfügbar“ bereitgestellt. Ein unterbrechungsfreier Betrieb wird nicht garantiert; Funktionen können aus technischen, betrieblichen Gründen oder bei Missbrauch ohne Vorankündigung geändert oder entfernt werden.',
         ],
       },
@@ -242,8 +242,8 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Daten, Datenschutz & Drittanbieter (DSGVO)',
         paragraphs: [
-          '4.1 Lokale Speicherung (localStorage): Die App lässt sich vollständig ohne Benutzerkonto nutzen. Standardmäßig werden lokal auf deinem Gerät gespeichert: Timer- und Anzeigeeinstellungen (Ton, Vibration, Sprache, Design, Einheiten), optionale Boots- und Messbriefdaten („Mein Boot“), Regattalog-Einträge, Startlinien-Pings, aufgezeichnete GPS-Tracks/Geschwindigkeiten, zwischengespeicherte Windwerte, Beginn der Testphase sowie lokaler Konto-/Lizenzstatus (bei Lizenzcodes nur ein kryptografischer Hash, kein Klartext).',
-          '4.2 Optionales Konto, E-Mail-Bestätigung & Cloud-Sync (Google Firebase): Wenn du dich mit Google oder E-Mail & Passwort (mit verpflichtender E-Mail-Bestätigung) anmeldest, werden deine E-Mail-Adresse, optionaler Name/Bootsname, Beginn der Testphase und Lizenzstatus in Google Firebase Authentication und Cloud Firestore (/users/{uid}) gespeichert. Nach Bestätigung werden dein Regattalog und verknüpfte GPS-Tracks (/users/{uid}/races/{raceId}) automatisch geräteübergreifend synchronisiert, sobald eine Verbindung besteht. Der Zugriff ist streng auf dein Konto beschränkt (sowie auf die Admin-Freigabe kostenloser Lizenzanfragen).',
+          '4.1 Lokale Speicherung (localStorage): Die App lässt sich während der Testphase ohne Benutzerkonto nutzen. Standardmäßig werden lokal auf deinem Gerät gespeichert: Timer- und Anzeigeeinstellungen (Ton, Vibration, Sprache, Design, Einheiten), optionale Boots- und Messbriefdaten („Mein Boot“), Regattalog-Einträge, Startlinien-Pings, aufgezeichnete GPS-Tracks/Geschwindigkeiten, zwischengespeicherte Windwerte, Beginn der Testphase sowie lokaler Kontostatus.',
+          '4.2 Benutzerkonto, E-Mail-Bestätigung & Cloud-Sync (Google Firebase): Wenn du dich mit Google oder E-Mail & Passwort (mit verpflichtender E-Mail-Bestätigung) anmeldest, werden deine E-Mail-Adresse, optionaler Name/Bootsname, Beginn der Testphase und Freigabestatus in Google Firebase Authentication und Cloud Firestore (/users/{uid}) gespeichert. Nach Bestätigung werden dein Regattalog und verknüpfte GPS-Tracks (/users/{uid}/races/{raceId}) automatisch geräteübergreifend synchronisiert, sobald eine Verbindung besteht. Der Zugriff ist streng auf dein Konto beschränkt (sowie auf die Admin-Freigabe kostenloser Zugangsanfragen).',
           '4.3 Wetterdaten (Open-Meteo): Bei aktiver Lokalwind-Anzeige sendet die App auf 4 Nachkommastellen gerundete GPS-Koordinaten ohne Nutzer-ID an Open-Meteo (api.open-meteo.com), um aktuelle Windwerte abzurufen.',
           '4.4 Seekarten (OpenSeaMap), Exporte & Kontolöschung: Beim Öffnen der OpenSeaMap-Ansicht oder des OpenSeaMap-Links lädt dein Browser Karten- und Seezeichen-Kacheln von OpenStreetMap (tile.openstreetmap.org) und OpenSeaMap (tiles.openseamap.org / map.openseamap.org) ohne Nutzerkennung (es gelten deren jeweilige Nutzungsbedingungen). CSV-/GPX-Exporte erfolgen lokal. Du kannst dein Konto samt allen in der Cloud synchronisierten Regattalog- und GPS-Daten jederzeit unter Einstellungen → Konto → Konto & Cloud-Daten löschen dauerhaft entfernen.',
           '4.5 Keine Werbe-Cookies oder Tracking: YachtRacing Timer verwendet keinerlei Werbe-Cookies, Tracking-Pixel oder Nutzungsanalyse.',
@@ -296,7 +296,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Kontakt & Sprachfassung',
         paragraphs: [
-          'Bei Fragen zu diesen Bedingungen, deinen lokalen Daten oder für eine kostenlose Lizenz wende dich direkt an den Anbieter. Bei Auslegungsunterschieden zwischen der dänischen, englischen und deutschen Fassung ist die dänische Fassung maßgeblich.',
+          'Bei Fragen zu diesen Bedingungen, deinen lokalen Daten oder für einen kostenlosen Zugang wende dich direkt an den Anbieter. Bei Auslegungsunterschieden zwischen der dänischen, englischen und deutschen Fassung ist die dänische Fassung maßgeblich.',
         ],
         showContactLink: true,
       },

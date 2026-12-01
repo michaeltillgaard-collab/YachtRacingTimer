@@ -1,16 +1,7 @@
 export const ADMIN_PRIMARY_EMAIL = 'michaeltillgaard@gmail.com';
 const TRIAL_START_KEY = 'racetimer.trialStartMs';
-const LICENSE_RECEIPT_KEY = 'racetimer.licenseReceipt';
 const POLICY_CACHE_KEY = 'racetimer.licensingPolicy';
 const ACCOUNT_CACHE_KEY = 'racetimer.accountCache';
-
-export interface ActiveLicenseInfo {
-  codeHash: string;
-  codeMasked: string;
-  label: string;
-  activationVersion: number;
-  expiresAtMs: number | null;
-}
 
 export interface CachedAccountInfo {
   uid: string;
@@ -36,22 +27,7 @@ export interface AccessStatus {
   trialDays: number;
   trialDaysRemaining: number;
   trialEndsAtMs: number;
-  license: ActiveLicenseInfo | null;
   account: CachedAccountInfo | null;
-}
-
-export interface AdminLicenseItem {
-  id: string;
-  code: string;
-  codeHash: string;
-  codeMasked: string;
-  label: string;
-  maxActivations: number;
-  activations: number;
-  activationVersion: number;
-  revoked: boolean;
-  createdAtMs: number;
-  expiresAtMs: number | null;
 }
 
 export interface AdminUserAccount {
@@ -64,30 +40,6 @@ export interface AdminUserAccount {
   licenseRequestedAtMs: number | null;
   trialStartedAtMs: number;
   createdAtMs: number;
-}
-
-export type LicenseActivationErrorCode =
-  | 'INVALID_FORMAT'
-  | 'CODE_NOT_FOUND'
-  | 'CODE_REVOKED'
-  | 'CODE_EXPIRED'
-  | 'MAX_ACTIVATIONS'
-  | 'OFFLINE_OR_ERROR';
-
-export class LicenseActivationError extends Error {
-  code: LicenseActivationErrorCode;
-  constructor(code: LicenseActivationErrorCode) {
-    super(code);
-    this.code = code;
-  }
-}
-
-export async function sha256Hex(value: string): Promise<string> {
-  const bytes = new TextEncoder().encode(value);
-  const digest = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
 }
 
 export function getOrCreateTrialStartMs(): number {
@@ -104,42 +56,6 @@ export function getOrCreateTrialStartMs(): number {
     return now;
   } catch {
     return Date.now();
-  }
-}
-
-export function loadLocalReceipt(): ActiveLicenseInfo | null {
-  try {
-    const raw = localStorage.getItem(LICENSE_RECEIPT_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<ActiveLicenseInfo>;
-    if (
-      typeof parsed.codeHash === 'string' &&
-      typeof parsed.codeMasked === 'string' &&
-      typeof parsed.activationVersion === 'number'
-    ) {
-      return {
-        codeHash: parsed.codeHash,
-        codeMasked: parsed.codeMasked,
-        label: typeof parsed.label === 'string' ? parsed.label : '',
-        activationVersion: parsed.activationVersion,
-        expiresAtMs: typeof parsed.expiresAtMs === 'number' ? parsed.expiresAtMs : null,
-      };
-    }
-  } catch {
-    // Ignore malformed receipt
-  }
-  return null;
-}
-
-export function saveLocalReceipt(receipt: ActiveLicenseInfo | null): void {
-  try {
-    if (!receipt) {
-      localStorage.removeItem(LICENSE_RECEIPT_KEY);
-    } else {
-      localStorage.setItem(LICENSE_RECEIPT_KEY, JSON.stringify(receipt));
-    }
-  } catch {
-    // Ignore storage errors
   }
 }
 
@@ -211,10 +127,6 @@ export function saveCachedPolicy(policy: LicensingPolicy): void {
   }
 }
 
-export function clearLocalLicense(): void {
-  saveLocalReceipt(null);
-}
-
 export function expireLocalTrialForTesting(): void {
   try {
     const past = Date.now() - 31 * 86_400_000;
@@ -235,7 +147,6 @@ export function resetLocalTrial(): void {
 export function computeAccessStatus(
   trialStartMs: number,
   policy: LicensingPolicy,
-  receipt: ActiveLicenseInfo | null,
   account: CachedAccountInfo | null = null
 ): AccessStatus {
   const effectiveTrialStart =
@@ -248,14 +159,13 @@ export function computeAccessStatus(
 
   const accountLicensed = Boolean(account && account.emailVerified && account.licenseApproved);
 
-  if (receipt || accountLicensed) {
+  if (accountLicensed) {
     return {
       mode: 'licensed',
       licensingEnabled: policy.licensingEnabled,
       trialDays: policy.trialDays,
       trialDaysRemaining,
       trialEndsAtMs,
-      license: receipt,
       account,
     };
   }
@@ -267,7 +177,6 @@ export function computeAccessStatus(
       trialDays: policy.trialDays,
       trialDaysRemaining,
       trialEndsAtMs,
-      license: null,
       account,
     };
   }
@@ -279,7 +188,6 @@ export function computeAccessStatus(
       trialDays: policy.trialDays,
       trialDaysRemaining,
       trialEndsAtMs,
-      license: null,
       account,
     };
   }
@@ -290,7 +198,6 @@ export function computeAccessStatus(
     trialDays: policy.trialDays,
     trialDaysRemaining: 0,
     trialEndsAtMs,
-    license: null,
     account,
   };
 }
@@ -303,10 +210,5 @@ export function getInstantAccessStatus(): AccessStatus {
   const trialStartMs = getOrCreateTrialStartMs();
   const policy = loadCachedPolicy();
   const account = loadCachedAccount();
-  let receipt = loadLocalReceipt();
-  if (receipt && receipt.expiresAtMs !== null && receipt.expiresAtMs <= Date.now()) {
-    saveLocalReceipt(null);
-    receipt = null;
-  }
-  return computeAccessStatus(trialStartMs, policy, receipt, account);
+  return computeAccessStatus(trialStartMs, policy, account);
 }
