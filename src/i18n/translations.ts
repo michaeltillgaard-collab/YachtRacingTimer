@@ -395,6 +395,8 @@ export interface Translations {
   authErrPopupBlocked: string;
   authErrTooManyRequests: string;
   authErrRequiresRecentLogin: string;
+  authErrDiffCred: string;
+  authErrOpNotAllowed: string;
   authErrGeneric: string;
 }
 
@@ -944,6 +946,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authErrPopupBlocked: 'Sign-in popup was blocked. Allow popups for this site and try again.',
     authErrTooManyRequests: 'Too many attempts. Please wait a moment and try again.',
     authErrRequiresRecentLogin: 'For security, enter your password or re-authenticate with Google to delete your account.',
+    authErrDiffCred: 'An account already exists with this email using email & password. Sign in with email instead.',
+    authErrOpNotAllowed: 'This sign-in method is not enabled in Firebase Authentication.',
     authErrGeneric: 'Authentication failed. Please check your connection and try again.',
   },
 
@@ -1492,6 +1496,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authErrPopupBlocked: 'Login-vinduet blev blokeret. Tillad popups for siden og prøv igen.',
     authErrTooManyRequests: 'For mange forsøg. Vent et øjeblik og prøv igen.',
     authErrRequiresRecentLogin: 'Af sikkerhedshensyn skal du indtaste din adgangskode eller logge ind med Google igen for at slette kontoen.',
+    authErrDiffCred: 'Der findes allerede en konto med denne e-mail via e-mail & adgangskode. Log ind med e-mail i stedet.',
+    authErrOpNotAllowed: 'Denne login-metode er ikke aktiveret under Firebase Authentication.',
     authErrGeneric: 'Login mislykkedes. Tjek forbindelsen og prøv igen.',
   },
 
@@ -2040,6 +2046,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authErrPopupBlocked: 'Anmeldefenster wurde blockiert. Bitte Popups erlauben und erneut versuchen.',
     authErrTooManyRequests: 'Zu viele Versuche. Bitte kurz warten und erneut versuchen.',
     authErrRequiresRecentLogin: 'Bitte gib aus Sicherheitsgründen dein Passwort ein oder melde dich erneut mit Google an.',
+    authErrDiffCred: 'Mit dieser E-Mail existiert bereits ein Konto per E-Mail & Passwort. Bitte mit E-Mail anmelden.',
+    authErrOpNotAllowed: 'Diese Anmeldemethode ist in Firebase Authentication nicht aktiviert.',
     authErrGeneric: 'Anmeldung fehlgeschlagen. Verbindung prüfen und erneut versuchen.',
   },
 };

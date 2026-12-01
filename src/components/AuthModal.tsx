@@ -75,6 +75,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const mapAuthError = useCallback(
     (err: unknown): string => {
       const code = (err as { code?: string })?.code || '';
+      const msg = err instanceof Error ? err.message.toLowerCase() : String(err).toLowerCase();
       switch (code) {
         case 'auth/invalid-email':
           return t.authErrInvalidEmail;
@@ -88,6 +89,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return t.authErrWeakPassword;
         case 'auth/popup-blocked':
         case 'auth/popup-closed-by-user':
+        case 'auth/cancelled-popup-request':
           return t.authErrPopupBlocked;
         case 'auth/too-many-requests':
           return t.authErrTooManyRequests;
@@ -95,7 +97,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           return t.adminAuthDomainErr;
         case 'auth/requires-recent-login':
           return t.authErrRequiresRecentLogin;
+        case 'auth/account-exists-with-different-credential':
+          return t.authErrDiffCred;
+        case 'auth/operation-not-allowed':
+          return t.authErrOpNotAllowed;
         default:
+          if (msg.includes('permission') || msg.includes('insufficient')) {
+            return t.adminPermissionErr;
+          }
+          if (code && code !== 'auth/network-request-failed') {
+            return `${t.authErrGeneric} (${code})`;
+          }
           return t.authErrGeneric;
       }
     },

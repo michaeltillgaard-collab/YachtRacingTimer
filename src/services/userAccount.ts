@@ -215,7 +215,24 @@ export async function signOutCurrentUser(): Promise<void> {
   saveCachedAccount(null);
 }
 
-export async function ensureAndFetchUserAccount(user: User): Promise<CachedAccountInfo> {
+const inflightUserEnsure = new Map<string, Promise<CachedAccountInfo>>();
+
+export function ensureAndFetchUserAccount(user: User): Promise<CachedAccountInfo> {
+  const existingPromise = inflightUserEnsure.get(user.uid);
+  if (existingPromise) {
+    return existingPromise;
+  }
+
+  const run = ensureAndFetchUserAccountInternal(user).finally(() => {
+    if (inflightUserEnsure.get(user.uid) === run) {
+      inflightUserEnsure.delete(user.uid);
+    }
+  });
+  inflightUserEnsure.set(user.uid, run);
+  return run;
+}
+
+async function ensureAndFetchUserAccountInternal(user: User): Promise<CachedAccountInfo> {
   const baseEmail = (user.email || '').trim().slice(0, 200);
   const baseName = (user.displayName || '').trim().slice(0, 80);
 
@@ -273,7 +290,21 @@ export async function ensureAndFetchUserAccount(user: User): Promise<CachedAccou
       });
       snap = await getDoc(ref);
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, path, user);
+      // If another tab/listener created the user doc concurrently, fall back to reading it
+      let recoveredSnap = null;
+      try {
+        const check = await getDoc(ref);
+        if (check.exists()) {
+          recoveredSnap = check;
+        }
+      } catch {
+        // Ignore secondary read failure and report original error
+      }
+      if (recoveredSnap) {
+        snap = recoveredSnap;
+      } else {
+        handleFirestoreError(error, OperationType.CREATE, path, user);
+      }
     }
   } else {
     const existing = snap.data();
