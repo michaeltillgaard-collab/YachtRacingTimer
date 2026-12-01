@@ -34,9 +34,12 @@ export const EMPTY_BOAT_PROFILE: BoatProfile = {
   mmsi: '',
 };
 
-export function loadBoatProfile(): BoatProfile {
+export function getBoatProfileStorageKey(uid?: string | null): string {
+  return uid ? `${BOAT_PROFILE_KEY}.${uid}` : BOAT_PROFILE_KEY;
+}
+
+function parseBoatProfileRaw(raw: string | null): BoatProfile {
   try {
-    const raw = localStorage.getItem(BOAT_PROFILE_KEY);
     if (!raw) return { ...EMPTY_BOAT_PROFILE };
     const parsed = JSON.parse(raw) as Partial<BoatProfile>;
     if (!parsed || typeof parsed !== 'object') return { ...EMPTY_BOAT_PROFILE };
@@ -69,7 +72,29 @@ export function loadBoatProfile(): BoatProfile {
   }
 }
 
-export function saveBoatProfile(profile: BoatProfile): BoatProfile {
+export function loadBoatProfile(uid?: string | null): BoatProfile {
+  try {
+    if (!uid) {
+      return parseBoatProfileRaw(localStorage.getItem(BOAT_PROFILE_KEY));
+    }
+    const userKey = getBoatProfileStorageKey(uid);
+    const userProfile = parseBoatProfileRaw(localStorage.getItem(userKey));
+    if (hasBoatProfileData(userProfile)) {
+      return userProfile;
+    }
+    const guestProfile = parseBoatProfileRaw(localStorage.getItem(BOAT_PROFILE_KEY));
+    if (hasBoatProfileData(guestProfile)) {
+      localStorage.setItem(userKey, JSON.stringify(guestProfile));
+      localStorage.removeItem(BOAT_PROFILE_KEY);
+      return guestProfile;
+    }
+    return userProfile;
+  } catch {
+    return { ...EMPTY_BOAT_PROFILE };
+  }
+}
+
+export function saveBoatProfile(profile: BoatProfile, uid?: string | null): BoatProfile {
   const clean: BoatProfile = {
     boatName: profile.boatName.trim().slice(0, 60),
     sailNumber: profile.sailNumber.trim().slice(0, 30),
@@ -86,11 +111,12 @@ export function saveBoatProfile(profile: BoatProfile): BoatProfile {
     updatedAt: Date.now(),
   };
   try {
+    const key = getBoatProfileStorageKey(uid);
     const hasAny = hasBoatProfileData(clean);
     if (!hasAny) {
-      localStorage.removeItem(BOAT_PROFILE_KEY);
+      localStorage.removeItem(key);
     } else {
-      localStorage.setItem(BOAT_PROFILE_KEY, JSON.stringify(clean));
+      localStorage.setItem(key, JSON.stringify(clean));
     }
   } catch {
     // Ignore storage errors

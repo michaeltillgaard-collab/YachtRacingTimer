@@ -1223,7 +1223,9 @@ export default function App() {
               open
               onClose={() => setAdminModalOpen(false)}
               onLicensePolicyChanged={() => {
-                setAccessStatus(getInstantAccessStatus());
+                const instant = getInstantAccessStatus();
+                setAccessStatus(instant);
+                syncActiveRaceLogAccount(instant.account?.uid ?? null);
                 void refreshLicenseStatus();
               }}
               theme={theme}
@@ -1881,6 +1883,7 @@ export default function App() {
             entries={raceLogEntries}
             onSaveEntry={handleSaveRaceLogEntry}
             onDeleteEntry={handleDeleteRaceLogEntry}
+            accountUid={accessStatus.account?.uid ?? null}
             syncStatus={syncStatus}
             currentWind={wind}
             windUnit={windUnit}
@@ -2235,7 +2238,9 @@ export default function App() {
             open
             onClose={() => setAdminModalOpen(false)}
             onLicensePolicyChanged={() => {
-              setAccessStatus(getInstantAccessStatus());
+              const instant = getInstantAccessStatus();
+              setAccessStatus(instant);
+              syncActiveRaceLogAccount(instant.account?.uid ?? null);
               void refreshLicenseStatus();
             }}
             theme={theme}

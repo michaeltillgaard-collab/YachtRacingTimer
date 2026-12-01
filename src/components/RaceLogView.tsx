@@ -58,6 +58,7 @@ interface RaceLogViewProps {
   entries: RaceLogEntry[];
   onSaveEntry: (entry: RaceLogEntry) => void;
   onDeleteEntry: (id: string) => void;
+  accountUid?: string | null;
   syncStatus?: RaceSyncStatus;
   currentWind: WindReading | null;
   windUnit: WindUnit;
@@ -82,6 +83,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   entries,
   onSaveEntry,
   onDeleteEntry,
+  accountUid = null,
   syncStatus = 'local',
   currentWind,
   windUnit,
@@ -94,7 +96,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   t,
 }) => {
   const [activeTab, setActiveTab] = useState<'races' | 'boat'>('races');
-  const [boatProfile, setBoatProfile] = useState<BoatProfile>(() => loadBoatProfile());
+  const [boatProfile, setBoatProfile] = useState<BoatProfile>(() => loadBoatProfile(accountUid));
+  const prevAccountUidRef = useRef<string | null>(accountUid);
 
   const boatAutoSummary = useMemo(
     () =>
@@ -179,8 +182,23 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     onClearDraft?.();
   };
 
+  useEffect(() => {
+    if (prevAccountUidRef.current === accountUid) return;
+    prevAccountUidRef.current = accountUid;
+    const nextProfile = loadBoatProfile(accountUid);
+    setBoatProfile(nextProfile);
+    if (!editingId && !draftEntry) {
+      setBoatClass(
+        formatBoatLogSummary(nextProfile, {
+          spinnakerShort: t.myBoatSailConfigSpinShort,
+          nonSpinnakerShort: t.myBoatSailConfigNoSpinShort,
+        })
+      );
+    }
+  }, [accountUid, editingId, draftEntry, t.myBoatSailConfigSpinShort, t.myBoatSailConfigNoSpinShort]);
+
   const handleSaveBoatProfile = (next: BoatProfile): BoatProfile => {
-    const saved = saveBoatProfile(next);
+    const saved = saveBoatProfile(next, accountUid);
     setBoatProfile(saved);
     if (!editingId && !boatClass.trim()) {
       const nextSummary = formatBoatLogSummary(saved, {
@@ -484,6 +502,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
 
         {activeTab === 'boat' ? (
           <MyBoatPanel
+            key={accountUid ?? 'guest'}
             profile={boatProfile}
             onSaveProfile={handleSaveBoatProfile}
             isDay={isDay}
