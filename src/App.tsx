@@ -1196,25 +1196,9 @@ export default function App() {
         }`}
       >
         {isFrontPage ? (
-          /* Front page brand lockup matching the screenshot */
-          <div className="flex min-w-0 items-center gap-2.5">
+          /* Front page brand mark (logo only; title is shown in the hero below) */
+          <div className="flex shrink-0 items-center">
             <YachtLogoMark className="h-7 w-7 shrink-0" isDay={isDay} />
-            <div className="min-w-0">
-              <div
-                className={`truncate text-base leading-tight font-bold tracking-tight sm:text-lg ${
-                  isDay ? 'text-slate-900' : 'text-white'
-                }`}
-              >
-                YachtRacing Timer
-              </div>
-              <div
-                className={`hidden text-[10px] font-semibold tracking-[0.18em] uppercase sm:block ${
-                  isDay ? 'text-slate-500' : 'text-slate-400'
-                }`}
-              >
-                {t.tagline}
-              </div>
-            </div>
           </div>
         ) : (
           /* Timer / Countdown status bar with far-left back/switch button */
