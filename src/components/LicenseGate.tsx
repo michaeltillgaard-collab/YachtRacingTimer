@@ -125,12 +125,12 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
             <p className="m-0">
               {t.licenseFreeInfoPrefix}{' '}
               <a
-                href="mailto:michaeltillgaard@gmail.com?subject=YachtRacing%20Timer%20Access"
+                href="mailto:support@yachtracing.dk?subject=YachtRacing%20Timer%20Access"
                 className={`font-semibold underline underline-offset-2 ${
                   isDay ? 'text-emerald-800' : 'text-[#18ff4d]'
                 }`}
               >
-                michaeltillgaard@gmail.com
+                support@yachtracing.dk
               </a>
               .
             </p>
@@ -214,7 +214,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
           isDay ? 'text-slate-400' : 'text-neutral-600'
         }`}
       >
-        <span>© 2026 Michael Tillgaard</span>
+        <span>© 2026 Yachtracing.dk</span>
         <span aria-hidden="true">·</span>
         <button
           type="button"

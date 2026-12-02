@@ -99,16 +99,16 @@ export const TermsModal: React.FC<TermsModalProps> = ({ open, onClose, theme, la
                           : 'border-neutral-800 bg-[#0b0f10] text-neutral-200'
                       }`}
                     >
-                      <span className="font-semibold">Michael Tillgaard</span>
+                      <span className="font-semibold">Yachtracing.dk</span>
                       <span aria-hidden="true">·</span>
                       <a
-                        href="mailto:michaeltillgaard@gmail.com?subject=YachtRacing%20Timer"
+                        href="mailto:support@yachtracing.dk?subject=YachtRacing%20Timer"
                         className={`inline-flex items-center gap-1 font-semibold underline underline-offset-2 ${
                           isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
                         }`}
                       >
                         <Mail className="h-3.5 w-3.5 shrink-0" />
-                        michaeltillgaard@gmail.com
+                        support@yachtracing.dk
                       </a>
                     </div>
                   )}
@@ -122,7 +122,7 @@ export const TermsModal: React.FC<TermsModalProps> = ({ open, onClose, theme, la
         <div
           className={`flex items-center justify-between gap-3 border-t px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5 ${dividerCls}`}
         >
-          <span className={`text-[11px] ${subCls}`}>© 2026 Michael Tillgaard</span>
+          <span className={`text-[11px] ${subCls}`}>© 2026 Yachtracing.dk</span>
           <button
             type="button"
             onClick={onClose}

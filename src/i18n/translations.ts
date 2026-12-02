@@ -619,7 +619,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Account, Cloud Sync & Free Access',
-        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email michaeltillgaard@gmail.com).',
+        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email support@yachtracing.dk).',
       },
     ],
 
@@ -1204,7 +1204,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Konto, Cloud-synkronisering & Gratis adgang',
-        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til michaeltillgaard@gmail.com).',
+        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til support@yachtracing.dk).',
       },
     ],
 
@@ -1792,7 +1792,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Konto, Cloud-Sync & Kostenloser Zugang',
-        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an michaeltillgaard@gmail.com).',
+        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an support@yachtracing.dk).',
       },
     ],
 

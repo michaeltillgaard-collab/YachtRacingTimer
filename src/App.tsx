@@ -1973,7 +1973,7 @@ export default function App() {
                 isDay ? 'text-slate-400' : 'text-neutral-600'
               }`}
             >
-              <span>© 2026 Michael Tillgaard</span>
+              <span>© 2026 Yachtracing.dk</span>
               <span aria-hidden="true">·</span>
               <button
                 type="button"

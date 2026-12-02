@@ -24,7 +24,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '1.',
         title: 'Om YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer er en digital tjeneste (webapp/PWA), der hjælper sejlere med at registrere starttider, håndtere tidsintervaller under kapsejlads, pinge startlinjer og logge sejladser samt GPS-ruter. Tjenesten stilles til rådighed af Michael Tillgaard (kontaktoplysninger fremgår af afsnit 10).',
+          'YachtRacing Timer er en digital tjeneste (webapp/PWA), der hjælper sejlere med at registrere starttider, håndtere tidsintervaller under kapsejlads, pinge startlinjer og logge sejladser samt GPS-ruter. Tjenesten stilles til rådighed af Yachtracing.dk (kontaktoplysninger fremgår af afsnit 10).',
           'Ved at installere, tilgå eller bruge YachtRacing Timer accepterer du disse vilkår og betingelser. Hvis du ikke accepterer vilkårene, skal du undlade at bruge tjenesten.',
         ],
       },
@@ -61,7 +61,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '5.',
         title: 'Intellektuelle ejendomsrettigheder',
         paragraphs: [
-          '5.1 Rettigheder til tjenesten: Al ret til YachtRacing Timer, herunder kildekode, design, grafik, ikoner, varemærker og dokumentation, tilhører Michael Tillgaard eller dennes licensgivere.',
+          '5.1 Rettigheder til tjenesten: Al ret til YachtRacing Timer, herunder kildekode, design, grafik, ikoner, varemærker og dokumentation, tilhører Yachtracing.dk eller dets licensgivere.',
           '5.2 Softwarebeskyttelse: Appen og dens kildekode er beskyttet efter dansk ophavsretslov, herunder som edb-program. Kopiering, distribution eller ændring af appens kode uden udtrykkelig tilladelse er ikke tilladt.',
           '5.3 Brugerlicens: Du får en begrænset, ikke-eksklusiv, tilbagekaldelig og ikke-overdragelig ret til at bruge appen til dens tilsigtede formål.',
         ],
@@ -70,7 +70,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '6.',
         title: 'Ansvarsbegrænsning & Tab af data',
         paragraphs: [
-          '6.1 Begrænsning: Så vidt det er tilladt efter dansk ret, herunder ufravigelige forbrugerbeskyttelsesregler, er Michael Tillgaard ikke ansvarlig for direkte eller indirekte tab, følgeskader, driftstab, mistede resultater eller tab af data, som opstår i forbindelse med brugen af eller manglende adgang til tjenesten.',
+          '6.1 Begrænsning: Så vidt det er tilladt efter dansk ret, herunder ufravigelige forbrugerbeskyttelsesregler, er Yachtracing.dk ikke ansvarlig for direkte eller indirekte tab, følgeskader, driftstab, mistede resultater eller tab af data, som opstår i forbindelse med brugen af eller manglende adgang til tjenesten.',
           '6.2 Tab af data: Da dine sejladser, indstillinger og GPS-ruter udelukkende lagres lokalt i browseren/appens lager, fraskrives ethvert ansvar for tab af data som følge af browseropdateringer, rydning af webdata/cache, enhedsfejl, batterisvigt, afinstallation eller manglende backup.',
           '6.3 Ufravigelige regler: Intet i disse vilkår begrænser ansvar, som ikke kan fraskrives efter ufravigelig dansk lovgivning, herunder ansvar for forsætlige eller groft uagtsomme handlinger.',
         ],
@@ -120,7 +120,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '1.',
         title: 'About YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer is a digital service (web app / PWA) designed to help sailors time race starts, manage countdown intervals, ping start lines, and log races and GPS tracks. The service is provided by Michael Tillgaard (see contact details in Section 10).',
+          'YachtRacing Timer is a digital service (web app / PWA) designed to help sailors time race starts, manage countdown intervals, ping start lines, and log races and GPS tracks. The service is provided by Yachtracing.dk (see contact details in Section 10).',
           'By installing, accessing, or using YachtRacing Timer, you agree to these terms. If you do not agree, please discontinue use of the service.',
         ],
       },
@@ -157,7 +157,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '5.',
         title: 'Intellectual Property',
         paragraphs: [
-          '5.1 Ownership: All rights in YachtRacing Timer, including source code, UI design, graphics, trademarks, and documentation, belong to Michael Tillgaard or his licensors.',
+          '5.1 Ownership: All rights in YachtRacing Timer, including source code, UI design, graphics, trademarks, and documentation, belong to Yachtracing.dk or its licensors.',
           '5.2 Software Protection: The app and its source code are protected under Danish copyright law as computer software. Unauthorized copying, distribution, or modification is prohibited.',
           '5.3 User License: You are granted a limited, non-exclusive, revocable, non-transferable license to use the app for its intended purpose.',
         ],
@@ -166,7 +166,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '6.',
         title: 'Limitation of Liability & Loss of Data',
         paragraphs: [
-          '6.1 Limitation: To the fullest extent permitted by Danish law and mandatory consumer protection rules, Michael Tillgaard is not liable for direct or indirect losses, consequential damages, loss of profits, lost race results, or loss of data arising from your use of or inability to use the service.',
+          '6.1 Limitation: To the fullest extent permitted by Danish law and mandatory consumer protection rules, Yachtracing.dk is not liable for direct or indirect losses, consequential damages, loss of profits, lost race results, or loss of data arising from your use of or inability to use the service.',
           '6.2 Data Loss: Because race logs, settings, and GPS tracks are stored locally in browser/device storage, all liability for data loss caused by browser updates, clearing site data/cache, device failure, battery loss, app removal, or lack of backups is expressly disclaimed.',
           '6.3 Mandatory Law: Nothing in these terms limits liability that cannot be excluded under mandatory Danish law, including liability for intent or gross negligence.',
         ],
@@ -216,7 +216,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '1.',
         title: 'Über YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer ist ein digitaler Dienst (Web-App / PWA) zur Unterstützung von Seglern bei Startzeit-Countdowns, Zeitintervallen, Startlinien-Pings sowie dem Protokollieren von Wettfahrten und GPS-Tracks. Anbieter ist Michael Tillgaard (Kontaktdaten in Abschnitt 10).',
+          'YachtRacing Timer ist ein digitaler Dienst (Web-App / PWA) zur Unterstützung von Seglern bei Startzeit-Countdowns, Zeitintervallen, Startlinien-Pings sowie dem Protokollieren von Wettfahrten und GPS-Tracks. Anbieter ist Yachtracing.dk (Kontaktdaten in Abschnitt 10).',
           'Mit Installation, Aufruf oder Nutzung von YachtRacing Timer akzeptierst du diese Bedingungen. Wenn du nicht einverstanden bist, nutze den Dienst bitte nicht.',
         ],
       },
@@ -253,7 +253,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '5.',
         title: 'Geistiges Eigentum',
         paragraphs: [
-          '5.1 Rechte am Dienst: Alle Rechte an YachtRacing Timer, einschließlich Quellcode, Design, Grafiken, Marken und Dokumentation, liegen bei Michael Tillgaard oder seinen Lizenzgebern.',
+          '5.1 Rechte am Dienst: Alle Rechte an YachtRacing Timer, einschließlich Quellcode, Design, Grafiken, Marken und Dokumentation, liegen bei Yachtracing.dk oder seinen Lizenzgebern.',
           '5.2 Urheberrechtsschutz: Die App und ihr Quellcode sind nach dänischem Urheberrecht als Computerprogramm geschützt. Unbefugtes Kopieren, Verbreiten oder Verändern ist untersagt.',
           '5.3 Nutzungsrecht: Du erhältst ein beschränktes, nicht-ausschließliches, widerrufliches und nicht übertragbares Nutzungsrecht für den vorgesehenen Zweck.',
         ],
@@ -262,7 +262,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '6.',
         title: 'Haftungsbeschränkung & Datenverlust',
         paragraphs: [
-          '6.1 Haftungsbeschränkung: Soweit nach dänischem Recht und zwingendem Verbraucherschutzrecht zulässig, haftet Michael Tillgaard nicht für direkte oder indirekte Schäden, Folgeschäden, entgangenen Gewinn, Wettfahrtergebnisse oder Datenverlust im Zusammenhang mit der Nutzung oder Nichtverfügbarkeit der App.',
+          '6.1 Haftungsbeschränkung: Soweit nach dänischem Recht und zwingendem Verbraucherschutzrecht zulässig, haftet Yachtracing.dk nicht für direkte oder indirekte Schäden, Folgeschäden, entgangenen Gewinn, Wettfahrtergebnisse oder Datenverlust im Zusammenhang mit der Nutzung oder Nichtverfügbarkeit der App.',
           '6.2 Datenverlust: Da Einträge, Einstellungen und GPS-Tracks ausschließlich lokal im Browser-/Gerätespeicher abgelegt werden, wird jegliche Haftung für Datenverlust infolge von Browser-Updates, Löschen von Webdaten/Cache, Gerätedefekten, Akkuausfall, Deinstallation oder fehlendem Backup ausgeschlossen.',
           '6.3 Zwingendes Recht: Unberührt bleibt eine Haftung für Vorsatz, grobe Fahrlässigkeit oder Ansprüche, die nach zwingendem dänischem Recht nicht ausgeschlossen werden können.',
         ],
