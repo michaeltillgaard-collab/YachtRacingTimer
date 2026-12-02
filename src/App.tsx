@@ -84,6 +84,7 @@ const STORE = {
   horn: 'racetimer.horn',
   flash: 'racetimer.flash',
   vibration: 'racetimer.vibration',
+  wakeLock: 'racetimer.wakeLock',
   startLinePing: 'racetimer.startLinePing',
   raceTrack: 'racetimer.raceTrackEnabled',
   windUnit: 'racetimer.windUnit',
@@ -252,6 +253,10 @@ export default function App() {
 
   const [vibrationEnabled, setVibrationEnabled] = useState<boolean>(() => {
     return loadStorage(STORE.vibration) !== '0';
+  });
+
+  const [wakeLockEnabled, setWakeLockEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.wakeLock) !== '0';
   });
 
   const [startLinePingEnabled, setStartLinePingEnabled] = useState<boolean>(() => {
@@ -695,9 +700,29 @@ export default function App() {
     [hornEnabled, playBeep, vibrationEnabled]
   );
 
+  const releaseWakeLock = useCallback(async () => {
+    if (wakeLockRef.current) {
+      try {
+        await wakeLockRef.current.release();
+      } catch {
+        // Ignore release errors
+      }
+      wakeLockRef.current = null;
+    }
+    setWakeLockActive(false);
+  }, []);
+
   const requestWakeLock = useCallback(async () => {
+    if (!wakeLockEnabled) {
+      await releaseWakeLock();
+      return;
+    }
     if (!('wakeLock' in navigator)) {
       setWakeLockActive(false);
+      return;
+    }
+    if (wakeLockRef.current) {
+      setWakeLockActive(true);
       return;
     }
     try {
@@ -712,7 +737,7 @@ export default function App() {
       wakeLockRef.current = null;
       setWakeLockActive(false);
     }
-  }, []);
+  }, [releaseWakeLock, wakeLockEnabled]);
 
   const syncFullscreen = useCallback(() => {
     const active =
@@ -748,7 +773,7 @@ export default function App() {
 
   // Lifecycle listeners: wake lock, audio resume on tap, fullscreen change, context menu
   useEffect(() => {
-    requestWakeLock();
+    void requestWakeLock();
     syncFullscreen();
 
     const onPointerUp = () => {
@@ -758,7 +783,7 @@ export default function App() {
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        requestWakeLock();
+        void requestWakeLock();
         if (audioCtxRef.current && audioCtxRef.current.state !== 'running') {
           audioCtxRef.current.resume().then(syncAudioStatus).catch(() => {});
         }
@@ -1298,25 +1323,37 @@ export default function App() {
 
             <button
               type="button"
-              onClick={requestWakeLock}
+              onClick={() => {
+                if (wakeLockEnabled) {
+                  void requestWakeLock();
+                }
+              }}
               className={`inline-flex min-h-[36px] min-w-0 items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
-                wakeLockActive ? mutedText : warnText
+                !wakeLockEnabled || wakeLockActive ? mutedText : warnText
               }`}
             >
               <span
                 className={`h-[9px] w-[9px] shrink-0 rounded-full ${
-                  wakeLockActive ? 'bg-[#18ff4d]' : 'bg-[#ffb020]'
+                  !wakeLockEnabled
+                    ? 'bg-neutral-500'
+                    : wakeLockActive
+                    ? 'bg-[#18ff4d]'
+                    : 'bg-[#ffb020]'
                 }`}
               />
               <span className="sm:hidden">
-                {!wakeLockSupported
+                {!wakeLockEnabled
+                  ? t.screenAutoShort
+                  : !wakeLockSupported
                   ? t.noWakeLockShort
                   : wakeLockActive
                   ? t.screenOnShort
                   : t.screenOffShort}
               </span>
               <span className="hidden sm:inline">
-                {!wakeLockSupported
+                {!wakeLockEnabled
+                  ? t.screenAuto
+                  : !wakeLockSupported
                   ? t.noWakeLock
                   : wakeLockActive
                   ? t.screenOn
@@ -1697,17 +1734,31 @@ export default function App() {
               <div className="flex flex-wrap items-center gap-3 text-xs">
                 <button
                   type="button"
-                  onClick={requestWakeLock}
+                  onClick={() => {
+                    if (wakeLockEnabled) {
+                      void requestWakeLock();
+                    }
+                  }}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
-                    wakeLockActive ? mutedText : warnText
+                    !wakeLockEnabled || wakeLockActive ? mutedText : warnText
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      wakeLockActive ? 'bg-[#18ff4d]' : 'bg-[#ffb020]'
+                      !wakeLockEnabled
+                        ? 'bg-neutral-500'
+                        : wakeLockActive
+                        ? 'bg-[#18ff4d]'
+                        : 'bg-[#ffb020]'
                     }`}
                   />
-                  <span>{wakeLockActive ? t.screenOnFront : t.wakeLockOffFront}</span>
+                  <span>
+                    {!wakeLockEnabled
+                      ? t.screenAuto
+                      : wakeLockActive
+                      ? t.screenOnFront
+                      : t.wakeLockOffFront}
+                  </span>
                 </button>
 
                 <button
@@ -2350,6 +2401,15 @@ export default function App() {
                 } catch {
                   // Ignore vibration restrictions
                 }
+              }
+            }}
+            wakeLockEnabled={wakeLockEnabled}
+            onToggleWakeLock={() => {
+              const next = !wakeLockEnabled;
+              setWakeLockEnabled(next);
+              saveStorage(STORE.wakeLock, next ? '1' : '0');
+              if (!next) {
+                void releaseWakeLock();
               }
             }}
             startLinePingEnabled={startLinePingEnabled}

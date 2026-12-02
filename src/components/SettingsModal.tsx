@@ -28,6 +28,8 @@ interface SettingsModalProps {
   onToggleStartFlash: () => void;
   vibrationEnabled: boolean;
   onToggleVibration: () => void;
+  wakeLockEnabled: boolean;
+  onToggleWakeLock: () => void;
   startLinePingEnabled: boolean;
   onToggleStartLinePing: () => void;
   raceTrackEnabled: boolean;
@@ -64,6 +66,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleStartFlash,
   vibrationEnabled,
   onToggleVibration,
+  wakeLockEnabled,
+  onToggleWakeLock,
   startLinePingEnabled,
   onToggleStartLinePing,
   raceTrackEnabled,
@@ -394,6 +398,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                     vibrationEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Keep screen awake (Wake Lock) */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.wakeLockLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.wakeLockDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={wakeLockEnabled}
+                aria-label={t.toggleWakeLockAria}
+                onClick={onToggleWakeLock}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  wakeLockEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    wakeLockEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>

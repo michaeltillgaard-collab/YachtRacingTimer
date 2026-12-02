@@ -14,6 +14,8 @@ export interface Translations {
   screenOffShort: string;
   screenOnFront: string;
   wakeLockOffFront: string;
+  screenAuto: string;
+  screenAutoShort: string;
   muted: string;
   soundReady: string;
   soundReadyShort: string;
@@ -110,6 +112,9 @@ export interface Translations {
   vibrationLabel: string;
   vibrationDesc: string;
   toggleVibrationAria: string;
+  wakeLockLabel: string;
+  wakeLockDesc: string;
+  toggleWakeLockAria: string;
   startLinePingLabel: string;
   startLinePingDesc: string;
   toggleStartLinePingAria: string;
@@ -429,6 +434,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     screenOffShort: 'Screen',
     screenOnFront: 'Screen on',
     wakeLockOffFront: 'Wake lock off',
+    screenAuto: 'Screen auto-lock',
+    screenAutoShort: 'Auto-lock',
     muted: 'Muted',
     soundReady: 'Sound ready',
     soundReadyShort: 'Sound',
@@ -522,6 +529,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Tactile pulse at 4:00, 1:00, final 5s & start.',
     toggleVibrationAria: 'Toggle vibration',
+    wakeLockLabel: 'Keep screen awake',
+    wakeLockDesc: 'Prevent the display from sleeping during countdowns.',
+    toggleWakeLockAria: 'Toggle keep screen awake',
     startLinePingLabel: 'Start line (GPS ping)',
     startLinePingDesc: 'Ping boat & pin end to show distance and ETA to line.',
     toggleStartLinePingAria: 'Toggle GPS start line ping',
@@ -1009,6 +1019,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     screenOffShort: 'Skærm',
     screenOnFront: 'Skærm tændt',
     wakeLockOffFront: 'Skærmlås fra',
+    screenAuto: 'Skærmlås fra',
+    screenAutoShort: 'Auto-sluk',
     muted: 'Lydløs',
     soundReady: 'Lyd klar',
     soundReadyShort: 'Lyd',
@@ -1102,6 +1114,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Taktil vibration ved 4:00, 1:00, sidste 5 sek. & start.',
     toggleVibrationAria: 'Slå vibration til eller fra',
+    wakeLockLabel: 'Hold skærmen tændt',
+    wakeLockDesc: 'Forhindr at skærmen slukker automatisk under nedtælling.',
+    toggleWakeLockAria: 'Slå hold skærmen tændt til eller fra',
     startLinePingLabel: 'Startlinje (GPS-ping)',
     startLinePingDesc: 'Ping båd og læmærke for afstand og tid til linjen.',
     toggleStartLinePingAria: 'Slå GPS-startlinje til eller fra',
@@ -1592,6 +1607,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     screenOffShort: 'Display',
     screenOnFront: 'Display an',
     wakeLockOffFront: 'Sperre aus',
+    screenAuto: 'Display-Sperre aus',
+    screenAutoShort: 'Auto-Aus',
     muted: 'Stumm',
     soundReady: 'Ton bereit',
     soundReadyShort: 'Ton',
@@ -1685,6 +1702,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     vibrationLabel: 'Vibration',
     vibrationDesc: 'Haptisches Signal bei 4:00, 1:00, letzten 5s & Start.',
     toggleVibrationAria: 'Vibration umschalten',
+    wakeLockLabel: 'Display aktiv halten',
+    wakeLockDesc: 'Verhindert automatisches Ausschalten während des Countdowns.',
+    toggleWakeLockAria: 'Display aktiv halten umschalten',
     startLinePingLabel: 'Startlinie (GPS-Ping)',
     startLinePingDesc: 'Schiff & Tonne pingen für Abstand und Zeit zur Linie.',
     toggleStartLinePingAria: 'GPS-Startlinie umschalten',
