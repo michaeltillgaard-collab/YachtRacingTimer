@@ -278,6 +278,12 @@ export default function App() {
   const t = TRANSLATIONS[lang];
 
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsInitialGuide, setSettingsInitialGuide] = useState(false);
+
+  const openAppGuide = useCallback(() => {
+    setSettingsInitialGuide(true);
+    setSettingsOpen(true);
+  }, []);
 
   const [activeMode, setActiveMode] = useState<StartMode>(() => {
     const savedMode = loadStorage(STORE.mode);
@@ -1404,6 +1410,7 @@ export default function App() {
             type="button"
             onClick={() => {
               ensureAudioReady();
+              setSettingsInitialGuide(false);
               setSettingsOpen(true);
             }}
             aria-label={t.openSettings}
@@ -1872,7 +1879,7 @@ export default function App() {
               </div>
             ) : isPreviewMode ? (
               <div
-                className={`mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs ${
+                className={`mt-2 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1.5 rounded-xl border px-3 py-2 text-xs ${
                   isDay
                     ? 'border-amber-200 bg-amber-50/90 text-amber-950'
                     : 'border-amber-500/30 bg-amber-500/10 text-amber-100'
@@ -1884,15 +1891,29 @@ export default function App() {
                     ? t.previewUnverifiedNotice(accessStatus.account.email)
                     : t.previewFrontNotice}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className={`font-semibold underline underline-offset-2 transition ${
-                    isDay ? 'text-amber-950 hover:text-[#dc2626]' : 'text-white hover:text-[#22c55e]'
-                  }`}
-                >
-                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={openAppGuide}
+                    className={`font-semibold underline underline-offset-2 transition ${
+                      isDay ? 'text-amber-800 hover:text-slate-900' : 'text-amber-200 hover:text-white'
+                    }`}
+                  >
+                    {t.previewOpenGuideBtn}
+                  </button>
+                  <span aria-hidden="true" className="opacity-40">
+                    ·
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className={`font-semibold underline underline-offset-2 transition ${
+                      isDay ? 'text-amber-950 hover:text-[#dc2626]' : 'text-white hover:text-[#22c55e]'
+                    }`}
+                  >
+                    {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                  </button>
+                </div>
               </div>
             ) : null}
 
@@ -1924,6 +1945,7 @@ export default function App() {
             accountUid={accessStatus.account?.uid ?? null}
             readOnlyPreview={isPreviewMode}
             onRequireAuth={() => setAuthModalOpen(true)}
+            onOpenGuide={openAppGuide}
             syncStatus={syncStatus}
             currentWind={wind}
             windUnit={windUnit}
@@ -2008,17 +2030,30 @@ export default function App() {
                     {isUnverifiedPreview ? t.previewUnverifiedBanner : t.previewActionBanner}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
-                    isDay
-                      ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
-                      : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
-                  }`}
-                >
-                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={openAppGuide}
+                    className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                      isDay
+                        ? 'border-amber-300 bg-amber-100/70 text-amber-950 hover:border-amber-500'
+                        : 'border-amber-400/30 bg-black/30 text-amber-100 hover:border-amber-300'
+                    }`}
+                  >
+                    {t.previewOpenGuideBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
+                      isDay
+                        ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                        : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+                    }`}
+                  >
+                    {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -2205,17 +2240,30 @@ export default function App() {
                     {isUnverifiedPreview ? t.previewUnverifiedBanner : t.previewActionBanner}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setAuthModalOpen(true)}
-                  className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
-                    isDay
-                      ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
-                      : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
-                  }`}
-                >
-                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
-                </button>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={openAppGuide}
+                    className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                      isDay
+                        ? 'border-amber-300 bg-amber-100/70 text-amber-950 hover:border-amber-500'
+                        : 'border-amber-400/30 bg-black/30 text-amber-100 hover:border-amber-300'
+                    }`}
+                  >
+                    {t.previewOpenGuideBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAuthModalOpen(true)}
+                    className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
+                      isDay
+                        ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                        : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+                    }`}
+                  >
+                    {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                  </button>
+                </div>
               </div>
             )}
 
@@ -2267,7 +2315,11 @@ export default function App() {
         <Suspense fallback={null}>
           <SettingsModal
             open
-            onClose={() => setSettingsOpen(false)}
+            initialGuideOpen={settingsInitialGuide}
+            onClose={() => {
+              setSettingsOpen(false);
+              setSettingsInitialGuide(false);
+            }}
             fleetMinutes={fleetMinutes}
             onChangeFleetMinutes={(mins) => {
               setFleetMinutes(mins);

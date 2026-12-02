@@ -62,6 +62,7 @@ interface RaceLogViewProps {
   accountUid?: string | null;
   readOnlyPreview?: boolean;
   onRequireAuth?: () => void;
+  onOpenGuide?: () => void;
   syncStatus?: RaceSyncStatus;
   currentWind: WindReading | null;
   windUnit: WindUnit;
@@ -89,6 +90,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   accountUid = null,
   readOnlyPreview = false,
   onRequireAuth,
+  onOpenGuide,
   syncStatus = 'local',
   currentWind,
   windUnit,
@@ -523,17 +525,32 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                 {accountUid ? t.previewUnverifiedBanner : t.previewActionBanner}
               </span>
             </div>
-            <button
-              type="button"
-              onClick={() => onRequireAuth?.()}
-              className={`min-h-[32px] shrink-0 rounded-lg border px-3 text-xs font-bold transition ${
-                isDay
-                  ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
-                  : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
-              }`}
-            >
-              {accountUid ? t.previewManageAccountBtn : t.previewSignInActionBtn}
-            </button>
+            <div className="flex shrink-0 items-center gap-1.5">
+              {onOpenGuide && (
+                <button
+                  type="button"
+                  onClick={onOpenGuide}
+                  className={`min-h-[32px] shrink-0 rounded-lg border px-2.5 text-xs font-semibold transition ${
+                    isDay
+                      ? 'border-amber-300 bg-amber-100/70 text-amber-950 hover:border-amber-500'
+                      : 'border-amber-400/30 bg-black/30 text-amber-100 hover:border-amber-300'
+                  }`}
+                >
+                  {t.previewOpenGuideBtn}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onRequireAuth?.()}
+                className={`min-h-[32px] shrink-0 rounded-lg border px-3 text-xs font-bold transition ${
+                  isDay
+                    ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                    : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+                }`}
+              >
+                {accountUid ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+              </button>
+            </div>
           </div>
         )}
 

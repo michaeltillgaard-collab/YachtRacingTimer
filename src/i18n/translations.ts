@@ -138,7 +138,12 @@ export interface Translations {
   accountManageBtn: string;
   accountSignInBtn: string;
   doneBtn: string;
-  appGuideSteps: Array<{ num: string; title: string; body: string }>;
+  appGuideSteps: Array<{
+    num: string;
+    title: string;
+    body: string;
+    images?: Array<{ src: string; caption: string }>;
+  }>;
 
   // Race Log
   raceLogSubtitleEmpty: string;
@@ -329,6 +334,7 @@ export interface Translations {
   previewSettingsText: string;
   previewSignInToStart: string;
   previewSignInToSave: string;
+  previewOpenGuideBtn: string;
   adminModalTitle: string;
   adminModalSubtitle: string;
   adminGoogleDesc: string;
@@ -549,11 +555,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '01.',
         title: 'Fleet Start, Live Sync & AP / Restart',
         body: 'Choose 5:00, 4:00, or 3:00 and tap START NOW on the warning signal. Tap Sync 4:00 or Sync 1:00 during the countdown to snap to the next flag signal, or tap AP / Restart on a postponement or general recall to reset straight back to the ready start screen.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Fleet1_07c28e22.jpg',
+            caption: 'Setup (5:00 / 4:00 / 3:00)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Fleet2_87147ace.jpg',
+            caption: 'Active countdown with Sync & AP',
+          },
+        ],
       },
       {
         num: '02.',
         title: 'Staggered Start (Clock time)',
         body: 'For pursuit or staggered starts, enter your assigned hh:mm:ss start time (or use Next :00, +5 min, +10 min) and tap Start countdown. The timer counts down accurately to your boat’s exact clock time.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Staggered1_d14e0126.jpg',
+            caption: 'Set start time (hh:mm:ss)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Staggered2_6780ef86.jpg',
+            caption: 'Countdown to clock time',
+          },
+        ],
       },
       {
         num: '03.',
@@ -883,6 +909,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     previewSettingsText: 'Preview mode (sign in required to start timers & save logs)',
     previewSignInToStart: 'Sign in to start',
     previewSignInToSave: 'Sign in to save',
+    previewOpenGuideBtn: 'See App Guide',
     adminModalTitle: 'Admin Manager',
     adminModalSubtitle: 'Access control, free trial & user approvals',
     adminGoogleDesc:
@@ -1108,11 +1135,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '01.',
         title: 'Fællesstart, Live Synk & AP / Omstart',
         body: 'Vælg 5:00, 4:00 eller 3:00 og tryk START NU ved varselssignalet. Tryk Synk 4:00 eller Synk 1:00 under nedtællingen for at ramme næste flagsignal præcist, eller tryk AP / Omstart ved udsættelse eller almindelig tilbagekaldelse for straks at stille uret klar igen.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Fleet1_07c28e22.jpg',
+            caption: 'Opsætning (5:00 / 4:00 / 3:00)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Fleet2_87147ace.jpg',
+            caption: 'Aktiv nedtælling med Synk & AP',
+          },
+        ],
       },
       {
         num: '02.',
         title: 'Forskudt start (Klokkeslæt)',
         body: 'Ved jagtstart eller forskudte starter indtaster du dit faste starttidspunkt (tt:mm:ss) eller bruger Næste :00, +5 min eller +10 min og trykker Start nedtælling. Timeren tæller præcist ned til din båds klokkeslæt.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Staggered1_d14e0126.jpg',
+            caption: 'Indstil starttid (tt:mm:ss)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Staggered2_6780ef86.jpg',
+            caption: 'Nedtælling til klokkeslæt',
+          },
+        ],
       },
       {
         num: '03.',
@@ -1445,6 +1492,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     previewSettingsText: 'Forhåndsvisning (login kræves for at bruge timere og gemme)',
     previewSignInToStart: 'Log ind for at starte',
     previewSignInToSave: 'Log ind for at gemme',
+    previewOpenGuideBtn: 'Se App Guide',
     adminModalTitle: 'Admin Manager',
     adminModalSubtitle: 'Adgangsstyring, prøveperiode & godkendelser',
     adminGoogleDesc:
@@ -1670,11 +1718,31 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '01.',
         title: 'Flottenstart, Live-Sync & AP / Neustart',
         body: 'Wähle 5:00, 4:00 oder 3:00 und tippe beim Ankündigungssignal auf JETZT STARTEN. Tippe im Countdown auf Sync 4:00 oder Sync 1:00 für das nächste Flaggensignal – oder auf AP / Neustart bei Startverschiebung oder allgemeinem Rückruf, um sofort wieder startklar zu sein.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Fleet1_07c28e22.jpg',
+            caption: 'Setup (5:00 / 4:00 / 3:00)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Fleet2_87147ace.jpg',
+            caption: 'Aktiver Countdown mit Sync & AP',
+          },
+        ],
       },
       {
         num: '02.',
         title: 'Versetzter Start (Uhrzeit)',
         body: 'Für Verfolgungs- oder Känguru-Starts gibst du deine feste Startzeit (hh:mm:ss) ein oder nutzt Nächste :00, +5 Min bzw. +10 Min und tippst auf Countdown starten. Der Timer zählt sekundengenau bis zu deiner Startuhrzeit.',
+        images: [
+          {
+            src: './assets/aistudio/Screenshot_Staggered1_d14e0126.jpg',
+            caption: 'Startzeit eingeben (hh:mm:ss)',
+          },
+          {
+            src: './assets/aistudio/Screenshot_Staggered2_6780ef86.jpg',
+            caption: 'Countdown zur Startzeit',
+          },
+        ],
       },
       {
         num: '03.',
@@ -2006,6 +2074,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     previewSettingsText: 'Vorschaumodus (Anmeldung für Timer & Speichern nötig)',
     previewSignInToStart: 'Zum Starten anmelden',
     previewSignInToSave: 'Zum Speichern anmelden',
+    previewOpenGuideBtn: 'App-Anleitung',
     adminModalTitle: 'Admin-Verwaltung',
     adminModalSubtitle: 'Zugangskontrolle, Testphase & Freigaben',
     adminGoogleDesc:

@@ -1,5 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Flag, Scale, ShieldCheck, UserCheck, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  BookOpen,
+  Flag,
+  Maximize2,
+  Scale,
+  ShieldCheck,
+  UserCheck,
+  X,
+} from 'lucide-react';
 import type { WindUnit } from '../hooks/useLocalWind';
 import type { Language, Translations } from '../i18n/translations';
 import type { AccessStatus } from '../services/licensingLocal';
@@ -8,6 +17,7 @@ export type DisplayTheme = 'night' | 'day';
 
 interface SettingsModalProps {
   open: boolean;
+  initialGuideOpen?: boolean;
   onClose: () => void;
   fleetMinutes: number;
   onChangeFleetMinutes: (mins: number) => void;
@@ -43,6 +53,7 @@ const LANGUAGES: Array<{ code: Language; short: string; label: string }> = [
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
+  initialGuideOpen = false,
   onClose,
   fleetMinutes,
   onChangeFleetMinutes,
@@ -69,7 +80,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onOpenTerms,
   t,
 }) => {
-  const [showGuide, setShowGuide] = useState(false);
+  const [showGuide, setShowGuide] = useState(initialGuideOpen);
+  const [lightboxImage, setLightboxImage] = useState<{ src: string; caption: string } | null>(
+    null
+  );
   const [pullDown, setPullDown] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const touchRef = useRef<{
@@ -82,9 +96,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   useEffect(() => {
     if (!open) {
       setShowGuide(false);
+      setLightboxImage(null);
       setPullDown(false);
+    } else {
+      setShowGuide(Boolean(initialGuideOpen));
+      setLightboxImage(null);
     }
-  }, [open]);
+  }, [open, initialGuideOpen]);
 
   if (!open) return null;
 
@@ -121,6 +139,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     const wasAtTop = touchRef.current.atTop;
     touchRef.current = null;
     setPullDown(false);
+
+    if (lightboxImage) return;
 
     if (showGuide && dx > 60 && Math.abs(dx) > Math.abs(dy) * 1.35 && dt < 500) {
       setShowGuide(false);
@@ -220,6 +240,39 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <p className={`mt-1 mb-0 text-xs leading-relaxed sm:text-[13px] ${subCls}`}>
                   {step.body}
                 </p>
+                {step.images && step.images.length > 0 && (
+                  <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    {step.images.map((img) => (
+                      <button
+                        key={img.src}
+                        type="button"
+                        onClick={() => setLightboxImage(img)}
+                        className={`group overflow-hidden rounded-xl border text-left transition ${
+                          isDay
+                            ? 'border-slate-200 bg-slate-50 hover:border-slate-400'
+                            : 'border-neutral-800 bg-black/70 hover:border-neutral-600'
+                        }`}
+                      >
+                        <div className="relative flex aspect-[16/9] w-full items-center justify-center bg-black">
+                          <img
+                            src={img.src}
+                            alt={img.caption}
+                            loading="lazy"
+                            className="h-full w-full object-contain"
+                          />
+                          <span className="absolute right-1.5 bottom-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-black/70 text-neutral-300 opacity-80 transition group-hover:opacity-100">
+                            <Maximize2 className="h-3 w-3" />
+                          </span>
+                        </div>
+                        <div
+                          className={`truncate px-2.5 py-1.5 text-[11px] font-medium ${subCls}`}
+                        >
+                          {img.caption}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
             <div className="flex items-center justify-between gap-3 py-3.5">
@@ -619,6 +672,40 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           © 2026 Michael Tillgaard
         </div>
       </div>
+
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-[60] flex flex-col items-center justify-center bg-black/90 p-4"
+          onClick={(e) => {
+            e.stopPropagation();
+            setLightboxImage(null);
+          }}
+        >
+          <div
+            className="relative flex w-full max-w-4xl flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex w-full items-center justify-between gap-3">
+              <span className="text-xs font-medium text-neutral-300 sm:text-sm">
+                {lightboxImage.caption}
+              </span>
+              <button
+                type="button"
+                onClick={() => setLightboxImage(null)}
+                aria-label={t.closeSettingsAria}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-700 bg-neutral-900 text-neutral-200 hover:border-neutral-500"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <img
+              src={lightboxImage.src}
+              alt={lightboxImage.caption}
+              className="max-h-[80dvh] w-full rounded-xl border border-neutral-800 bg-black object-contain shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };
