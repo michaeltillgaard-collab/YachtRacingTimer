@@ -19,10 +19,12 @@ import {
   doc,
   getDoc,
   getDocs,
+  query,
   serverTimestamp,
   setDoc,
   Timestamp,
   updateDoc,
+  where,
   writeBatch,
 } from 'firebase/firestore';
 import type { RaceLogEntry } from '../components/RaceLogView';
@@ -388,7 +390,9 @@ export async function deleteCurrentUserAccount(): Promise<void> {
   if (user.emailVerified) {
     const racesPath = `users/${user.uid}/races`;
     try {
-      const raceSnaps = await getDocs(collection(db, 'users', user.uid, 'races'));
+      const raceSnaps = await getDocs(
+        query(collection(db, 'users', user.uid, 'races'), where('ownerUid', '==', user.uid))
+      );
       if (!raceSnaps.empty) {
         const docs = raceSnaps.docs;
         for (let i = 0; i < docs.length; i += 400) {
@@ -533,7 +537,9 @@ export async function syncRaceLogsWithCloud(
   const racesColPath = `users/${uid}/races`;
   let snap;
   try {
-    snap = await getDocs(collection(db, 'users', uid, 'races'));
+    snap = await getDocs(
+      query(collection(db, 'users', uid, 'races'), where('ownerUid', '==', uid))
+    );
   } catch (error) {
     if (isOfflineError(error)) {
       return localEntries;

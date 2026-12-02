@@ -399,7 +399,7 @@ service cloud.firestore {
           && isValidId(raceId)
           && isVerifiedUser()
           && request.auth.uid == userId
-          && existing().ownerUid == request.auth.uid;
+          && (resource == null || existing().ownerUid == request.auth.uid);
         allow list: if isValidId(userId)
           && isVerifiedUser()
           && request.auth.uid == userId
