@@ -7,6 +7,7 @@ import {
   Clock,
   Compass,
   Flag,
+  Lock,
   Maximize2,
   Minimize2,
   Moon,
@@ -359,6 +360,9 @@ export default function App() {
 
   const isDay = theme === 'day';
   const isFrontPage = target === null && setupScreen === 'choose';
+  const isPreviewMode = accessStatus.mode === 'preview';
+  const isUnverifiedPreview =
+    isPreviewMode && Boolean(accessStatus.account && !accessStatus.account.emailVerified);
 
   // Restore last entered clock start time on mount
   useEffect(() => {
@@ -789,6 +793,11 @@ export default function App() {
       if (now - lastFleetTriggerRef.current < 300) return;
       lastFleetTriggerRef.current = now;
 
+      if (isPreviewMode) {
+        setAuthModalOpen(true);
+        return;
+      }
+
       ensureAudioReady();
       enterFullscreenIfPossible();
       requestWakeLock();
@@ -807,10 +816,14 @@ export default function App() {
       setTarget(nextTarget);
       setCountdownNowMs(now);
     },
-    [ensureAudioReady, enterFullscreenIfPossible, requestWakeLock, stopAllAudio]
+    [ensureAudioReady, enterFullscreenIfPossible, isPreviewMode, requestWakeLock, stopAllAudio]
   );
 
   const startClockCountdown = useCallback(() => {
+    if (isPreviewMode) {
+      setAuthModalOpen(true);
+      return;
+    }
     const paddedH = hours.length === 1 ? `0${hours}` : hours;
     const paddedM = minutes.length === 1 ? `0${minutes}` : minutes;
     const paddedS = seconds.length === 1 ? `0${seconds}` : seconds;
@@ -855,6 +868,7 @@ export default function App() {
     ensureAudioReady,
     enterFullscreenIfPossible,
     hours,
+    isPreviewMode,
     minutes,
     requestWakeLock,
     seconds,
@@ -1835,7 +1849,7 @@ export default function App() {
               </button>
             </div>
 
-            {accessStatus?.mode === 'trial' && (
+            {accessStatus?.mode === 'trial' ? (
               <div
                 className={`mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs ${
                   isDay
@@ -1856,7 +1870,31 @@ export default function App() {
                   {t.enterLicenseBtn}
                 </button>
               </div>
-            )}
+            ) : isPreviewMode ? (
+              <div
+                className={`mt-2 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-xl border px-3 py-2 text-xs ${
+                  isDay
+                    ? 'border-amber-200 bg-amber-50/90 text-amber-950'
+                    : 'border-amber-500/30 bg-amber-500/10 text-amber-100'
+                }`}
+              >
+                <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                <span className="font-medium">
+                  {isUnverifiedPreview && accessStatus.account
+                    ? t.previewUnverifiedNotice(accessStatus.account.email)
+                    : t.previewFrontNotice}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className={`font-semibold underline underline-offset-2 transition ${
+                    isDay ? 'text-amber-950 hover:text-[#dc2626]' : 'text-white hover:text-[#22c55e]'
+                  }`}
+                >
+                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                </button>
+              </div>
+            ) : null}
 
             <footer
               className={`mt-3 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-[11px] tracking-wide ${
@@ -1884,6 +1922,8 @@ export default function App() {
             onSaveEntry={handleSaveRaceLogEntry}
             onDeleteEntry={handleDeleteRaceLogEntry}
             accountUid={accessStatus.account?.uid ?? null}
+            readOnlyPreview={isPreviewMode}
+            onRequireAuth={() => setAuthModalOpen(true)}
             syncStatus={syncStatus}
             currentWind={wind}
             windUnit={windUnit}
@@ -1954,18 +1994,57 @@ export default function App() {
               </div>
             </div>
 
+            {isPreviewMode && (
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${
+                  isDay
+                    ? 'border-amber-200 bg-amber-50 text-amber-950'
+                    : 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <span className="font-medium leading-snug">
+                    {isUnverifiedPreview ? t.previewUnverifiedBanner : t.previewActionBanner}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
+                    isDay
+                      ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                      : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+                  }`}
+                >
+                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               data-no-swipe="true"
               onPointerDown={() => startFleetCountdown(fleetMinutes)}
               onClick={() => startFleetCountdown(fleetMinutes)}
-              className={`min-h-[54px] rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
-                isDay
+              className={`inline-flex min-h-[54px] items-center justify-center gap-2 rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
+                isPreviewMode
+                  ? isDay
+                    ? 'border-slate-300 bg-slate-200 text-slate-700 active:bg-slate-300'
+                    : 'border-neutral-700 bg-neutral-900 text-neutral-200 active:bg-neutral-800'
+                  : isDay
                   ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
                   : 'border-[#ff2a1f] bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
               }`}
             >
-              {t.startFleetNow(fleetMinutes)}
+              {isPreviewMode ? (
+                <>
+                  <Lock className="h-4 w-4 shrink-0" />
+                  <span>{t.previewSignInToStart}</span>
+                </>
+              ) : (
+                <span>{t.startFleetNow(fleetMinutes)}</span>
+              )}
             </button>
 
             <p className={`m-0 text-center text-[0.82rem] leading-[1.35] ${mutedText}`}>
@@ -1980,8 +2059,8 @@ export default function App() {
                 lineReady={linePing.lineReady}
                 pinging={linePing.pinging}
                 pingError={linePing.pingError}
-                onPingBoat={linePing.pingBoat}
-                onPingPin={linePing.pingPin}
+                onPingBoat={isPreviewMode ? () => setAuthModalOpen(true) : linePing.pingBoat}
+                onPingPin={isPreviewMode ? () => setAuthModalOpen(true) : linePing.pingPin}
                 onClearLine={linePing.clearLine}
                 isDay={isDay}
                 t={t}
@@ -2112,16 +2191,55 @@ export default function App() {
                 : ''}
             </p>
 
+            {isPreviewMode && (
+              <div
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3.5 py-2 text-xs ${
+                  isDay
+                    ? 'border-amber-200 bg-amber-50 text-amber-950'
+                    : 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+                }`}
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-2">
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+                  <span className="font-medium leading-snug">
+                    {isUnverifiedPreview ? t.previewUnverifiedBanner : t.previewActionBanner}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className={`min-h-[30px] shrink-0 rounded-lg border px-2.5 text-xs font-bold transition ${
+                    isDay
+                      ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                      : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+                  }`}
+                >
+                  {isUnverifiedPreview ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+                </button>
+              </div>
+            )}
+
             <button
               type="button"
               onClick={startClockCountdown}
-              className={`min-h-[54px] rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
-                isDay
+              className={`inline-flex min-h-[54px] items-center justify-center gap-2 rounded-[14px] border-2 px-[18px] text-[1.1rem] font-semibold sm:min-h-[52px] sm:text-[1.15rem] ${
+                isPreviewMode
+                  ? isDay
+                    ? 'border-slate-300 bg-slate-200 text-slate-700 active:bg-slate-300'
+                    : 'border-neutral-700 bg-neutral-900 text-neutral-200 active:bg-neutral-800'
+                  : isDay
                   ? 'border-[#dc2626] bg-[#dc2626] text-white active:bg-[#b91c1c]'
                   : 'border-[#ff2a1f] bg-[#ff2a1f] text-black active:bg-[#ff6a60]'
               }`}
             >
-              {t.startCountdownBtn}
+              {isPreviewMode ? (
+                <>
+                  <Lock className="h-4 w-4 shrink-0" />
+                  <span>{t.previewSignInToStart}</span>
+                </>
+              ) : (
+                <span>{t.startCountdownBtn}</span>
+              )}
             </button>
 
             {startLinePingEnabled && (
@@ -2132,8 +2250,8 @@ export default function App() {
                 lineReady={linePing.lineReady}
                 pinging={linePing.pinging}
                 pingError={linePing.pingError}
-                onPingBoat={linePing.pingBoat}
-                onPingPin={linePing.pingPin}
+                onPingBoat={isPreviewMode ? () => setAuthModalOpen(true) : linePing.pingBoat}
+                onPingPin={isPreviewMode ? () => setAuthModalOpen(true) : linePing.pingPin}
                 onClearLine={linePing.clearLine}
                 isDay={isDay}
                 t={t}

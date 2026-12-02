@@ -19,7 +19,7 @@ export interface LicensingPolicy {
   trialDays: number;
 }
 
-export type AccessMode = 'licensed' | 'trial' | 'open' | 'locked';
+export type AccessMode = 'licensed' | 'trial' | 'open' | 'locked' | 'preview';
 
 export interface AccessStatus {
   mode: AccessMode;
@@ -176,6 +176,17 @@ export function computeAccessStatus(
       licensingEnabled: false,
       trialDays: policy.trialDays,
       trialDaysRemaining,
+      trialEndsAtMs,
+      account,
+    };
+  }
+
+  if (!account || !account.emailVerified) {
+    return {
+      mode: 'preview',
+      licensingEnabled: true,
+      trialDays: policy.trialDays,
+      trialDaysRemaining: policy.trialDays,
       trialEndsAtMs,
       account,
     };

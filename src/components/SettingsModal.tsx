@@ -564,6 +564,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       ? t.accountLicenseActiveText(accessStatus.account.email)
                       : accessStatus?.mode === 'trial'
                       ? t.licenseTrialText(accessStatus.trialDaysRemaining)
+                      : accessStatus?.mode === 'preview'
+                      ? t.previewSettingsText
                       : t.licenseOpenModeText}
                   </div>
                 </div>
@@ -578,6 +580,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
                     >
                       {t.enterLicenseBtn}
+                    </button>
+                  )}
+                  {accessStatus?.mode === 'preview' && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onOpenAccount();
+                      }}
+                      className={`inline-flex min-h-[38px] items-center rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                    >
+                      {accessStatus.account && !accessStatus.account.emailVerified
+                        ? t.previewManageAccountBtn
+                        : t.previewSignInActionBtn}
                     </button>
                   )}
                   <button

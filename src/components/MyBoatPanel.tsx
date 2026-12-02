@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Check, Copy, Radio, Sailboat, Trash2 } from 'lucide-react';
+import { Award, Check, Copy, Lock, Radio, Sailboat, Trash2 } from 'lucide-react';
 import type { Translations } from '../i18n/translations';
 import {
   EMPTY_BOAT_PROFILE,
@@ -13,6 +13,8 @@ import {
 interface MyBoatPanelProps {
   profile: BoatProfile;
   onSaveProfile: (next: BoatProfile) => BoatProfile;
+  readOnlyPreview?: boolean;
+  onRequireAuth?: () => void;
   isDay: boolean;
   t: Translations;
 }
@@ -28,6 +30,8 @@ const CERT_OPTIONS: Array<{ value: CertificateType; labelKey: 'none' | 'DH' | 'O
 export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
   profile,
   onSaveProfile,
+  readOnlyPreview = false,
+  onRequireAuth,
   isDay,
   t,
 }) => {
@@ -67,6 +71,10 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnlyPreview) {
+      onRequireAuth?.();
+      return;
+    }
     const saved = onSaveProfile(draft);
     setDraft(saved);
     setConfirmClear(false);
@@ -79,6 +87,10 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
   };
 
   const handleClear = () => {
+    if (readOnlyPreview) {
+      onRequireAuth?.();
+      return;
+    }
     if (!confirmClear) {
       setConfirmClear(true);
       return;
@@ -441,10 +453,25 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
 
         <button
           type="submit"
-          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-5 text-sm font-bold transition ${primaryBtnCls}`}
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-5 text-sm font-bold transition ${
+            readOnlyPreview
+              ? isDay
+                ? 'border-slate-300 bg-slate-200 text-slate-700 active:bg-slate-300'
+                : 'border-neutral-700 bg-neutral-900 text-neutral-200 active:bg-neutral-800'
+              : primaryBtnCls
+          }`}
         >
-          {savedFeedback && <Check className="h-4 w-4" />}
-          {savedFeedback ? t.myBoatSavedBadge : t.myBoatSaveBtn}
+          {readOnlyPreview ? (
+            <>
+              <Lock className="h-4 w-4 shrink-0" />
+              <span>{t.previewSignInToSave}</span>
+            </>
+          ) : (
+            <>
+              {savedFeedback && <Check className="h-4 w-4" />}
+              {savedFeedback ? t.myBoatSavedBadge : t.myBoatSaveBtn}
+            </>
+          )}
         </button>
       </div>
     </form>

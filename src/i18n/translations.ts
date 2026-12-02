@@ -320,6 +320,15 @@ export interface Translations {
   licenseManageAccountBtn: string;
   licenseAccountSignedInNote: (email: string) => string;
   licenseRequestPromptHint: string;
+  previewFrontNotice: string;
+  previewUnverifiedNotice: (email: string) => string;
+  previewActionBanner: string;
+  previewUnverifiedBanner: string;
+  previewSignInActionBtn: string;
+  previewManageAccountBtn: string;
+  previewSettingsText: string;
+  previewSignInToStart: string;
+  previewSignInToSave: string;
   adminModalTitle: string;
   adminModalSubtitle: string;
   adminGoogleDesc: string;
@@ -865,6 +874,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseManageAccountBtn: 'Manage account / Request access',
     licenseAccountSignedInNote: (email) => `Signed in as ${email}`,
     licenseRequestPromptHint: 'Tap below to submit an access request for approval.',
+    previewFrontNotice: 'Preview mode · Sign in to start timers & save races (30-day free trial)',
+    previewUnverifiedNotice: (email) => `Verify ${email} to unlock timers & Race Log`,
+    previewActionBanner: 'Preview only — sign in with an account to use this feature.',
+    previewUnverifiedBanner: 'Email not verified yet — verify your account to unlock actions.',
+    previewSignInActionBtn: 'Sign in',
+    previewManageAccountBtn: 'Verify',
+    previewSettingsText: 'Preview mode (sign in required to start timers & save logs)',
+    previewSignInToStart: 'Sign in to start',
+    previewSignInToSave: 'Sign in to save',
     adminModalTitle: 'Admin Manager',
     adminModalSubtitle: 'Access control, free trial & user approvals',
     adminGoogleDesc:
@@ -1415,6 +1433,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseManageAccountBtn: 'Administrér konto / Anmod om adgang',
     licenseAccountSignedInNote: (email) => `Logget ind som ${email}`,
     licenseRequestPromptHint: 'Tryk nedenfor for at sende din adgangsanmodning til godkendelse.',
+    previewFrontNotice:
+      'Forhåndsvisning · Log ind for at bruge timere og gemme løb (30 dages gratis prøve)',
+    previewUnverifiedNotice: (email) => `Bekræft ${email} for at låse op for timere og Race Log`,
+    previewActionBanner:
+      'Kun forhåndsvisning — log ind med en konto for at bruge denne funktion.',
+    previewUnverifiedBanner:
+      'E-mail er ikke bekræftet endnu — bekræft din konto for at låse handlinger op.',
+    previewSignInActionBtn: 'Log ind',
+    previewManageAccountBtn: 'Bekræft',
+    previewSettingsText: 'Forhåndsvisning (login kræves for at bruge timere og gemme)',
+    previewSignInToStart: 'Log ind for at starte',
+    previewSignInToSave: 'Log ind for at gemme',
     adminModalTitle: 'Admin Manager',
     adminModalSubtitle: 'Adgangsstyring, prøveperiode & godkendelser',
     adminGoogleDesc:
@@ -1965,6 +1995,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     licenseManageAccountBtn: 'Konto verwalten / Zugang anfordern',
     licenseAccountSignedInNote: (email) => `Angemeldet als ${email}`,
     licenseRequestPromptHint: 'Tippe unten, um eine Freigabeanfrage zu senden.',
+    previewFrontNotice: 'Vorschau · Zum Starten & Speichern anmelden (30 Tage kostenlos testen)',
+    previewUnverifiedNotice: (email) => `Bestätige ${email}, um Timer & Race Log freizuschalten`,
+    previewActionBanner:
+      'Nur Vorschau — melde dich mit einem Konto an, um diese Funktion zu nutzen.',
+    previewUnverifiedBanner:
+      'E-Mail noch nicht bestätigt — bestätige dein Konto zum Freischalten.',
+    previewSignInActionBtn: 'Anmelden',
+    previewManageAccountBtn: 'Bestätigen',
+    previewSettingsText: 'Vorschaumodus (Anmeldung für Timer & Speichern nötig)',
+    previewSignInToStart: 'Zum Starten anmelden',
+    previewSignInToSave: 'Zum Speichern anmelden',
     adminModalTitle: 'Admin-Verwaltung',
     adminModalSubtitle: 'Zugangskontrolle, Testphase & Freigaben',
     adminGoogleDesc:

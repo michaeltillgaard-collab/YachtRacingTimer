@@ -4,6 +4,7 @@ import {
   Check,
   Cloud,
   Download,
+  Lock,
   Navigation,
   Pencil,
   Plus,
@@ -59,6 +60,8 @@ interface RaceLogViewProps {
   onSaveEntry: (entry: RaceLogEntry) => void;
   onDeleteEntry: (id: string) => void;
   accountUid?: string | null;
+  readOnlyPreview?: boolean;
+  onRequireAuth?: () => void;
   syncStatus?: RaceSyncStatus;
   currentWind: WindReading | null;
   windUnit: WindUnit;
@@ -84,6 +87,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   onSaveEntry,
   onDeleteEntry,
   accountUid = null,
+  readOnlyPreview = false,
+  onRequireAuth,
   syncStatus = 'local',
   currentWind,
   windUnit,
@@ -235,6 +240,10 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (readOnlyPreview) {
+      onRequireAuth?.();
+      return;
+    }
     const trimmedName = raceName.trim();
     if (!trimmedName) {
       setFormError(t.raceNameRequiredErr);
@@ -500,11 +509,41 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           </button>
         </div>
 
+        {readOnlyPreview && (
+          <div
+            className={`mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs ${
+              isDay
+                ? 'border-amber-200 bg-amber-50 text-amber-950'
+                : 'border-amber-500/35 bg-amber-500/10 text-amber-100'
+            }`}
+          >
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+              <span className="font-medium leading-snug">
+                {accountUid ? t.previewUnverifiedBanner : t.previewActionBanner}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => onRequireAuth?.()}
+              className={`min-h-[32px] shrink-0 rounded-lg border px-3 text-xs font-bold transition ${
+                isDay
+                  ? 'border-amber-300 bg-white text-amber-950 hover:border-[#dc2626]'
+                  : 'border-amber-400/40 bg-black/50 text-white hover:border-[#22c55e]'
+              }`}
+            >
+              {accountUid ? t.previewManageAccountBtn : t.previewSignInActionBtn}
+            </button>
+          </div>
+        )}
+
         {activeTab === 'boat' ? (
           <MyBoatPanel
             key={accountUid ?? 'guest'}
             profile={boatProfile}
             onSaveProfile={handleSaveBoatProfile}
+            readOnlyPreview={readOnlyPreview}
+            onRequireAuth={onRequireAuth}
             isDay={isDay}
             t={t}
           />
@@ -754,9 +793,22 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
               </button>
               <button
                 type="submit"
-                className={`min-h-[44px] rounded-xl border px-5 text-sm font-bold ${primaryBtnCls}`}
+                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border px-5 text-sm font-bold transition ${
+                  readOnlyPreview
+                    ? isDay
+                      ? 'border-slate-300 bg-slate-200 text-slate-700 active:bg-slate-300'
+                      : 'border-neutral-700 bg-neutral-900 text-neutral-200 active:bg-neutral-800'
+                    : primaryBtnCls
+                }`}
               >
-                {editingId ? t.saveChangesBtn : t.saveRaceBtn}
+                {readOnlyPreview ? (
+                  <>
+                    <Lock className="h-4 w-4 shrink-0" />
+                    <span>{t.previewSignInToSave}</span>
+                  </>
+                ) : (
+                  <span>{editingId ? t.saveChangesBtn : t.saveRaceBtn}</span>
+                )}
               </button>
             </div>
           </form>
@@ -1006,6 +1058,10 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
                         <button
                           type="button"
                           onClick={() => {
+                            if (readOnlyPreview) {
+                              onRequireAuth?.();
+                              return;
+                            }
                             setConfirmDeleteId(null);
                             onDeleteEntry(entry.id);
                           }}
