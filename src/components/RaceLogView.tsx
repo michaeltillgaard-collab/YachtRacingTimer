@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  BarChart3,
   Check,
   Cloud,
   Download,
@@ -83,6 +84,38 @@ const todayISO = () => {
   return `${y}-${m}-${day}`;
 };
 
+function parsePlacementRank(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  if (/^(?:dnf|dns|dsq|ocs|ret|bfd|ufd|dnc)\b/i.test(trimmed)) return null;
+  const match =
+    /^(?:#|nr\.?\s*|plads\s*|place\s*|platz\s*)?(\d{1,3})(?:\s*(?:\.|st|nd|rd|th|\b))/i.exec(
+      trimmed
+    );
+  if (!match) return null;
+  const num = Number(match[1]);
+  if (!Number.isInteger(num) || num < 1 || num > 500) return null;
+  return num;
+}
+
+function formatOrdinalRank(rank: number, lang: Language): string {
+  if (lang === 'en') {
+    const mod100 = rank % 100;
+    if (mod100 >= 11 && mod100 <= 13) return `${rank}th`;
+    switch (rank % 10) {
+      case 1:
+        return `${rank}st`;
+      case 2:
+        return `${rank}nd`;
+      case 3:
+        return `${rank}rd`;
+      default:
+        return `${rank}th`;
+    }
+  }
+  return `${rank}.`;
+}
+
 export const RaceLogView: React.FC<RaceLogViewProps> = ({
   entries,
   onSaveEntry,
@@ -120,6 +153,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   const [formOpen, setFormOpen] = useState(entries.length === 0 || !!draftEntry);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [selectedSeason, setSelectedSeason] = useState<'latest' | 'all' | string>('latest');
 
   const [raceName, setRaceName] = useState('');
   const [date, setDate] = useState(todayISO);
@@ -279,6 +313,83 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
     setFormOpen(false);
     resetForm();
   };
+
+  const availableSeasons = useMemo(() => {
+    const years = new Set<string>();
+    for (const entry of entries) {
+      const match = /^(\d{4})/.exec(entry.date.trim());
+      if (match) years.add(match[1]);
+    }
+    return Array.from(years).sort((a, b) => b.localeCompare(a));
+  }, [entries]);
+
+  const effectiveSeason = useMemo(() => {
+    if (selectedSeason === 'all') {
+      return availableSeasons.length <= 1 ? (availableSeasons[0] ?? 'all') : 'all';
+    }
+    if (selectedSeason === 'latest') {
+      return availableSeasons[0] ?? 'all';
+    }
+    if (availableSeasons.includes(selectedSeason)) {
+      return selectedSeason;
+    }
+    return availableSeasons[0] ?? 'all';
+  }, [selectedSeason, availableSeasons]);
+
+  const seasonStats = useMemo(() => {
+    const seasonEntries =
+      effectiveSeason === 'all'
+        ? entries
+        : entries.filter((entry) => entry.date.trim().startsWith(effectiveSeason));
+
+    let gpsCount = 0;
+    let totalDistanceNm = 0;
+    let topSpeedKn: number | null = null;
+    let resultsCount = 0;
+    const ranks: number[] = [];
+
+    for (const entry of seasonEntries) {
+      if (entry.track && entry.track.points.length >= 2) {
+        gpsCount += 1;
+        if (Number.isFinite(entry.track.distanceNm) && entry.track.distanceNm > 0) {
+          totalDistanceNm += entry.track.distanceNm;
+        }
+        if (
+          typeof entry.track.maxSpeedKn === 'number' &&
+          Number.isFinite(entry.track.maxSpeedKn) &&
+          entry.track.maxSpeedKn > 0
+        ) {
+          topSpeedKn =
+            topSpeedKn === null ? entry.track.maxSpeedKn : Math.max(topSpeedKn, entry.track.maxSpeedKn);
+        }
+      }
+
+      if (entry.result.trim()) {
+        resultsCount += 1;
+        const parsedRank = parsePlacementRank(entry.result);
+        if (parsedRank !== null) {
+          ranks.push(parsedRank);
+        }
+      }
+    }
+
+    const bestRank = ranks.length > 0 ? Math.min(...ranks) : null;
+    const podiumCount = ranks.filter((r) => r <= 3).length;
+    const avgRank =
+      ranks.length > 0 ? ranks.reduce((sum, r) => sum + r, 0) / ranks.length : null;
+
+    return {
+      raceCount: seasonEntries.length,
+      gpsCount,
+      totalDistanceNm,
+      topSpeedKn,
+      resultsCount,
+      rankedCount: ranks.length,
+      bestRank,
+      podiumCount,
+      avgRank,
+    };
+  }, [entries, effectiveSeason]);
 
   const filteredEntries = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -566,6 +677,174 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
           />
         ) : (
           <>
+        {/* Compact Season Summary */}
+        {entries.length > 0 && (
+          <section className={`mb-4 rounded-2xl border p-3.5 sm:p-4 ${cardCls}`}>
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5">
+                <BarChart3
+                  className={`h-3.5 w-3.5 shrink-0 ${
+                    isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                  }`}
+                />
+                <h2 className="m-0 text-xs font-bold uppercase tracking-wider">
+                  {t.seasonStatsTitle}
+                </h2>
+              </div>
+
+              {availableSeasons.length > 1 ? (
+                <div
+                  className={`flex flex-wrap items-center gap-1 rounded-lg border p-0.5 ${
+                    isDay ? 'border-slate-200 bg-slate-100' : 'border-neutral-800 bg-black'
+                  }`}
+                >
+                  {availableSeasons.map((yr) => {
+                    const active = effectiveSeason === yr;
+                    return (
+                      <button
+                        key={yr}
+                        type="button"
+                        onClick={() => setSelectedSeason(yr)}
+                        className={`rounded-md px-2 py-1 font-mono text-[11px] font-bold tabular-nums transition ${
+                          active
+                            ? isDay
+                              ? 'bg-[#dc2626] text-white'
+                              : 'bg-[#ff5a47] text-black'
+                            : mutedCls
+                        }`}
+                      >
+                        {yr}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSeason('all')}
+                    className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                      effectiveSeason === 'all'
+                        ? isDay
+                          ? 'bg-[#dc2626] text-white'
+                          : 'bg-[#ff5a47] text-black'
+                        : mutedCls
+                    }`}
+                  >
+                    {t.seasonAllLabel}
+                  </button>
+                </div>
+              ) : availableSeasons.length === 1 ? (
+                <span
+                  className={`rounded-md border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                    isDay
+                      ? 'border-slate-200 bg-slate-50 text-slate-700'
+                      : 'border-neutral-800 bg-black text-neutral-300'
+                  }`}
+                >
+                  {availableSeasons[0]}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {/* Races */}
+              <div
+                className={`rounded-xl border px-3 py-2 ${
+                  isDay ? 'border-slate-200 bg-slate-50/90' : 'border-neutral-800 bg-black/50'
+                }`}
+              >
+                <div className={`text-[11px] font-medium ${mutedCls}`}>{t.statsRacesLabel}</div>
+                <div className="mt-0.5 font-mono text-lg font-bold leading-tight tabular-nums">
+                  {seasonStats.raceCount}
+                </div>
+                <div className={`mt-0.5 truncate text-[11px] ${mutedCls}`}>
+                  {seasonStats.gpsCount > 0
+                    ? t.statsGpsTrackedSub(seasonStats.gpsCount)
+                    : t.statsNoGpsSub}
+                </div>
+              </div>
+
+              {/* Total Distance */}
+              <div
+                className={`rounded-xl border px-3 py-2 ${
+                  isDay ? 'border-slate-200 bg-slate-50/90' : 'border-neutral-800 bg-black/50'
+                }`}
+              >
+                <div className={`text-[11px] font-medium ${mutedCls}`}>{t.statsDistanceLabel}</div>
+                <div
+                  className={`mt-0.5 font-mono text-lg font-bold leading-tight tabular-nums ${
+                    seasonStats.totalDistanceNm > 0
+                      ? isDay
+                        ? 'text-emerald-700'
+                        : 'text-[#18ff4d]'
+                      : ''
+                  }`}
+                >
+                  {seasonStats.totalDistanceNm >= 10
+                    ? seasonStats.totalDistanceNm.toFixed(1)
+                    : seasonStats.totalDistanceNm.toFixed(2)}{' '}
+                  nm
+                </div>
+                <div className={`mt-0.5 truncate text-[11px] ${mutedCls}`}>
+                  {seasonStats.gpsCount > 0
+                    ? t.statsGpsTrackedSub(seasonStats.gpsCount)
+                    : t.statsNoGpsSub}
+                </div>
+              </div>
+
+              {/* Top Speed */}
+              <div
+                className={`rounded-xl border px-3 py-2 ${
+                  isDay ? 'border-slate-200 bg-slate-50/90' : 'border-neutral-800 bg-black/50'
+                }`}
+              >
+                <div className={`text-[11px] font-medium ${mutedCls}`}>{t.statsTopSpeedLabel}</div>
+                <div className="mt-0.5 font-mono text-lg font-bold leading-tight tabular-nums">
+                  {seasonStats.topSpeedKn !== null ? `${seasonStats.topSpeedKn.toFixed(1)} kn` : '—'}
+                </div>
+                <div className={`mt-0.5 truncate text-[11px] ${mutedCls}`}>
+                  {seasonStats.topSpeedKn !== null ? 'GPS max' : t.statsNoGpsSub}
+                </div>
+              </div>
+
+              {/* Placements */}
+              <div
+                className={`rounded-xl border px-3 py-2 ${
+                  isDay ? 'border-slate-200 bg-slate-50/90' : 'border-neutral-800 bg-black/50'
+                }`}
+              >
+                <div className={`text-[11px] font-medium ${mutedCls}`}>{t.statsPlacementsLabel}</div>
+                <div
+                  className={`mt-0.5 font-mono text-lg font-bold leading-tight tabular-nums ${
+                    seasonStats.bestRank !== null
+                      ? isDay
+                        ? 'text-[#dc2626]'
+                        : 'text-[#ff5a47]'
+                      : ''
+                  }`}
+                >
+                  {seasonStats.bestRank !== null
+                    ? t.statsBestRankValue(formatOrdinalRank(seasonStats.bestRank, lang))
+                    : seasonStats.resultsCount > 0
+                    ? t.statsLoggedResultsSub(seasonStats.resultsCount)
+                    : '—'}
+                </div>
+                <div className={`mt-0.5 truncate text-[11px] ${mutedCls}`}>
+                  {seasonStats.bestRank !== null && seasonStats.avgRank !== null
+                    ? t.statsPodiumsAvgSub(
+                        seasonStats.podiumCount,
+                        lang === 'en'
+                          ? seasonStats.avgRank.toFixed(1)
+                          : seasonStats.avgRank.toFixed(1).replace('.', ','),
+                        seasonStats.rankedCount
+                      )
+                    : seasonStats.resultsCount > 0
+                    ? t.statsLoggedResultsSub(seasonStats.resultsCount)
+                    : t.statsNoResultsSub}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* Add / Edit Race Form */}
         {formOpen && (
           <form

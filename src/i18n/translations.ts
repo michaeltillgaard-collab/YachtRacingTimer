@@ -219,6 +219,18 @@ export interface Translations {
   syncStatusOffline: string;
   syncStatusLocalOnly: string;
   raceLogTabRaces: string;
+  seasonStatsTitle: string;
+  seasonAllLabel: string;
+  statsRacesLabel: string;
+  statsDistanceLabel: string;
+  statsTopSpeedLabel: string;
+  statsPlacementsLabel: string;
+  statsGpsTrackedSub: (n: number) => string;
+  statsNoGpsSub: string;
+  statsBestRankValue: (rank: string) => string;
+  statsPodiumsAvgSub: (podiums: number, avg: string, count: number) => string;
+  statsLoggedResultsSub: (count: number) => string;
+  statsNoResultsSub: string;
   myBoatTabTitle: string;
   myBoatSubtitle: string;
   myBoatSectionIdTitle: string;
@@ -707,6 +719,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusOffline: 'Saved offline',
     syncStatusLocalOnly: 'Local only',
     raceLogTabRaces: 'Races',
+    seasonStatsTitle: 'Season summary',
+    seasonAllLabel: 'All',
+    statsRacesLabel: 'Races',
+    statsDistanceLabel: 'Distance',
+    statsTopSpeedLabel: 'Top speed',
+    statsPlacementsLabel: 'Placements',
+    statsGpsTrackedSub: (n) => (n === 1 ? '1 w/ GPS track' : `${n} w/ GPS tracks`),
+    statsNoGpsSub: 'No GPS track',
+    statsBestRankValue: (rank) => `Best ${rank}`,
+    statsPodiumsAvgSub: (podiums, avg, count) =>
+      podiums > 0
+        ? `${podiums} podium${podiums === 1 ? '' : 's'} · avg ${avg}`
+        : `${count} ranked · avg ${avg}`,
+    statsLoggedResultsSub: (count) => `${count} logged`,
+    statsNoResultsSub: 'No results',
     myBoatTabTitle: 'My Boat',
     myBoatSubtitle: 'Optional boat & certificate details — automatically added to new Race Log entries.',
     myBoatSectionIdTitle: '1. Identification & Basic Details',
@@ -1296,6 +1323,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusOffline: 'Gemt offline',
     syncStatusLocalOnly: 'Kun lokal',
     raceLogTabRaces: 'Sejladser',
+    seasonStatsTitle: 'Sæsonstatistik',
+    seasonAllLabel: 'Alle',
+    statsRacesLabel: 'Sejladser',
+    statsDistanceLabel: 'Distance',
+    statsTopSpeedLabel: 'Topfart',
+    statsPlacementsLabel: 'Placeringer',
+    statsGpsTrackedSub: (n) => (n === 1 ? '1 m. GPS-spor' : `${n} m. GPS-spor`),
+    statsNoGpsSub: 'Uden GPS-spor',
+    statsBestRankValue: (rank) => `Bedste ${rank}`,
+    statsPodiumsAvgSub: (podiums, avg, count) =>
+      podiums > 0
+        ? `${podiums} podie${podiums === 1 ? '' : 'r'} · snit ${avg}`
+        : `${count} res. · snit ${avg}`,
+    statsLoggedResultsSub: (count) => `${count} registreret`,
+    statsNoResultsSub: 'Ingen angivet',
     myBoatTabTitle: 'Min båd',
     myBoatSubtitle: 'Valgfrie båd- og målebrevsdata – lægges automatisk ind i nye Race Log-opslag.',
     myBoatSectionIdTitle: '1. Identifikation & grunddata',
@@ -1888,6 +1930,21 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     syncStatusOffline: 'Offline gespeichert',
     syncStatusLocalOnly: 'Nur lokal',
     raceLogTabRaces: 'Läufe',
+    seasonStatsTitle: 'Saisonstatistik',
+    seasonAllLabel: 'Alle',
+    statsRacesLabel: 'Läufe',
+    statsDistanceLabel: 'Distanz',
+    statsTopSpeedLabel: 'Max Speed',
+    statsPlacementsLabel: 'Platzierungen',
+    statsGpsTrackedSub: (n) => (n === 1 ? '1 mit GPS-Track' : `${n} mit GPS-Track`),
+    statsNoGpsSub: 'Ohne GPS-Track',
+    statsBestRankValue: (rank) => `Beste ${rank}`,
+    statsPodiumsAvgSub: (podiums, avg, count) =>
+      podiums > 0
+        ? `${podiums} Podium${podiums === 1 ? '' : 'spl.'} · Ø ${avg}`
+        : `${count} gew. · Ø ${avg}`,
+    statsLoggedResultsSub: (count) => `${count} erfasst`,
+    statsNoResultsSub: 'Keine Angabe',
     myBoatTabTitle: 'Mein Boot',
     myBoatSubtitle: 'Optionale Boots- & Messbriefdaten – werden automatisch in neue Log-Einträge übernommen.',
     myBoatSectionIdTitle: '1. Identifikation & Basisdaten',
