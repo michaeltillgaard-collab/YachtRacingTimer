@@ -48,6 +48,17 @@ export function haversineMeters(
   return 2 * EARTH_RADIUS_M * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
+function bearingDegrees(lat1: number, lon1: number, lat2: number, lon2: number): number {
+  const rad = Math.PI / 180;
+  const phi1 = lat1 * rad;
+  const phi2 = lat2 * rad;
+  const dLon = (lon2 - lon1) * rad;
+  const y = Math.sin(dLon) * Math.cos(phi2);
+  const x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLon);
+  const deg = (Math.atan2(y, x) * 180) / Math.PI;
+  return ((Math.round(deg) % 360) + 360) % 360;
+}
+
 function loadActiveTrack(targetMs: number | null): StoredActiveTrack | null {
   if (targetMs === null) return null;
   try {
@@ -119,18 +130,22 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
   const [pointCount, setPointCount] = useState(0);
   const [distanceNm, setDistanceNm] = useState(0);
   const [currentSpeedKn, setCurrentSpeedKn] = useState<number | null>(null);
+  const [currentHeadingDeg, setCurrentHeadingDeg] = useState<number | null>(null);
   const [maxSpeedKn, setMaxSpeedKn] = useState<number | null>(null);
   const [trackError, setTrackError] = useState<'denied' | 'unavailable' | null>(null);
 
   const stateRef = useRef<StoredActiveTrack | null>(null);
+  const lastCogPointRef = useRef<{ lat: number; lon: number } | null>(null);
 
   // Sync or restore stored active track when targetMs changes
   useEffect(() => {
     if (targetMs === null || !enabled) {
       stateRef.current = null;
+      lastCogPointRef.current = null;
       setPointCount(0);
       setDistanceNm(0);
       setCurrentSpeedKn(null);
+      setCurrentHeadingDeg(null);
       setMaxSpeedKn(null);
       setTrackError(null);
       if (targetMs === null) {
@@ -180,6 +195,33 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
 
         if (rawSpd !== null) {
           setCurrentSpeedKn(rawSpd);
+        }
+
+        const rawHeading =
+          typeof pos.coords.heading === 'number' &&
+          Number.isFinite(pos.coords.heading) &&
+          pos.coords.heading >= 0
+            ? ((Math.round(pos.coords.heading) % 360) + 360) % 360
+            : null;
+
+        if (rawHeading !== null && (rawSpd === null || rawSpd >= 0.4)) {
+          setCurrentHeadingDeg(rawHeading);
+          lastCogPointRef.current = { lat, lon };
+        } else if (!lastCogPointRef.current) {
+          lastCogPointRef.current = { lat, lon };
+        } else {
+          const movedForCog = haversineMeters(
+            lastCogPointRef.current.lat,
+            lastCogPointRef.current.lon,
+            lat,
+            lon
+          );
+          if (movedForCog >= 5) {
+            setCurrentHeadingDeg(
+              bearingDegrees(lastCogPointRef.current.lat, lastCogPointRef.current.lon, lat, lon)
+            );
+            lastCogPointRef.current = { lat, lon };
+          }
         }
 
         const cur = stateRef.current ?? {
@@ -281,10 +323,12 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
 
   const clearTrack = useCallback(() => {
     stateRef.current = null;
+    lastCogPointRef.current = null;
     saveActiveTrack(null);
     setPointCount(0);
     setDistanceNm(0);
     setCurrentSpeedKn(null);
+    setCurrentHeadingDeg(null);
     setMaxSpeedKn(null);
     setTrackError(null);
   }, []);
@@ -294,6 +338,7 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
     pointCount,
     distanceNm,
     currentSpeedKn,
+    currentHeadingDeg,
     maxSpeedKn,
     trackError,
     snapshotTrack,

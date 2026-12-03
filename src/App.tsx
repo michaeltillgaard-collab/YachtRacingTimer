@@ -1518,9 +1518,11 @@ export default function App() {
                   : t.staggeredStartLabel(formatClock(new Date(target)))}
               </div>
               <div
-                className={`text-center font-mono leading-none font-bold whitespace-nowrap tabular-nums ${getDigitSizeClass(
-                  displayText.length
-                )} ${
+                className={`text-center font-mono leading-none font-bold whitespace-nowrap tabular-nums ${
+                  timerPhase === 'after' && raceTracker.isTrackingActive
+                    ? 'text-[min(21vw,24vh)] sm:text-[min(17vw,26vh)]'
+                    : getDigitSizeClass(displayText.length)
+                } ${
                   timerPhase === 'go'
                     ? startFlashEnabled
                       ? 'flash-txt text-[#18ff4d]'
@@ -1566,6 +1568,63 @@ export default function App() {
                   ) : null}
                 </div>
               )}
+              {raceTracker.isTrackingActive && timerPhase === 'after' && !raceTracker.trackError && (
+                <div className="mt-4 grid w-full max-w-sm grid-cols-2 gap-2.5 sm:max-w-md sm:gap-3">
+                  <div
+                    className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
+                      isDay
+                        ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
+                        : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[11px] font-semibold tracking-widest uppercase ${
+                        isDay ? 'text-slate-500' : 'text-[#7ab38a]'
+                      }`}
+                    >
+                      SOG
+                    </span>
+                    <div className="mt-0.5 flex items-baseline gap-1 font-mono leading-none font-bold tabular-nums">
+                      <span className="text-4xl sm:text-5xl">
+                        {raceTracker.currentSpeedKn !== null
+                          ? raceTracker.currentSpeedKn.toFixed(1)
+                          : '—'}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold sm:text-sm ${
+                          isDay ? 'text-emerald-700' : 'text-[#7ab38a]'
+                        }`}
+                      >
+                        kn
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
+                      isDay
+                        ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
+                        : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
+                    }`}
+                  >
+                    <span
+                      className={`text-[11px] font-semibold tracking-widest uppercase ${
+                        isDay ? 'text-slate-500' : 'text-[#7ab38a]'
+                      }`}
+                    >
+                      COG
+                      {raceTracker.currentHeadingDeg !== null
+                        ? ` · ${formatCompassLocalized(raceTracker.currentHeadingDeg, lang)}`
+                        : ''}
+                    </span>
+                    <div className="mt-0.5 font-mono text-4xl leading-none font-bold tabular-nums sm:text-5xl">
+                      {raceTracker.currentHeadingDeg !== null
+                        ? `${String(raceTracker.currentHeadingDeg).padStart(3, '0')}°`
+                        : '—'}
+                    </div>
+                  </div>
+                </div>
+              )}
               {raceTracker.isTrackingActive && (
                 <div
                   className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs tabular-nums sm:text-sm ${
@@ -1583,7 +1642,7 @@ export default function App() {
                     {raceTracker.trackError === 'denied'
                       ? t.trackingDeniedText
                       : `${t.trackingLiveText(raceTracker.distanceNm, raceTracker.pointCount)}${
-                          raceTracker.currentSpeedKn !== null
+                          timerPhase !== 'after' && raceTracker.currentSpeedKn !== null
                             ? ` · ${raceTracker.currentSpeedKn.toFixed(1)} kn`
                             : ''
                         }`}
