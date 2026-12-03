@@ -93,6 +93,8 @@ const STORE = {
   wakeLock: 'racetimer.wakeLock',
   startLinePing: 'racetimer.startLinePing',
   raceTrack: 'racetimer.raceTrackEnabled',
+  showSog: 'racetimer.showSog',
+  showCog: 'racetimer.showCog',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
   lang: 'racetimer.lang',
@@ -273,6 +275,18 @@ export default function App() {
     return loadStorage(STORE.raceTrack) === '1';
   });
 
+  const [showSogEnabled, setShowSogEnabled] = useState<boolean>(() => {
+    const saved = loadStorage(STORE.showSog);
+    if (saved !== null) return saved === '1';
+    return loadStorage(STORE.raceTrack) === '1';
+  });
+
+  const [showCogEnabled, setShowCogEnabled] = useState<boolean>(() => {
+    const saved = loadStorage(STORE.showCog);
+    if (saved !== null) return saved === '1';
+    return loadStorage(STORE.raceTrack) === '1';
+  });
+
   const [windUnit, setWindUnit] = useState<WindUnit>(() => {
     return loadStorage(STORE.windUnit) === 'kts' ? 'kts' : 'ms';
   });
@@ -357,7 +371,12 @@ export default function App() {
     startLinePingEnabled && target !== null && target > countdownNowMs,
     wind?.directionDeg ?? null
   );
-  const raceTracker = useRaceTracker(raceTrackEnabled, target, countdownNowMs);
+  const raceTracker = useRaceTracker(
+    raceTrackEnabled,
+    showSogEnabled || showCogEnabled,
+    target,
+    countdownNowMs
+  );
 
   const hourRef = useRef<HTMLInputElement>(null);
   const minuteRef = useRef<HTMLInputElement>(null);
@@ -1519,7 +1538,10 @@ export default function App() {
               </div>
               <div
                 className={`text-center font-mono leading-none font-bold whitespace-nowrap tabular-nums ${
-                  timerPhase === 'after' && raceTracker.isTrackingActive
+                  timerPhase === 'after' &&
+                  raceTracker.isTelemetryActive &&
+                  !raceTracker.trackError &&
+                  (showSogEnabled || showCogEnabled)
                     ? 'text-[min(21vw,24vh)] sm:text-[min(17vw,26vh)]'
                     : getDigitSizeClass(displayText.length)
                 } ${
@@ -1568,64 +1590,80 @@ export default function App() {
                   ) : null}
                 </div>
               )}
-              {raceTracker.isTrackingActive && timerPhase === 'after' && !raceTracker.trackError && (
-                <div className="mt-4 grid w-full max-w-sm grid-cols-2 gap-2.5 sm:max-w-md sm:gap-3">
+              {raceTracker.isTelemetryActive &&
+                timerPhase === 'after' &&
+                !raceTracker.trackError &&
+                (showSogEnabled || showCogEnabled) && (
                   <div
-                    className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
-                      isDay
-                        ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
-                        : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
+                    className={`mt-4 grid w-full gap-2.5 sm:gap-3 ${
+                      showSogEnabled && showCogEnabled
+                        ? 'max-w-sm grid-cols-2 sm:max-w-md'
+                        : 'max-w-[13rem] grid-cols-1 sm:max-w-[15rem]'
                     }`}
                   >
-                    <span
-                      className={`text-[11px] font-semibold tracking-widest uppercase ${
-                        isDay ? 'text-slate-500' : 'text-[#7ab38a]'
-                      }`}
-                    >
-                      SOG
-                    </span>
-                    <div className="mt-0.5 flex items-baseline gap-1 font-mono leading-none font-bold tabular-nums">
-                      <span className="text-4xl sm:text-5xl">
-                        {raceTracker.currentSpeedKn !== null
-                          ? raceTracker.currentSpeedKn.toFixed(1)
-                          : '—'}
-                      </span>
-                      <span
-                        className={`text-xs font-semibold sm:text-sm ${
-                          isDay ? 'text-emerald-700' : 'text-[#7ab38a]'
+                    {showSogEnabled && (
+                      <div
+                        className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
+                          isDay
+                            ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
+                            : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
                         }`}
                       >
-                        kn
-                      </span>
-                    </div>
-                  </div>
+                        <span
+                          className={`text-[11px] font-semibold tracking-widest uppercase ${
+                            isDay ? 'text-slate-500' : 'text-[#7ab38a]'
+                          }`}
+                        >
+                          SOG
+                        </span>
+                        <div className="mt-0.5 flex items-baseline gap-1 font-mono leading-none font-bold tabular-nums">
+                          <span className="text-4xl sm:text-5xl">
+                            {raceTracker.currentSpeedKn !== null
+                              ? raceTracker.currentSpeedKn.toFixed(1)
+                              : '—'}
+                          </span>
+                          <span
+                            className={`text-xs font-semibold sm:text-sm ${
+                              isDay ? 'text-emerald-700' : 'text-[#7ab38a]'
+                            }`}
+                          >
+                            kn
+                          </span>
+                        </div>
+                      </div>
+                    )}
 
-                  <div
-                    className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
-                      isDay
-                        ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
-                        : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
-                    }`}
-                  >
-                    <span
-                      className={`text-[11px] font-semibold tracking-widest uppercase ${
-                        isDay ? 'text-slate-500' : 'text-[#7ab38a]'
-                      }`}
-                    >
-                      COG
-                      {raceTracker.currentHeadingDeg !== null
-                        ? ` · ${formatCompassLocalized(raceTracker.currentHeadingDeg, lang)}`
-                        : ''}
-                    </span>
-                    <div className="mt-0.5 font-mono text-4xl leading-none font-bold tabular-nums sm:text-5xl">
-                      {raceTracker.currentHeadingDeg !== null
-                        ? `${String(raceTracker.currentHeadingDeg).padStart(3, '0')}°`
-                        : '—'}
-                    </div>
+                    {showCogEnabled && (
+                      <div
+                        className={`flex flex-col items-center justify-center rounded-2xl border px-3 py-2.5 sm:py-3 ${
+                          isDay
+                            ? 'border-slate-200 bg-white text-slate-900 shadow-xs'
+                            : 'border-[#18ff4d]/25 bg-[#09120c] text-[#18ff4d]'
+                        }`}
+                      >
+                        <span
+                          className={`text-[11px] font-semibold tracking-widest uppercase ${
+                            isDay ? 'text-slate-500' : 'text-[#7ab38a]'
+                          }`}
+                        >
+                          COG
+                          {raceTracker.currentHeadingDeg !== null
+                            ? ` · ${formatCompassLocalized(raceTracker.currentHeadingDeg, lang)}`
+                            : ''}
+                        </span>
+                        <div className="mt-0.5 font-mono text-4xl leading-none font-bold tabular-nums sm:text-5xl">
+                          {raceTracker.currentHeadingDeg !== null
+                            ? `${String(raceTracker.currentHeadingDeg).padStart(3, '0')}°`
+                            : '—'}
+                        </div>
+                      </div>
+                    )}
                   </div>
-                </div>
-              )}
-              {raceTracker.isTrackingActive && (
+                )}
+              {(raceTracker.isTrackingActive ||
+                (raceTracker.isTelemetryActive &&
+                  timerPhase === 'after' &&
+                  raceTracker.trackError === 'denied')) && (
                 <div
                   className={`mt-3 inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-xs tabular-nums sm:text-sm ${
                     raceTracker.trackError === 'denied'
@@ -1642,7 +1680,8 @@ export default function App() {
                     {raceTracker.trackError === 'denied'
                       ? t.trackingDeniedText
                       : `${t.trackingLiveText(raceTracker.distanceNm, raceTracker.pointCount)}${
-                          timerPhase !== 'after' && raceTracker.currentSpeedKn !== null
+                          (!showSogEnabled || timerPhase !== 'after') &&
+                          raceTracker.currentSpeedKn !== null
                             ? ` · ${raceTracker.currentSpeedKn.toFixed(1)} kn`
                             : ''
                         }`}
@@ -2528,6 +2567,18 @@ export default function App() {
               const next = !raceTrackEnabled;
               setRaceTrackEnabled(next);
               saveStorage(STORE.raceTrack, next ? '1' : '0');
+            }}
+            showSogEnabled={showSogEnabled}
+            onToggleShowSog={() => {
+              const next = !showSogEnabled;
+              setShowSogEnabled(next);
+              saveStorage(STORE.showSog, next ? '1' : '0');
+            }}
+            showCogEnabled={showCogEnabled}
+            onToggleShowCog={() => {
+              const next = !showCogEnabled;
+              setShowCogEnabled(next);
+              saveStorage(STORE.showCog, next ? '1' : '0');
             }}
             windUnit={windUnit}
             onChangeWindUnit={(unit) => {

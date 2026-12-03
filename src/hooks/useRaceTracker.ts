@@ -124,8 +124,15 @@ ${pts}
 </gpx>`;
 }
 
-export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs: number) {
-  const isTrackingActive = enabled && targetMs !== null && nowMs >= targetMs;
+export function useRaceTracker(
+  trackRouteEnabled: boolean,
+  liveTelemetryEnabled: boolean,
+  targetMs: number | null,
+  nowMs: number
+) {
+  const isTrackingActive = trackRouteEnabled && targetMs !== null && nowMs >= targetMs;
+  const isTelemetryActive = liveTelemetryEnabled && targetMs !== null && nowMs >= targetMs;
+  const isWatchActive = isTrackingActive || isTelemetryActive;
 
   const [pointCount, setPointCount] = useState(0);
   const [distanceNm, setDistanceNm] = useState(0);
@@ -136,46 +143,50 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
 
   const stateRef = useRef<StoredActiveTrack | null>(null);
   const lastCogPointRef = useRef<{ lat: number; lon: number } | null>(null);
+  const lastSpeedPointRef = useRef<{ lat: number; lon: number; t: number } | null>(null);
 
-  // Sync or restore stored active track when targetMs changes
+  // Sync or restore stored active track when targetMs or trackRouteEnabled changes
   useEffect(() => {
-    if (targetMs === null || !enabled) {
+    if (targetMs === null || !trackRouteEnabled) {
       stateRef.current = null;
-      lastCogPointRef.current = null;
       setPointCount(0);
       setDistanceNm(0);
-      setCurrentSpeedKn(null);
-      setCurrentHeadingDeg(null);
       setMaxSpeedKn(null);
-      setTrackError(null);
       if (targetMs === null) {
         saveActiveTrack(null);
       }
-      return;
+    } else {
+      const restored = loadActiveTrack(targetMs);
+      if (restored) {
+        stateRef.current = restored;
+        setPointCount(restored.points.length);
+        setDistanceNm(Number((restored.distanceM / 1852).toFixed(2)));
+        setMaxSpeedKn(restored.maxSpeedKn);
+      } else {
+        const fresh: StoredActiveTrack = {
+          targetMs,
+          points: [],
+          distanceM: 0,
+          maxSpeedKn: null,
+        };
+        stateRef.current = fresh;
+        setPointCount(0);
+        setDistanceNm(0);
+        setMaxSpeedKn(null);
+      }
     }
 
-    const restored = loadActiveTrack(targetMs);
-    if (restored) {
-      stateRef.current = restored;
-      setPointCount(restored.points.length);
-      setDistanceNm(Number((restored.distanceM / 1852).toFixed(2)));
-      setMaxSpeedKn(restored.maxSpeedKn);
-    } else {
-      const fresh: StoredActiveTrack = {
-        targetMs,
-        points: [],
-        distanceM: 0,
-        maxSpeedKn: null,
-      };
-      stateRef.current = fresh;
-      setPointCount(0);
-      setDistanceNm(0);
-      setMaxSpeedKn(null);
+    if (targetMs === null || (!trackRouteEnabled && !liveTelemetryEnabled)) {
+      lastCogPointRef.current = null;
+      lastSpeedPointRef.current = null;
+      setCurrentSpeedKn(null);
+      setCurrentHeadingDeg(null);
+      setTrackError(null);
     }
-  }, [enabled, targetMs]);
+  }, [trackRouteEnabled, liveTelemetryEnabled, targetMs]);
 
   useEffect(() => {
-    if (!isTrackingActive || targetMs === null) return;
+    if (!isWatchActive || targetMs === null) return;
     if (typeof navigator === 'undefined' || !('geolocation' in navigator)) {
       setTrackError('unavailable');
       return;
@@ -195,6 +206,25 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
 
         if (rawSpd !== null) {
           setCurrentSpeedKn(rawSpd);
+          lastSpeedPointRef.current = { lat, lon, t: now };
+        } else if (!isTrackingActive) {
+          const prevSpdPt = lastSpeedPointRef.current;
+          if (!prevSpdPt) {
+            lastSpeedPointRef.current = { lat, lon, t: now };
+          } else {
+            const dtSec = (now - prevSpdPt.t) / 1000;
+            if (dtSec >= 2) {
+              const dM = haversineMeters(prevSpdPt.lat, prevSpdPt.lon, lat, lon);
+              if (dM / dtSec <= 23) {
+                if (dM >= 1) {
+                  setCurrentSpeedKn(Number(((dM / dtSec) * 1.94384).toFixed(1)));
+                } else if (dtSec >= 5) {
+                  setCurrentSpeedKn(0);
+                }
+                lastSpeedPointRef.current = { lat, lon, t: now };
+              }
+            }
+          }
         }
 
         const rawHeading =
@@ -223,6 +253,8 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
             lastCogPointRef.current = { lat, lon };
           }
         }
+
+        if (!isTrackingActive) return;
 
         const cur = stateRef.current ?? {
           targetMs,
@@ -300,7 +332,7 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };
-  }, [isTrackingActive, targetMs]);
+  }, [isWatchActive, isTrackingActive, targetMs]);
 
   const snapshotTrack = useCallback((): RaceTrackData | undefined => {
     const cur = stateRef.current;
@@ -324,6 +356,7 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
   const clearTrack = useCallback(() => {
     stateRef.current = null;
     lastCogPointRef.current = null;
+    lastSpeedPointRef.current = null;
     saveActiveTrack(null);
     setPointCount(0);
     setDistanceNm(0);
@@ -335,6 +368,7 @@ export function useRaceTracker(enabled: boolean, targetMs: number | null, nowMs:
 
   return {
     isTrackingActive,
+    isTelemetryActive,
     pointCount,
     distanceNm,
     currentSpeedKn,

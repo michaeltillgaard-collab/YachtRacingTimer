@@ -121,6 +121,12 @@ export interface Translations {
   raceTrackLabel: string;
   raceTrackDesc: string;
   toggleRaceTrackAria: string;
+  showSogLabel: string;
+  showSogDesc: string;
+  toggleShowSogAria: string;
+  showCogLabel: string;
+  showCogDesc: string;
+  toggleShowCogAria: string;
   windUnitLabel: string;
   windUnitDesc: string;
   displayLabel: string;
@@ -554,6 +560,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     raceTrackLabel: 'Track race route (GPS)',
     raceTrackDesc: 'Record route & speed automatically after 00:00 and save to Race Log.',
     toggleRaceTrackAria: 'Toggle race GPS tracking',
+    showSogLabel: 'Live SOG after start (GPS)',
+    showSogDesc: 'Show speed over ground (kn) in large digits after 00:00.',
+    toggleShowSogAria: 'Toggle live SOG display',
+    showCogLabel: 'Live COG after start (GPS)',
+    showCogDesc: 'Show course over ground (°) in large digits after 00:00.',
+    toggleShowCogAria: 'Toggle live COG display',
     windUnitLabel: 'Wind speed unit',
     windUnitDesc: 'Local wind measured at your current position.',
     displayLabel: 'Display',
@@ -620,7 +632,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Start Window, Live SOG/COG & Finish & Log',
-        body: 'At 00:00 the horn sounds, the screen flashes green START! for 5 seconds, and then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, the cockpit display switches cleanly after the start to show large live SOG (kn) and COG (°) alongside distance (nm) until you tap Finish & Log (or reset on AP / Restart).',
+        body: 'At 00:00 the horn sounds, the screen flashes green START! for 5 seconds, and then counts upward (+00:05...) as elapsed race time. Enable Live SOG and Live COG separately in Settings to display large speed (kn) and course (°) digits after the start, and enable Track race route (GPS) to record distance (nm) until Finish & Log (or reset on AP / Restart).',
       },
       {
         num: '06.',
@@ -1158,6 +1170,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     raceTrackLabel: 'GPS-sporing efter start',
     raceTrackDesc: 'Registrer sejlrute & fart automatisk efter 00:00 og gem i Race Log.',
     toggleRaceTrackAria: 'Slå GPS-sporing efter start til eller fra',
+    showSogLabel: 'Live SOG efter start (GPS)',
+    showSogDesc: 'Vis aktuel fart over grund (kn) med store tal efter 00:00.',
+    toggleShowSogAria: 'Slå live SOG-visning til eller fra',
+    showCogLabel: 'Live COG efter start (GPS)',
+    showCogDesc: 'Vis aktuel kurs over grund (°) med store tal efter 00:00.',
+    toggleShowCogAria: 'Slå live COG-visning til eller fra',
     windUnitLabel: 'Vindenhed',
     windUnitDesc: 'Lokal vind målt på din aktuelle position.',
     displayLabel: 'Visning',
@@ -1224,7 +1242,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Startvindue, Live SOG/COG & Mål & Log',
-        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til, vises store cockpit-tal med live fart (SOG i kn) og kurs (COG i °) samt distance (nm) automatisk efter start, indtil du trykker Mål & Log (eller nulstilles ved AP / Omstart).',
+        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Slå Live SOG (kn) og Live COG (°) til hver for sig i Indstillinger for store cockpit-tal efter start, og slå GPS-sporing efter start til for at gemme distance og rute frem til Mål & Log (nulstilles ved AP / Omstart).',
       },
       {
         num: '06.',
@@ -1765,6 +1783,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     raceTrackLabel: 'Regatta-GPS-Tracking',
     raceTrackDesc: 'Route & Speed ab 00:00 automatisch aufzeichnen und im Log speichern.',
     toggleRaceTrackAria: 'Regatta-GPS-Tracking umschalten',
+    showSogLabel: 'Live-SOG nach Start (GPS)',
+    showSogDesc: 'Fahrt über Grund (kn) ab 00:00 mit großen Zahlen anzeigen.',
+    toggleShowSogAria: 'Live-SOG-Anzeige umschalten',
+    showCogLabel: 'Live-COG nach Start (GPS)',
+    showCogDesc: 'Kurs über Grund (°) ab 00:00 mit großen Zahlen anzeigen.',
+    toggleShowCogAria: 'Live-COG-Anzeige umschalten',
     windUnitLabel: 'Windeinheit',
     windUnitDesc: 'Lokaler Wind an deiner aktuellen Position.',
     displayLabel: 'Darstellung',
@@ -1831,7 +1855,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '05.',
         title: 'Startfenster, Live-SOG/COG & Ziel & Log',
-        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, zeigt das Cockpit-Display nach dem Start automatisch große Zahlen für Live-SOG (kn), COG (°) und Distanz (nm), bis du Ziel & Log tippst (bei AP / Neustart zurückgesetzt).',
+        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Live-SOG (kn) und Live-COG (°) lassen sich in den Einstellungen getrennt für große Cockpit-Zahlen nach dem Start aktivieren; mit Regatta-GPS-Tracking speicherst du Distanz & Route bis Ziel & Log (bei AP / Neustart zurückgesetzt).',
       },
       {
         num: '06.',

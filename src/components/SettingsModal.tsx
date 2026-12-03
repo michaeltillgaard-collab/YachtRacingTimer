@@ -34,6 +34,10 @@ interface SettingsModalProps {
   onToggleStartLinePing: () => void;
   raceTrackEnabled: boolean;
   onToggleRaceTrack: () => void;
+  showSogEnabled: boolean;
+  onToggleShowSog: () => void;
+  showCogEnabled: boolean;
+  onToggleShowCog: () => void;
   windUnit: WindUnit;
   onChangeWindUnit: (unit: WindUnit) => void;
   theme: DisplayTheme;
@@ -72,6 +76,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleStartLinePing,
   raceTrackEnabled,
   onToggleRaceTrack,
+  showSogEnabled,
+  onToggleShowSog,
+  showCogEnabled,
+  onToggleShowCog,
   windUnit,
   onChangeWindUnit,
   theme,
@@ -470,6 +478,54 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                     raceTrackEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Live SOG after start */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.showSogLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.showSogDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showSogEnabled}
+                aria-label={t.toggleShowSogAria}
+                onClick={onToggleShowSog}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  showSogEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    showSogEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Live COG after start */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.showCogLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.showCogDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={showCogEnabled}
+                aria-label={t.toggleShowCogAria}
+                onClick={onToggleShowCog}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  showCogEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    showCogEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>
