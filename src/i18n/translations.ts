@@ -610,7 +610,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Sound, Vibration, Screen Lock & Wind',
-        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. Vibration cues, Night/Day display, and live GPS wind (m/s or kts) can be configured above.',
+        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. You can turn Keep screen awake off above to save battery, and configure Sound signals, Vibration cues, Night/Day display, and live GPS wind (m/s or kts).',
       },
       {
         num: '04.',
@@ -619,13 +619,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Start Window, GPS Tracking & Finish & Log',
-        body: 'At 00:00 the horn sounds, the screen flashes green START! for 5 seconds, and then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, live distance (nm) and speed (kn) are recorded automatically until you tap Finish & Log (or reset on AP / Restart).',
+        title: 'Start Window, Live SOG/COG & Finish & Log',
+        body: 'At 00:00 the horn sounds, the screen flashes green START! for 5 seconds, and then counts upward (+00:05...) as elapsed race time. If Track race route (GPS) is enabled in Settings, the cockpit display switches cleanly after the start to show large live SOG (kn) and COG (°) alongside distance (nm) until you tap Finish & Log (or reset on AP / Restart).',
       },
       {
         num: '06.',
-        title: 'Race Log, My Boat, OpenSeaMap & GPX Export',
-        body: 'Save your boat name, sail number, class, home port, and optional DH/ORC measurement details under My Boat in Race Log to auto-fill new races. Tap View track on logged races to inspect an offline course plot or interactive OpenSeaMap nautical chart with distance, avg/max speed, export a .gpx file (for Google My Maps, Google Earth, Navionics, or Strava), or open the area in OpenSeaMap.',
+        title: 'Race Log, Season Summary, My Boat & GPX Export',
+        body: 'View your Season summary (races, total nm, top speed, and placements per year) at the top of Race Log. Under My Boat you can save boat name, sail number, class, VHF/MMSI, AIS onboard, and optional DH/ORC measurement details to auto-fill new races. Tap View track on logged races for an offline plot, OpenSeaMap chart, or .gpx / CSV export.',
       },
       {
         num: '07.',
@@ -635,7 +635,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Account, Cloud Sync & Free Access',
-        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email support@yachtracing.dk).',
+        body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your My Boat profile, Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email support@yachtracing.dk).',
       },
     ],
 
@@ -1214,7 +1214,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Lyd, Vibration, Skærmlås & Vind',
-        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Vibration, Nat/Dag-visning og lokal GPS-vind (m/s eller kn) indstilles herover.',
+        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Under Indstillinger kan du også slå Hold skærmen tændt fra for at spare strøm samt styre Lydhorn, Vibration, Nat/Dag-visning og lokal GPS-vind (m/s eller kn).',
       },
       {
         num: '04.',
@@ -1223,13 +1223,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Startvindue, GPS-sporing & Mål & Log',
-        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til i Indstillinger, logges distance (nm) og fart (kn) automatisk, indtil du trykker Mål & Log (eller nulstilles ved AP / Omstart).',
+        title: 'Startvindue, Live SOG/COG & Mål & Log',
+        body: 'Ved 00:00 lyder startsignalet, skærmen blinker grønt START! i 5 sekunder og tæller derefter op (+00:05...) som sejltid. Er GPS-sporing efter start slået til, vises store cockpit-tal med live fart (SOG i kn) og kurs (COG i °) samt distance (nm) automatisk efter start, indtil du trykker Mål & Log (eller nulstilles ved AP / Omstart).',
       },
       {
         num: '06.',
-        title: 'Race Log, Min båd, OpenSeaMap & GPX-eksport',
-        body: 'Gem bådnavn, sejlnummer, klasse, hjemhavn og valgfrie DH/ORC-målebrevsdata under Min båd i Race Log, så oplysningerne automatisk indsættes i nye sejladser. Tryk Se rute på gemte sejladser for at se enten offline banetegning eller interaktivt OpenSeaMap-søkort med distance, snit- og topfart, eller eksportér til .gpx og CSV.',
+        title: 'Race Log, Sæsonstatistik, Min båd & GPX',
+        body: 'Øverst i Race Log får du en kompakt Sæsonstatistik med antal sejladser, total distance (nm), topfart og placeringer pr. år. Under Min båd kan du gemme bådnavn, sejlnummer, klasse, VHF/MMSI, AIS ombord samt valgfrie DH/ORC-måledata, som automatisk udfylder nye sejladser. Tryk Se rute for offline banetegning, OpenSeaMap-søkort eller eksport til .gpx og CSV.',
       },
       {
         num: '07.',
@@ -1239,7 +1239,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Konto, Cloud-synkronisering & Gratis adgang',
-        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til support@yachtracing.dk).',
+        body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Min båd, Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til support@yachtracing.dk).',
       },
     ],
 
@@ -1821,7 +1821,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Ton, Vibration, Displaysperre & Wind',
-        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Vibration, Nacht-/Tagmodus und GPS-Lokalwind (m/s oder kts) lassen sich oben einstellen.',
+        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Oben kannst du zudem Display aktiv halten ausschalten, um Akku zu sparen, sowie Tonhorn, Vibration, Nacht-/Tagmodus und GPS-Lokalwind (m/s oder kts) einstellen.',
       },
       {
         num: '04.',
@@ -1830,13 +1830,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '05.',
-        title: 'Startfenster, GPS-Tracking & Ziel & Log',
-        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, werden Distanz (nm) und Speed (kn) automatisch aufgezeichnet, bis du Ziel & Log tippst (bei AP / Neustart zurückgesetzt).',
+        title: 'Startfenster, Live-SOG/COG & Ziel & Log',
+        body: 'Bei 00:00 ertönt das Startsignal, der Bildschirm blinkt 5 Sekunden grün (START!) und zählt danach aufwärts (+00:05...) als Laufzeit. Ist Regatta-GPS-Tracking aktiviert, zeigt das Cockpit-Display nach dem Start automatisch große Zahlen für Live-SOG (kn), COG (°) und Distanz (nm), bis du Ziel & Log tippst (bei AP / Neustart zurückgesetzt).',
       },
       {
         num: '06.',
-        title: 'Regattalog, Mein Boot, OpenSeaMap & GPX-Export',
-        body: 'Speichere Bootsname, Segelnummer, Klasse, Heimathafen und optionale DH-/ORC-Messbriefdaten unter Mein Boot im Regattalog, um neue Einträge automatisch auszufüllen. Tippe auf Track ansehen für die Offline-Kursgrafik oder die interaktive OpenSeaMap-Seekarte mit Distanz, Ø- und Max-Speed sowie .gpx- und CSV-Export.',
+        title: 'Regattalog, Saisonstatistik, Mein Boot & GPX',
+        body: 'Oben im Regattalog fasst die Saisonstatistik deine Wettfahrten, Gesamtdistanz (nm), Max-Speed und Platzierungen pro Jahr zusammen. Unter Mein Boot speicherst du Bootsname, Segelnummer, Klasse, VHF/MMSI, AIS an Bord und optionale DH-/ORC-Messbriefdaten für automatisches Ausfüllen. Tippe auf Track ansehen für Offline-Grafik, OpenSeaMap-Seekarte oder .gpx-/CSV-Export.',
       },
       {
         num: '07.',
@@ -1846,7 +1846,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '08.',
         title: 'Konto, Cloud-Sync & Kostenloser Zugang',
-        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an support@yachtracing.dk).',
+        body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Mein Boot, Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an support@yachtracing.dk).',
       },
     ],
 
