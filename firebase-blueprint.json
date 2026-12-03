@@ -426,6 +426,11 @@
           "maxLength": 20,
           "description": "Maritime Mobile Service Identity (MMSI)."
         },
+        "aisOnboard": {
+          "type": "string",
+          "enum": ["", "yes", "no"],
+          "description": "Whether AIS is installed onboard."
+        },
         "clientUpdatedAt": {
           "type": "integer",
           "description": "Client update epoch milliseconds for cross-device merge resolution."
@@ -455,6 +460,7 @@
         "draftMeters",
         "vhfCallSign",
         "mmsi",
+        "aisOnboard",
         "clientUpdatedAt",
         "createdAt",
         "updatedAt"

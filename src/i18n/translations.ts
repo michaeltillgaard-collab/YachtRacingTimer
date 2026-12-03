@@ -253,6 +253,10 @@ export interface Translations {
   myBoatVhfPlaceholder: string;
   myBoatMmsiLabel: string;
   myBoatMmsiPlaceholder: string;
+  myBoatAisLabel: string;
+  myBoatAisUnset: string;
+  myBoatAisYes: string;
+  myBoatAisNo: string;
   myBoatAutoFillPreviewLabel: string;
   myBoatAutoFillEmpty: string;
   myBoatSaveBtn: string;
@@ -737,6 +741,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatVhfPlaceholder: 'e.g. OX2345',
     myBoatMmsiLabel: 'MMSI number',
     myBoatMmsiPlaceholder: 'e.g. 219012345',
+    myBoatAisLabel: 'AIS onboard',
+    myBoatAisUnset: 'Not specified',
+    myBoatAisYes: 'Yes',
+    myBoatAisNo: 'No',
     myBoatAutoFillPreviewLabel: 'Auto-inserted into new races:',
     myBoatAutoFillEmpty: 'Fill in any fields above to auto-populate Race Log entries.',
     myBoatSaveBtn: 'Save Boat Data',
@@ -1322,6 +1330,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatVhfPlaceholder: 'f.eks. OX2345',
     myBoatMmsiLabel: 'MMSI-nummer',
     myBoatMmsiPlaceholder: 'f.eks. 219012345',
+    myBoatAisLabel: 'AIS ombord',
+    myBoatAisUnset: 'Ikke angivet',
+    myBoatAisYes: 'Ja',
+    myBoatAisNo: 'Nej',
     myBoatAutoFillPreviewLabel: 'Indsættes automatisk i nye sejladser:',
     myBoatAutoFillEmpty: 'Udfyld de felter du ønsker — alt er frivilligt.',
     myBoatSaveBtn: 'Gem båddata',
@@ -1910,6 +1922,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatVhfPlaceholder: 'z. B. OX2345',
     myBoatMmsiLabel: 'MMSI-Nummer',
     myBoatMmsiPlaceholder: 'z. B. 219012345',
+    myBoatAisLabel: 'AIS an Bord',
+    myBoatAisUnset: 'Keine Angabe',
+    myBoatAisYes: 'Ja',
+    myBoatAisNo: 'Nein',
     myBoatAutoFillPreviewLabel: 'Automatisch in neuen Läufen:',
     myBoatAutoFillEmpty: 'Alle Angaben sind freiwillig.',
     myBoatSaveBtn: 'Bootsdaten speichern',

@@ -299,6 +299,7 @@ service cloud.firestore {
           'draftMeters',
           'vhfCallSign',
           'mmsi',
+          'aisOnboard',
           'clientUpdatedAt',
           'createdAt',
           'updatedAt'
@@ -317,6 +318,7 @@ service cloud.firestore {
           'draftMeters',
           'vhfCallSign',
           'mmsi',
+          'aisOnboard',
           'clientUpdatedAt',
           'createdAt',
           'updatedAt'
@@ -351,6 +353,9 @@ service cloud.firestore {
         && data.vhfCallSign.size() <= 24
         && data.mmsi is string
         && data.mmsi.size() <= 20
+        && data.aisOnboard is string
+        && data.aisOnboard.size() <= 10
+        && data.aisOnboard in ['', 'yes', 'no']
         && data.clientUpdatedAt is int
         && data.clientUpdatedAt >= 0
         && data.createdAt is timestamp
@@ -554,6 +559,7 @@ service cloud.firestore {
             'draftMeters',
             'vhfCallSign',
             'mmsi',
+            'aisOnboard',
             'clientUpdatedAt',
             'updatedAt'
           ]);

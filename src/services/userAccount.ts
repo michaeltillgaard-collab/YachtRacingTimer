@@ -652,6 +652,7 @@ function buildUpdatableBoatFields(profile: BoatProfile) {
     draftMeters: clean.draftMeters,
     vhfCallSign: clean.vhfCallSign,
     mmsi: clean.mmsi,
+    aisOnboard: clean.aisOnboard,
     clientUpdatedAt: Math.max(0, Math.round(clean.updatedAt ?? Date.now())),
   };
 }
@@ -678,6 +679,10 @@ function docToBoatProfile(docData: Record<string, unknown>): BoatProfile {
     draftMeters: typeof docData.draftMeters === 'string' ? docData.draftMeters : '',
     vhfCallSign: typeof docData.vhfCallSign === 'string' ? docData.vhfCallSign : '',
     mmsi: typeof docData.mmsi === 'string' ? docData.mmsi : '',
+    aisOnboard:
+      typeof docData.aisOnboard === 'string'
+        ? (docData.aisOnboard as BoatProfile['aisOnboard'])
+        : '',
     updatedAt,
   });
 }

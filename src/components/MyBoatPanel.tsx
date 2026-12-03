@@ -5,6 +5,7 @@ import {
   EMPTY_BOAT_PROFILE,
   formatBoatLogSummary,
   hasBoatProfileData,
+  type AisOnboardType,
   type BoatProfile,
   type CertificateType,
   type SailConfigType,
@@ -125,6 +126,11 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
     if (draft.draftMeters.trim()) lines.push(`${t.myBoatDraftLabel}: ${draft.draftMeters.trim()} m`);
     if (draft.vhfCallSign.trim()) lines.push(`${t.myBoatVhfLabel}: ${draft.vhfCallSign.trim()}`);
     if (draft.mmsi.trim()) lines.push(`${t.myBoatMmsiLabel}: ${draft.mmsi.trim()}`);
+    if (draft.aisOnboard) {
+      lines.push(
+        `${t.myBoatAisLabel}: ${draft.aisOnboard === 'yes' ? t.myBoatAisYes : t.myBoatAisNo}`
+      );
+    }
 
     if (lines.length === 0) return;
 
@@ -169,6 +175,12 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
     { value: '', label: t.myBoatSailConfigUnset },
     { value: 'spinnaker', label: t.myBoatSailConfigSpin },
     { value: 'non-spinnaker', label: t.myBoatSailConfigNoSpin },
+  ];
+
+  const aisOptions: Array<{ value: AisOnboardType; label: string }> = [
+    { value: '', label: t.myBoatAisUnset },
+    { value: 'yes', label: t.myBoatAisYes },
+    { value: 'no', label: t.myBoatAisNo },
   ];
 
   return (
@@ -400,6 +412,26 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
               maxLength={20}
               className={`w-full rounded-xl border px-3 py-2.5 font-mono text-sm focus:outline-none ${inputCls}`}
             />
+          </div>
+
+          <div className="sm:col-span-2">
+            <label className={`mb-1 block text-xs font-medium ${mutedCls}`}>
+              {t.myBoatAisLabel}
+            </label>
+            <div className={`grid grid-cols-3 gap-1 rounded-xl border p-1 ${segWrapCls}`}>
+              {aisOptions.map((opt) => (
+                <button
+                  key={opt.value || 'unset'}
+                  type="button"
+                  onClick={() => updateField('aisOnboard', opt.value)}
+                  className={`rounded-lg px-2.5 py-2 text-xs font-semibold transition ${
+                    draft.aisOnboard === opt.value ? segActiveCls : mutedCls
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>

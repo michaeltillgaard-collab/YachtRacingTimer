@@ -1,5 +1,6 @@
 export type CertificateType = '' | 'DH' | 'ORC' | 'LYS' | 'Other';
 export type SailConfigType = '' | 'spinnaker' | 'non-spinnaker';
+export type AisOnboardType = '' | 'yes' | 'no';
 
 export interface BoatProfile {
   boatName: string;
@@ -14,6 +15,7 @@ export interface BoatProfile {
   draftMeters: string;
   vhfCallSign: string;
   mmsi: string;
+  aisOnboard: AisOnboardType;
   updatedAt?: number;
 }
 
@@ -32,6 +34,7 @@ export const EMPTY_BOAT_PROFILE: BoatProfile = {
   draftMeters: '',
   vhfCallSign: '',
   mmsi: '',
+  aisOnboard: '',
 };
 
 export function getBoatProfileStorageKey(uid?: string | null): string {
@@ -61,6 +64,8 @@ export function sanitizeBoatProfile(profile: Partial<BoatProfile>): BoatProfile 
     draftMeters: (typeof profile.draftMeters === 'string' ? profile.draftMeters : '').trim().slice(0, 16),
     vhfCallSign: (typeof profile.vhfCallSign === 'string' ? profile.vhfCallSign : '').trim().slice(0, 24),
     mmsi: (typeof profile.mmsi === 'string' ? profile.mmsi : '').trim().slice(0, 20),
+    aisOnboard:
+      profile.aisOnboard === 'yes' || profile.aisOnboard === 'no' ? profile.aisOnboard : '',
     updatedAt:
       typeof profile.updatedAt === 'number' && Number.isFinite(profile.updatedAt) && profile.updatedAt >= 0
         ? Math.round(profile.updatedAt)
@@ -140,7 +145,8 @@ export function hasBoatProfileData(profile: BoatProfile): boolean {
       profile.lengthMeters.trim() ||
       profile.draftMeters.trim() ||
       profile.vhfCallSign.trim() ||
-      profile.mmsi.trim()
+      profile.mmsi.trim() ||
+      profile.aisOnboard
   );
 }
 
