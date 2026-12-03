@@ -6,8 +6,15 @@ import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
 export default defineConfig(() => {
+  const pkg = JSON.parse(
+    fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf-8')
+  ) as { version?: string };
+
   return {
     base: './',
+    define: {
+      __APP_VERSION__: JSON.stringify(pkg.version ?? '1.5.0'),
+    },
     plugins: [
       react(),
       tailwindcss(),

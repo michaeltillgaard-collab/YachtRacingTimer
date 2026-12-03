@@ -122,7 +122,9 @@ export const TermsModal: React.FC<TermsModalProps> = ({ open, onClose, theme, la
         <div
           className={`flex items-center justify-between gap-3 border-t px-4 py-3 pb-[calc(12px+env(safe-area-inset-bottom,0px))] sm:px-5 ${dividerCls}`}
         >
-          <span className={`text-[11px] ${subCls}`}>© 2026 Yachtracing.dk</span>
+          <span className={`text-[11px] ${subCls}`}>
+            © 2026 Yachtracing.dk · v{__APP_VERSION__}
+          </span>
           <button
             type="button"
             onClick={onClose}

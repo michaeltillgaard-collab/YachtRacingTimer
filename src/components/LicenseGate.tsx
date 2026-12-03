@@ -216,6 +216,8 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({
       >
         <span>© 2026 Yachtracing.dk</span>
         <span aria-hidden="true">·</span>
+        <span>v{__APP_VERSION__}</span>
+        <span aria-hidden="true">·</span>
         <button
           type="button"
           onClick={onOpenTerms}

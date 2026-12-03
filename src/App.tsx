@@ -2117,6 +2117,8 @@ export default function App() {
             >
               <span>© 2026 Yachtracing.dk</span>
               <span aria-hidden="true">·</span>
+              <span>v{__APP_VERSION__}</span>
+              <span aria-hidden="true">·</span>
               <button
                 type="button"
                 onClick={() => setTermsOpen(true)}
