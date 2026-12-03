@@ -31,6 +31,12 @@ import type { RaceLogEntry } from '../components/RaceLogView';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import { auth, googleProvider } from '../firebaseAuth';
 import type { RaceTrackData, RaceTrackPoint } from '../hooks/useRaceTracker';
+import {
+  getBoatProfileStorageKey,
+  hasBoatProfileData,
+  sanitizeBoatProfile,
+  type BoatProfile,
+} from './boatProfile';
 import { saveCachedAccount, type CachedAccountInfo } from './licensingLocal';
 
 const PENDING_DELETES_PREFIX = 'racetimer.pendingRaceDeletes.';
@@ -404,6 +410,16 @@ export async function deleteCurrentUserAccount(): Promise<void> {
     } catch (error) {
       handleFirestoreError(error, OperationType.DELETE, racesPath, user);
     }
+    const boatPath = `users/${user.uid}/boat/profile`;
+    try {
+      const boatRef = doc(db, 'users', user.uid, 'boat', 'profile');
+      const boatSnap = await getDoc(boatRef);
+      if (boatSnap.exists()) {
+        await deleteDoc(boatRef);
+      }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, boatPath, user);
+    }
   }
 
   const userPath = `users/${user.uid}`;
@@ -416,8 +432,14 @@ export async function deleteCurrentUserAccount(): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, userPath, user);
   }
 
+  const deletedUid = user.uid;
   await deleteUser(user);
-  savePendingDeletes(user.uid, []);
+  savePendingDeletes(deletedUid, []);
+  try {
+    localStorage.removeItem(getBoatProfileStorageKey(deletedUid));
+  } catch {
+    // Ignore storage errors
+  }
   saveCachedAccount(null);
 }
 
@@ -613,4 +635,129 @@ export async function syncRaceLogsWithCloud(
   });
 
   return merged;
+}
+
+function buildUpdatableBoatFields(profile: BoatProfile) {
+  const clean = sanitizeBoatProfile(profile);
+  return {
+    boatName: clean.boatName,
+    sailNumber: clean.sailNumber,
+    boatClass: clean.boatClass,
+    homePortClub: clean.homePortClub,
+    hullColor: clean.hullColor,
+    certType: clean.certType,
+    certNumber: clean.certNumber,
+    sailConfig: clean.sailConfig,
+    lengthMeters: clean.lengthMeters,
+    draftMeters: clean.draftMeters,
+    vhfCallSign: clean.vhfCallSign,
+    mmsi: clean.mmsi,
+    clientUpdatedAt: Math.max(0, Math.round(clean.updatedAt ?? Date.now())),
+  };
+}
+
+function docToBoatProfile(docData: Record<string, unknown>): BoatProfile {
+  const updatedAt =
+    typeof docData.clientUpdatedAt === 'number' && Number.isFinite(docData.clientUpdatedAt)
+      ? docData.clientUpdatedAt
+      : docData.updatedAt instanceof Timestamp
+      ? docData.updatedAt.toMillis()
+      : Date.now();
+
+  return sanitizeBoatProfile({
+    boatName: typeof docData.boatName === 'string' ? docData.boatName : '',
+    sailNumber: typeof docData.sailNumber === 'string' ? docData.sailNumber : '',
+    boatClass: typeof docData.boatClass === 'string' ? docData.boatClass : '',
+    homePortClub: typeof docData.homePortClub === 'string' ? docData.homePortClub : '',
+    hullColor: typeof docData.hullColor === 'string' ? docData.hullColor : '',
+    certType: typeof docData.certType === 'string' ? (docData.certType as BoatProfile['certType']) : '',
+    certNumber: typeof docData.certNumber === 'string' ? docData.certNumber : '',
+    sailConfig:
+      typeof docData.sailConfig === 'string' ? (docData.sailConfig as BoatProfile['sailConfig']) : '',
+    lengthMeters: typeof docData.lengthMeters === 'string' ? docData.lengthMeters : '',
+    draftMeters: typeof docData.draftMeters === 'string' ? docData.draftMeters : '',
+    vhfCallSign: typeof docData.vhfCallSign === 'string' ? docData.vhfCallSign : '',
+    mmsi: typeof docData.mmsi === 'string' ? docData.mmsi : '',
+    updatedAt,
+  });
+}
+
+export async function upsertCloudBoatProfile(uid: string, profile: BoatProfile): Promise<void> {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || !user.emailVerified) return;
+
+  const path = `users/${uid}/boat/profile`;
+  const ref = doc(db, 'users', uid, 'boat', 'profile');
+  const fields = buildUpdatableBoatFields(profile);
+
+  try {
+    const snap = await getDoc(ref);
+    if (!snap.exists()) {
+      await setDoc(ref, {
+        ownerUid: uid,
+        ...fields,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+    } else {
+      await updateDoc(ref, {
+        ...fields,
+        updatedAt: serverTimestamp(),
+      });
+    }
+  } catch (error) {
+    if (isOfflineError(error)) return;
+    handleFirestoreError(error, OperationType.WRITE, path, user);
+  }
+}
+
+export async function syncBoatProfileWithCloud(
+  uid: string,
+  localProfile: BoatProfile
+): Promise<BoatProfile> {
+  const user = auth.currentUser;
+  if (!user || user.uid !== uid || !user.emailVerified) {
+    return localProfile;
+  }
+
+  const path = `users/${uid}/boat/profile`;
+  const ref = doc(db, 'users', uid, 'boat', 'profile');
+  let snap;
+  try {
+    snap = await getDoc(ref);
+  } catch (error) {
+    if (isOfflineError(error)) {
+      return localProfile;
+    }
+    handleFirestoreError(error, OperationType.GET, path, user);
+  }
+
+  if (!snap.exists()) {
+    if (hasBoatProfileData(localProfile)) {
+      const normalized = sanitizeBoatProfile({
+        ...localProfile,
+        updatedAt: localProfile.updatedAt ?? Date.now(),
+      });
+      await upsertCloudBoatProfile(uid, normalized);
+      return normalized;
+    }
+    return localProfile;
+  }
+
+  const cloudProfile = docToBoatProfile(snap.data() as Record<string, unknown>);
+  const localUpdated =
+    typeof localProfile.updatedAt === 'number' && Number.isFinite(localProfile.updatedAt)
+      ? localProfile.updatedAt
+      : 0;
+  const cloudUpdated =
+    typeof cloudProfile.updatedAt === 'number' && Number.isFinite(cloudProfile.updatedAt)
+      ? cloudProfile.updatedAt
+      : 0;
+
+  if (localUpdated > cloudUpdated) {
+    await upsertCloudBoatProfile(uid, localProfile);
+    return localProfile;
+  }
+
+  return cloudProfile;
 }

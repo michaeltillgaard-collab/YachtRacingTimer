@@ -990,7 +990,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authRequestSentMsg: 'Access request saved! The admin can now approve your account.',
     authDeleteAccountBtn: 'Delete account & cloud data',
     authDeleteConfirmText:
-      'Permanently delete your account and all cloud-synced Race Log entries? Local data on this device remains.',
+      'Permanently delete your account and all cloud-synced Race Log & My Boat data? Local data on this device remains.',
     authDeletePasswordPlaceholder: 'Confirm password',
     authDeleteConfirmBtn: 'Yes, delete account',
     authDeletingBtn: 'Deleting…',
@@ -1578,7 +1578,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authRequestSentMsg: 'Anmodning gemt! Administratoren kan nu godkende din konto.',
     authDeleteAccountBtn: 'Slet konto & cloud-data',
     authDeleteConfirmText:
-      'Vil du slette din konto og alle cloud-synkroniserede Race Log-opslag permanent? Lokale data på denne enhed forbliver.',
+      'Vil du slette din konto og alle cloud-synkroniserede Race Log- og Min båd-data permanent? Lokale data på denne enhed forbliver.',
     authDeletePasswordPlaceholder: 'Bekræft adgangskode',
     authDeleteConfirmBtn: 'Ja, slet konto',
     authDeletingBtn: 'Sletter…',
@@ -2165,7 +2165,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     authRequestSentMsg: 'Anfrage gespeichert! Der Administrator kann dein Konto nun freischalten.',
     authDeleteAccountBtn: 'Konto & Cloud-Daten löschen',
     authDeleteConfirmText:
-      'Konto und alle in der Cloud gespeicherten Regattalog-Einträge dauerhaft löschen? Lokale Daten auf diesem Gerät bleiben erhalten.',
+      'Konto und alle in der Cloud gespeicherten Regattalog- & Mein-Boot-Daten dauerhaft löschen? Lokale Daten auf diesem Gerät bleiben erhalten.',
     authDeletePasswordPlaceholder: 'Passwort bestätigen',
     authDeleteConfirmBtn: 'Ja, Konto löschen',
     authDeletingBtn: 'Wird gelöscht…',

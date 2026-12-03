@@ -38,35 +38,42 @@ export function getBoatProfileStorageKey(uid?: string | null): string {
   return uid ? `${BOAT_PROFILE_KEY}.${uid}` : BOAT_PROFILE_KEY;
 }
 
+export function sanitizeBoatProfile(profile: Partial<BoatProfile>): BoatProfile {
+  return {
+    boatName: (typeof profile.boatName === 'string' ? profile.boatName : '').trim().slice(0, 60),
+    sailNumber: (typeof profile.sailNumber === 'string' ? profile.sailNumber : '').trim().slice(0, 30),
+    boatClass: (typeof profile.boatClass === 'string' ? profile.boatClass : '').trim().slice(0, 50),
+    homePortClub: (typeof profile.homePortClub === 'string' ? profile.homePortClub : '').trim().slice(0, 100),
+    hullColor: (typeof profile.hullColor === 'string' ? profile.hullColor : '').trim().slice(0, 50),
+    certType:
+      profile.certType === 'DH' ||
+      profile.certType === 'ORC' ||
+      profile.certType === 'LYS' ||
+      profile.certType === 'Other'
+        ? profile.certType
+        : '',
+    certNumber: (typeof profile.certNumber === 'string' ? profile.certNumber : '').trim().slice(0, 40),
+    sailConfig:
+      profile.sailConfig === 'spinnaker' || profile.sailConfig === 'non-spinnaker'
+        ? profile.sailConfig
+        : '',
+    lengthMeters: (typeof profile.lengthMeters === 'string' ? profile.lengthMeters : '').trim().slice(0, 16),
+    draftMeters: (typeof profile.draftMeters === 'string' ? profile.draftMeters : '').trim().slice(0, 16),
+    vhfCallSign: (typeof profile.vhfCallSign === 'string' ? profile.vhfCallSign : '').trim().slice(0, 24),
+    mmsi: (typeof profile.mmsi === 'string' ? profile.mmsi : '').trim().slice(0, 20),
+    updatedAt:
+      typeof profile.updatedAt === 'number' && Number.isFinite(profile.updatedAt) && profile.updatedAt >= 0
+        ? Math.round(profile.updatedAt)
+        : undefined,
+  };
+}
+
 function parseBoatProfileRaw(raw: string | null): BoatProfile {
   try {
     if (!raw) return { ...EMPTY_BOAT_PROFILE };
     const parsed = JSON.parse(raw) as Partial<BoatProfile>;
     if (!parsed || typeof parsed !== 'object') return { ...EMPTY_BOAT_PROFILE };
-    return {
-      boatName: typeof parsed.boatName === 'string' ? parsed.boatName : '',
-      sailNumber: typeof parsed.sailNumber === 'string' ? parsed.sailNumber : '',
-      boatClass: typeof parsed.boatClass === 'string' ? parsed.boatClass : '',
-      homePortClub: typeof parsed.homePortClub === 'string' ? parsed.homePortClub : '',
-      hullColor: typeof parsed.hullColor === 'string' ? parsed.hullColor : '',
-      certType:
-        parsed.certType === 'DH' ||
-        parsed.certType === 'ORC' ||
-        parsed.certType === 'LYS' ||
-        parsed.certType === 'Other'
-          ? parsed.certType
-          : '',
-      certNumber: typeof parsed.certNumber === 'string' ? parsed.certNumber : '',
-      sailConfig:
-        parsed.sailConfig === 'spinnaker' || parsed.sailConfig === 'non-spinnaker'
-          ? parsed.sailConfig
-          : '',
-      lengthMeters: typeof parsed.lengthMeters === 'string' ? parsed.lengthMeters : '',
-      draftMeters: typeof parsed.draftMeters === 'string' ? parsed.draftMeters : '',
-      vhfCallSign: typeof parsed.vhfCallSign === 'string' ? parsed.vhfCallSign : '',
-      mmsi: typeof parsed.mmsi === 'string' ? parsed.mmsi : '',
-      updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : undefined,
-    };
+    return sanitizeBoatProfile(parsed);
   } catch {
     return { ...EMPTY_BOAT_PROFILE };
   }
@@ -78,15 +85,20 @@ export function loadBoatProfile(uid?: string | null): BoatProfile {
       return parseBoatProfileRaw(localStorage.getItem(BOAT_PROFILE_KEY));
     }
     const userKey = getBoatProfileStorageKey(uid);
-    const userProfile = parseBoatProfileRaw(localStorage.getItem(userKey));
-    if (hasBoatProfileData(userProfile)) {
+    const rawUser = localStorage.getItem(userKey);
+    const userProfile = parseBoatProfileRaw(rawUser);
+    if (hasBoatProfileData(userProfile) || rawUser !== null) {
       return userProfile;
     }
     const guestProfile = parseBoatProfileRaw(localStorage.getItem(BOAT_PROFILE_KEY));
     if (hasBoatProfileData(guestProfile)) {
-      localStorage.setItem(userKey, JSON.stringify(guestProfile));
+      const migrated: BoatProfile = {
+        ...guestProfile,
+        updatedAt: guestProfile.updatedAt ?? Date.now(),
+      };
+      localStorage.setItem(userKey, JSON.stringify(migrated));
       localStorage.removeItem(BOAT_PROFILE_KEY);
-      return guestProfile;
+      return migrated;
     }
     return userProfile;
   } catch {
@@ -94,26 +106,12 @@ export function loadBoatProfile(uid?: string | null): BoatProfile {
   }
 }
 
-export function saveBoatProfile(profile: BoatProfile, uid?: string | null): BoatProfile {
-  const clean: BoatProfile = {
-    boatName: profile.boatName.trim().slice(0, 60),
-    sailNumber: profile.sailNumber.trim().slice(0, 30),
-    boatClass: profile.boatClass.trim().slice(0, 50),
-    homePortClub: profile.homePortClub.trim().slice(0, 100),
-    hullColor: profile.hullColor.trim().slice(0, 50),
-    certType: profile.certType,
-    certNumber: profile.certNumber.trim().slice(0, 40),
-    sailConfig: profile.sailConfig,
-    lengthMeters: profile.lengthMeters.trim().slice(0, 16),
-    draftMeters: profile.draftMeters.trim().slice(0, 16),
-    vhfCallSign: profile.vhfCallSign.trim().slice(0, 24),
-    mmsi: profile.mmsi.trim().slice(0, 20),
-    updatedAt: Date.now(),
-  };
+export function storeSyncedBoatProfile(profile: BoatProfile, uid?: string | null): BoatProfile {
+  const clean = sanitizeBoatProfile(profile);
   try {
     const key = getBoatProfileStorageKey(uid);
     const hasAny = hasBoatProfileData(clean);
-    if (!hasAny) {
+    if (!hasAny && (!uid || clean.updatedAt === undefined)) {
       localStorage.removeItem(key);
     } else {
       localStorage.setItem(key, JSON.stringify(clean));
@@ -122,6 +120,11 @@ export function saveBoatProfile(profile: BoatProfile, uid?: string | null): Boat
     // Ignore storage errors
   }
   return clean;
+}
+
+export function saveBoatProfile(profile: BoatProfile, uid?: string | null): BoatProfile {
+  const clean = sanitizeBoatProfile({ ...profile, updatedAt: Date.now() });
+  return storeSyncedBoatProfile(clean, uid);
 }
 
 export function hasBoatProfileData(profile: BoatProfile): boolean {

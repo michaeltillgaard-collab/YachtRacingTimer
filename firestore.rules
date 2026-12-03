@@ -284,6 +284,79 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidBoatProfile(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'boatName',
+          'sailNumber',
+          'boatClass',
+          'homePortClub',
+          'hullColor',
+          'certType',
+          'certNumber',
+          'sailConfig',
+          'lengthMeters',
+          'draftMeters',
+          'vhfCallSign',
+          'mmsi',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerUid',
+          'boatName',
+          'sailNumber',
+          'boatClass',
+          'homePortClub',
+          'hullColor',
+          'certType',
+          'certNumber',
+          'sailConfig',
+          'lengthMeters',
+          'draftMeters',
+          'vhfCallSign',
+          'mmsi',
+          'clientUpdatedAt',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.ownerUid is string
+        && data.ownerUid.size() >= 1
+        && data.ownerUid.size() <= 128
+        && data.ownerUid == request.auth.uid
+        && data.boatName is string
+        && data.boatName.size() <= 60
+        && data.sailNumber is string
+        && data.sailNumber.size() <= 30
+        && data.boatClass is string
+        && data.boatClass.size() <= 50
+        && data.homePortClub is string
+        && data.homePortClub.size() <= 100
+        && data.hullColor is string
+        && data.hullColor.size() <= 50
+        && data.certType is string
+        && data.certType.size() <= 20
+        && data.certType in ['', 'DH', 'ORC', 'LYS', 'Other']
+        && data.certNumber is string
+        && data.certNumber.size() <= 40
+        && data.sailConfig is string
+        && data.sailConfig.size() <= 20
+        && data.sailConfig in ['', 'spinnaker', 'non-spinnaker']
+        && data.lengthMeters is string
+        && data.lengthMeters.size() <= 16
+        && data.draftMeters is string
+        && data.draftMeters.size() <= 16
+        && data.vhfCallSign is string
+        && data.vhfCallSign.size() <= 24
+        && data.mmsi is string
+        && data.mmsi.size() <= 20
+        && data.clientUpdatedAt is int
+        && data.clientUpdatedAt >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     match /test/{docId} {
       allow get: if docId == 'connection';
     }
@@ -440,6 +513,52 @@ service cloud.firestore {
           ]);
         allow delete: if isValidId(userId)
           && isValidId(raceId)
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && existing().ownerUid == request.auth.uid;
+      }
+
+      match /boat/{boatId} {
+        allow get: if isValidId(userId)
+          && boatId == 'profile'
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && (resource == null || existing().ownerUid == request.auth.uid);
+        allow create: if isValidId(userId)
+          && boatId == 'profile'
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isValidBoatProfile(incoming())
+          && incoming().ownerUid == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && boatId == 'profile'
+          && isVerifiedUser()
+          && request.auth.uid == userId
+          && isValidBoatProfile(incoming())
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'boatName',
+            'sailNumber',
+            'boatClass',
+            'homePortClub',
+            'hullColor',
+            'certType',
+            'certNumber',
+            'sailConfig',
+            'lengthMeters',
+            'draftMeters',
+            'vhfCallSign',
+            'mmsi',
+            'clientUpdatedAt',
+            'updatedAt'
+          ]);
+        allow delete: if isValidId(userId)
+          && boatId == 'profile'
           && isVerifiedUser()
           && request.auth.uid == userId
           && existing().ownerUid == request.auth.uid;

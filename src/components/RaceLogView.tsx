@@ -19,8 +19,6 @@ import type { RaceTrackData } from '../hooks/useRaceTracker';
 import { formatCompassLocalized, type Language, type Translations } from '../i18n/translations';
 import {
   formatBoatLogSummary,
-  loadBoatProfile,
-  saveBoatProfile,
   type BoatProfile,
 } from '../services/boatProfile';
 import { MyBoatPanel } from './MyBoatPanel';
@@ -59,6 +57,8 @@ interface RaceLogViewProps {
   entries: RaceLogEntry[];
   onSaveEntry: (entry: RaceLogEntry) => void;
   onDeleteEntry: (id: string) => void;
+  boatProfile: BoatProfile;
+  onSaveBoatProfile: (next: BoatProfile) => BoatProfile;
   accountUid?: string | null;
   readOnlyPreview?: boolean;
   onRequireAuth?: () => void;
@@ -87,6 +87,8 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   entries,
   onSaveEntry,
   onDeleteEntry,
+  boatProfile,
+  onSaveBoatProfile,
   accountUid = null,
   readOnlyPreview = false,
   onRequireAuth,
@@ -103,7 +105,6 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   t,
 }) => {
   const [activeTab, setActiveTab] = useState<'races' | 'boat'>('races');
-  const [boatProfile, setBoatProfile] = useState<BoatProfile>(() => loadBoatProfile(accountUid));
   const prevAccountUidRef = useRef<string | null>(accountUid);
 
   const boatAutoSummary = useMemo(
@@ -114,6 +115,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
       }),
     [boatProfile, t.myBoatSailConfigSpinShort, t.myBoatSailConfigNoSpinShort]
   );
+  const prevBoatSummaryRef = useRef<string>(boatAutoSummary);
 
   const [formOpen, setFormOpen] = useState(entries.length === 0 || !!draftEntry);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -190,23 +192,21 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
   };
 
   useEffect(() => {
-    if (prevAccountUidRef.current === accountUid) return;
+    const accountChanged = prevAccountUidRef.current !== accountUid;
+    const summaryChanged = prevBoatSummaryRef.current !== boatAutoSummary;
     prevAccountUidRef.current = accountUid;
-    const nextProfile = loadBoatProfile(accountUid);
-    setBoatProfile(nextProfile);
+    prevBoatSummaryRef.current = boatAutoSummary;
     if (!editingId && !draftEntry) {
-      setBoatClass(
-        formatBoatLogSummary(nextProfile, {
-          spinnakerShort: t.myBoatSailConfigSpinShort,
-          nonSpinnakerShort: t.myBoatSailConfigNoSpinShort,
-        })
-      );
+      if (accountChanged) {
+        setBoatClass(boatAutoSummary);
+      } else if (summaryChanged && !boatClass.trim() && boatAutoSummary) {
+        setBoatClass(boatAutoSummary);
+      }
     }
-  }, [accountUid, editingId, draftEntry, t.myBoatSailConfigSpinShort, t.myBoatSailConfigNoSpinShort]);
+  }, [accountUid, boatAutoSummary, boatClass, editingId, draftEntry]);
 
   const handleSaveBoatProfile = (next: BoatProfile): BoatProfile => {
-    const saved = saveBoatProfile(next, accountUid);
-    setBoatProfile(saved);
+    const saved = onSaveBoatProfile(next);
     if (!editingId && !boatClass.trim()) {
       const nextSummary = formatBoatLogSummary(saved, {
         spinnakerShort: t.myBoatSailConfigSpinShort,

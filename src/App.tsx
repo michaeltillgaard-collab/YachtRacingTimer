@@ -30,6 +30,12 @@ import { useRaceTracker } from './hooks/useRaceTracker';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
 import {
+  loadBoatProfile,
+  saveBoatProfile,
+  storeSyncedBoatProfile,
+  type BoatProfile,
+} from './services/boatProfile';
+import {
   getInstantAccessStatus,
   type AccessStatus,
 } from './services/licensingLocal';
@@ -311,6 +317,12 @@ export default function App() {
   const raceLogEntriesRef = useRef<RaceLogEntry[]>(raceLogEntries);
   raceLogEntriesRef.current = raceLogEntries;
 
+  const [boatProfile, setBoatProfile] = useState<BoatProfile>(() =>
+    loadBoatProfile(activeRaceLogUidRef.current)
+  );
+  const boatProfileRef = useRef<BoatProfile>(boatProfile);
+  boatProfileRef.current = boatProfile;
+
   const [syncStatus, setSyncStatus] = useState<RaceSyncStatus>(() =>
     getInstantAccessStatus().account?.emailVerified ? 'offline' : 'local'
   );
@@ -403,6 +415,9 @@ export default function App() {
     const nextEntries = loadRaceLogForAccount(uid);
     raceLogEntriesRef.current = nextEntries;
     setRaceLogEntries(nextEntries);
+    const nextBoat = loadBoatProfile(uid);
+    boatProfileRef.current = nextBoat;
+    setBoatProfile(nextBoat);
   }, []);
 
   const syncCloudNow = useCallback(async () => {
@@ -416,6 +431,7 @@ export default function App() {
       const {
         ensureAndFetchUserAccount,
         getCurrentAuthUser,
+        syncBoatProfileWithCloud,
         syncRaceLogsWithCloud,
       } = await import('./services/userAccount');
       const currentUser = getCurrentAuthUser();
@@ -431,12 +447,18 @@ export default function App() {
         return;
       }
       setSyncStatus('syncing');
-      const merged = await syncRaceLogsWithCloud(currentUser.uid, raceLogEntriesRef.current);
+      const [mergedRaces, syncedBoat] = await Promise.all([
+        syncRaceLogsWithCloud(currentUser.uid, raceLogEntriesRef.current),
+        syncBoatProfileWithCloud(currentUser.uid, boatProfileRef.current),
+      ]);
       if (activeRaceLogUidRef.current === currentUser.uid) {
-        raceLogEntriesRef.current = merged;
-        setRaceLogEntries(merged);
+        raceLogEntriesRef.current = mergedRaces;
+        setRaceLogEntries(mergedRaces);
+        const storedBoat = storeSyncedBoatProfile(syncedBoat, currentUser.uid);
+        boatProfileRef.current = storedBoat;
+        setBoatProfile(storedBoat);
       }
-      saveStorage(getRaceLogStorageKey(currentUser.uid), JSON.stringify(merged));
+      saveStorage(getRaceLogStorageKey(currentUser.uid), JSON.stringify(mergedRaces));
       setSyncStatus('synced');
     } catch {
       if (getInstantAccessStatus().account?.emailVerified) {
@@ -521,6 +543,28 @@ export default function App() {
         })
         .catch(() => setSyncStatus('offline'));
     }
+  }, []);
+
+  const handleSaveBoatProfile = useCallback((next: BoatProfile): BoatProfile => {
+    const saved = saveBoatProfile(next, activeRaceLogUidRef.current);
+    boatProfileRef.current = saved;
+    setBoatProfile(saved);
+
+    const cachedAcc = getInstantAccessStatus().account;
+    if (cachedAcc?.emailVerified) {
+      setSyncStatus(
+        typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'syncing'
+      );
+      void import('./services/userAccount')
+        .then(({ getCurrentAuthUser, upsertCloudBoatProfile }) => {
+          const cur = getCurrentAuthUser();
+          if (!cur || !cur.emailVerified) return;
+          return upsertCloudBoatProfile(cur.uid, saved).then(() => setSyncStatus('synced'));
+        })
+        .catch(() => setSyncStatus('offline'));
+    }
+
+    return saved;
   }, []);
 
   useEffect(() => {
@@ -1993,6 +2037,8 @@ export default function App() {
             entries={raceLogEntries}
             onSaveEntry={handleSaveRaceLogEntry}
             onDeleteEntry={handleDeleteRaceLogEntry}
+            boatProfile={boatProfile}
+            onSaveBoatProfile={handleSaveBoatProfile}
             accountUid={accessStatus.account?.uid ?? null}
             readOnlyPreview={isPreviewMode}
             onRequireAuth={() => setAuthModalOpen(true)}

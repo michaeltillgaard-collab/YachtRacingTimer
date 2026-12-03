@@ -355,6 +355,110 @@
         "createdAt",
         "updatedAt"
       ]
+    },
+    "SyncedBoatProfile": {
+      "title": "SyncedBoatProfile",
+      "description": "User-owned My Boat profile (boat identity, measurement certificate, dimensions, and VHF/MMSI) synced across devices.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "boatName": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Name of the boat."
+        },
+        "sailNumber": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Sail number (e.g. DEN 412)."
+        },
+        "boatClass": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Boat class or model."
+        },
+        "homePortClub": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Home port or yacht club."
+        },
+        "hullColor": {
+          "type": "string",
+          "maxLength": 50,
+          "description": "Hull color."
+        },
+        "certType": {
+          "type": "string",
+          "enum": ["", "DH", "ORC", "LYS", "Other"],
+          "description": "Measurement certificate system."
+        },
+        "certNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Measurement certificate or handicap number."
+        },
+        "sailConfig": {
+          "type": "string",
+          "enum": ["", "spinnaker", "non-spinnaker"],
+          "description": "Configured sail configuration."
+        },
+        "lengthMeters": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Overall boat length in meters."
+        },
+        "draftMeters": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Boat draft in meters."
+        },
+        "vhfCallSign": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "VHF radio call sign."
+        },
+        "mmsi": {
+          "type": "string",
+          "maxLength": 20,
+          "description": "Maritime Mobile Service Identity (MMSI)."
+        },
+        "clientUpdatedAt": {
+          "type": "integer",
+          "description": "Client update epoch milliseconds for cross-device merge resolution."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "boatName",
+        "sailNumber",
+        "boatClass",
+        "homePortClub",
+        "hullColor",
+        "certType",
+        "certNumber",
+        "sailConfig",
+        "lengthMeters",
+        "draftMeters",
+        "vhfCallSign",
+        "mmsi",
+        "clientUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -381,6 +485,10 @@
     "/users/{userId}/races/{raceId}": {
       "schema": { "$ref": "#/entities/SyncedRaceEntry" },
       "description": "Owner-only synced Race Log entries and optional GPS race tracks."
+    },
+    "/users/{userId}/boat/{boatId}": {
+      "schema": { "$ref": "#/entities/SyncedBoatProfile" },
+      "description": "Owner-only synced My Boat profile document stored at /users/{userId}/boat/profile."
     }
   }
 }
