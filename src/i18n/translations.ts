@@ -176,6 +176,9 @@ export interface Translations {
     body: string;
     images?: Array<{ src: string; caption: string }>;
   }>;
+  appGuideScopeTitle: string;
+  appGuideScopeBullets: string[];
+  appGuideReadTermsBtn: string;
 
   // Race Log
   raceLogSubtitleEmpty: string;
@@ -708,6 +711,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Tap MOB in the top bar (can be toggled on/off in Settings) to immediately lock the GPS position, start an elapsed rescue timer, and display live bearing (°), distance back to the point, and VHF-ready coordinates.',
       },
     ],
+    appGuideScopeTitle: 'What this app is — and is not',
+    appGuideScopeBullets: [
+      'Not a navigation app or official chart: Live SOG/COG, GPS tracks, and OpenSeaMap are unofficial aids and never replace official nautical charts or boat instruments.',
+      'MOB is not certified safety equipment: A cockpit supplement only; never replaces VHF/DSC Ch 16, plotter MOB, AIS SART, or EPIRB/PLB.',
+      'No proof against OCS or official timing: GPS Start Line measures to your phone (not the bow) with typical GPS variance; the race committee’s signals and clock always govern.',
+      'Start Guide & Wind are references only: Simplified RRS overview and Open-Meteo model weather — not official Sailing Instructions or masthead readings.',
+      'My Boat & Safety Card: Self-entered certificates and radio details are not verified for validity by the app.',
+    ],
+    appGuideReadTermsBtn: 'Read full Terms, Data & Liability →',
 
     raceLogSubtitleEmpty: 'Record race details, wind conditions, start times & tactics',
     raceLogCountLogged: (n) => `${n} ${n === 1 ? 'race' : 'races'} logged`,
@@ -1355,6 +1367,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Tryk på MOB i topbjælken (kan slås til/fra i Indstillinger) for øjeblikkeligt at låse GPS-positionen, starte tidtagning og vise live pejling (°), afstand tilbage til punktet samt VHF-klare koordinater.',
       },
     ],
+    appGuideScopeTitle: 'Hvad appen er – og ikke er',
+    appGuideScopeBullets: [
+      'Ikke en navigationsapp eller godkendt søkort: Live SOG/COG, GPS-ruter og OpenSeaMap er kun støtteværktøjer og erstatter aldrig officielle søkort eller bådens instrumenter.',
+      'MOB er ikke godkendt nødudstyr: Kun et supplerende cockpit-hjælpemiddel; erstatter aldrig VHF/DSC kanal 16, fast plotter-MOB, AIS SART eller EPIRB/PLB.',
+      'Ikke bevis mod tyvstart (OCS) eller officiel racetid: Startlinje-GPS måler til telefonen (ikke stævnen) med almindelig GPS-usikkerhed; dommerbåden afgør altid start og tid.',
+      'Start Guide & Vind er kun opslag: Forenklet Regel 26-huskeseddel og modelvejrdata (Open-Meteo) – ikke officielle sejladsbestemmelser eller mastetop-målinger.',
+      'Min båd & Sikkerhedsseddel: Indtastede målebrevs- og radiodata kontrolleres ikke for gyldighed af appen.',
+    ],
+    appGuideReadTermsBtn: 'Læs fulde Vilkår, Data & Ansvar →',
 
     raceLogSubtitleEmpty: 'Gem detaljer om kapsejlads, vindforhold, starttider & taktik',
     raceLogCountLogged: (n) => `${n} ${n === 1 ? 'sejlads' : 'sejladser'} logget`,
@@ -2005,6 +2026,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         body: 'Tippe oben auf MOB (in den Einstellungen ein-/ausschaltbar), um sofort die GPS-Position zu sperren, die Rettungszeit zu starten und live Peilung (°), Distanz zum Punkt sowie UKW-taugliche Koordinaten anzuzeigen.',
       },
     ],
+    appGuideScopeTitle: 'Was diese App ist – und was nicht',
+    appGuideScopeBullets: [
+      'Keine Navigations-App & keine amtliche Seekarte: Live-SOG/COG, GPS-Tracks und OpenSeaMap sind inoffizielle Hilfsmittel und ersetzen weder Seekarten noch Bordinstrumente.',
+      'MOB ist keine zertifizierte Sicherheitsausrüstung: Nur eine Cockpit-Hilfe; ersetzt niemals UKW/DSC Kanal 16, Plotter-MOB, AIS SART oder EPIRB/PLB.',
+      'Kein Beleg gegen Frühstart (OCS) oder offizielle Zeit: Die GPS-Startlinie misst zum Handy (nicht zum Bug) mit üblicher GPS-Toleranz; maßgeblich ist immer die Wettfahrtleitung.',
+      'Start Guide & Wind sind nur Richtwerte: Vereinfachte Regel-26-Übersicht und Modellwetterdaten (Open-Meteo) – keine offiziellen Segelanweisungen oder Masttopp-Messungen.',
+      'Mein Boot & Sicherheitskarte: Selbst eingetragene Messbrief- und Funkdaten werden von der App nicht auf Gültigkeit geprüft.',
+    ],
+    appGuideReadTermsBtn: 'Vollständige Bedingungen & Haftung lesen →',
 
     raceLogSubtitleEmpty: 'Wettfahrtdaten, Windbedingungen, Startzeiten & Taktik notieren',
     raceLogCountLogged: (n) => `${n} ${n === 1 ? 'Lauf' : 'Läufe'} gespeichert`,

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   BookOpen,
   Flag,
@@ -291,6 +292,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 )}
               </div>
             ))}
+
+            {/* Clear "What this app is — and is not" scope box */}
+            <div className="py-3.5">
+              <div
+                className={`rounded-2xl border p-3.5 ${
+                  isDay
+                    ? 'border-amber-300 bg-amber-50/90 text-slate-900'
+                    : 'border-amber-500/35 bg-amber-950/25 text-neutral-100'
+                }`}
+              >
+                <div className="flex items-center gap-2">
+                  <AlertTriangle
+                    className={`h-4 w-4 shrink-0 ${
+                      isDay ? 'text-amber-700' : 'text-amber-400'
+                    }`}
+                  />
+                  <h3 className="m-0 text-sm font-bold">{t.appGuideScopeTitle}</h3>
+                </div>
+                <ul className={`mt-2 mb-0 list-disc space-y-1.5 pl-4 text-xs leading-relaxed ${subCls}`}>
+                  {t.appGuideScopeBullets.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onOpenTerms();
+                  }}
+                  className={`mt-2.5 inline-flex items-center text-xs font-semibold underline underline-offset-2 ${
+                    isDay ? 'text-amber-800 hover:text-amber-950' : 'text-amber-300 hover:text-amber-200'
+                  }`}
+                >
+                  {t.appGuideReadTermsBtn}
+                </button>
+              </div>
+            </div>
+
             <div className="flex items-center justify-between gap-3 py-3.5">
               <button
                 type="button"

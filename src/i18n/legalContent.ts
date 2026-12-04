@@ -17,14 +17,14 @@ export interface LegalDocument {
 export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
   da: {
     title: 'Vilkår, Data & Ansvar',
-    lastUpdated: 'Sidst opdateret: 1. december 2026',
+    lastUpdated: 'Sidst opdateret: 4. december 2026',
     closeLabel: 'Luk',
     sections: [
       {
         num: '1.',
         title: 'Om YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer er en digital tjeneste (webapp/PWA), der hjælper sejlere med at registrere starttider, håndtere tidsintervaller under kapsejlads, pinge startlinjer og logge sejladser samt GPS-ruter. Tjenesten stilles til rådighed af Yachtracing.dk (kontaktoplysninger fremgår af afsnit 10).',
+          'YachtRacing Timer er en digital tjeneste (webapp/PWA), der hjælper sejlere med at registrere starttider, håndtere tidsintervaller under kapsejlads, pinge startlinjer, følge fart/kurs (SOG/COG) efter start, markere en midlertidig MOB-position samt logge sejladser, båddata og GPS-ruter. Tjenesten stilles til rådighed af Yachtracing.dk (kontaktoplysninger fremgår af afsnit 10).',
           'Ved at installere, tilgå eller bruge YachtRacing Timer accepterer du disse vilkår og betingelser. Hvis du ikke accepterer vilkårene, skal du undlade at bruge tjenesten.',
         ],
       },
@@ -50,10 +50,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Data, Privatliv & Tredjeparter (GDPR)',
         paragraphs: [
-          '4.1 Lokal lagring i browseren (localStorage): Appen kan bruges helt uden brugerkonto i prøveperioden. Som udgangspunkt gemmes følgende data lokalt på din enhed: timer- og visningsindstillinger (lyd, vibration, sprog, tema, enheder), valgfrie båd- og målebrevsdata ("Min båd"), Race Log-opslag, pingede startlinjekoordinater, optagede GPS-sejlruter og hastigheder, cachede vinddata samt starttidspunkt for prøveperiode og lokal kontostatus.',
-          '4.2 Brugerkonto, e-mailbekræftelse & Cloud-synkronisering (Google Firebase): Hvis du logger ind med Google eller e-mail og adgangskode (med obligatorisk e-mailbekræftelse), behandles din e-mailadresse, dit valgfrie navn/bådnavn, din prøveperiodes starttidspunkt og godkendelsesstatus i Google Firebase Authentication og Cloud Firestore (/users/{uid}). Når din e-mail er bekræftet, synkroniseres dine Race Log-opslag og tilknyttede GPS-ruter (/users/{uid}/races/{raceId}) automatisk på tværs af dine enheder, så snart der er internetforbindelse. Dataene er strengt begrænset til din egen konto (samt administratorens adgang til at godkende gratis adgangsanmodninger).',
-          '4.3 Vejrdata (Open-Meteo): Hvis lokal vindvisning er aktiv, sender appen dine afrundede GPS-koordinater (4 decimaler) til Open-Meteo (api.open-meteo.com) uden bruger-ID for at hente aktuelle vinddata. Brug af vejrdata er underlagt Open-Meteos tilgængelighed og vilkår.',
-          '4.4 Søkort (OpenSeaMap), eksport & sletning af konto: Når du ser en rute i OpenSeaMap-visningen eller åbner linket til OpenSeaMap, henter din browser søkort- og sømærkefliser fra OpenStreetMap (tile.openstreetmap.org) og OpenSeaMap (tiles.openseamap.org / map.openseamap.org) uden bruger-ID, underlagt deres respektive vilkår. Eksport til GPX/CSV sker lokalt. Du kan til enhver tid slette din konto og alle cloud-synkroniserede Race Log- og GPS-data direkte i appen under Indstillinger → Konto → Slet konto & cloud-data.',
+          '4.1 Lokal lagring i browseren (localStorage): Appen kan bruges helt uden brugerkonto i prøveperioden. Som udgangspunkt gemmes følgende data lokalt på din enhed: timer-, lyd-, skærm-, SOG/COG- og MOB-indstillinger, valgfrie båd-, radiodata (VHF/MMSI/AIS) og målebrevsdata ("Min båd"), Race Log-opslag, pingede startlinjekoordinater, en eventuelt aktiv låst MOB-position, optagede GPS-sejlruter og hastigheder, cachede vinddata samt starttidspunkt for prøveperiode og lokal kontostatus.',
+          '4.2 Brugerkonto, e-mailbekræftelse & Cloud-synkronisering (Google Firebase): Hvis du logger ind med Google eller e-mail og adgangskode (med obligatorisk e-mailbekræftelse), behandles din e-mailadresse, dit valgfrie navn/bådnavn, din prøveperiodes starttidspunkt og godkendelsesstatus i Google Firebase Authentication og Cloud Firestore (/users/{uid}). Når din e-mail er bekræftet, synkroniseres dine Race Log-opslag og tilknyttede GPS-ruter (/users/{uid}/races/{raceId}) samt din bådprofil under Min båd (/users/{uid}/boat/profile) automatisk på tværs af dine enheder, så snart der er internetforbindelse. Dataene er strengt begrænset til din egen konto (samt administratorens adgang til at godkende gratis adgangsanmodninger).',
+          '4.3 Vejrdata (Open-Meteo): Hvis lokal vindvisning er aktiv, sender appen dine afrundede GPS-koordinater (4 decimaler) til Open-Meteo (api.open-meteo.com) uden bruger-ID for at hente aktuelle model-vinddata. Brug af vejrdata er underlagt Open-Meteos tilgængelighed og vilkår.',
+          '4.4 Søkort (OpenSeaMap), eksport & sletning af konto: Når du ser en rute i OpenSeaMap-visningen eller åbner linket til OpenSeaMap, henter din browser søkort- og sømærkefliser fra OpenStreetMap (tile.openstreetmap.org) og OpenSeaMap (tiles.openseamap.org / map.openseamap.org) uden bruger-ID, underlagt deres respektive vilkår. Eksport til GPX/CSV og visning/deling af Stævne-/Sikkerhedsseddel sker lokalt på din enhed. Du kan til enhver tid slette din konto og alle cloud-synkroniserede Race Log-, båd- og GPS-data direkte i appen under Indstillinger → Konto → Slet konto & cloud-data.',
           '4.5 Ingen reklamecookies eller sporing: YachtRacing Timer bruger ingen reklamecookies, tracking-pixels eller adfærdsanalyse.',
         ],
       },
@@ -77,10 +77,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '7.',
-        title: 'Ansvarsfraskrivelse – Sejlads, GPS & Regler',
+        title: 'Ansvarsfraskrivelse – Ikke navigation, sikkerhedsudstyr eller officiel tid',
         paragraphs: [
-          '7.1 Ingen garanti for sejladsresultater: YachtRacing Timer er alene et uofficielt hjælpemiddel til tidsregistrering og logning. Appen yder ingen garanti for sejladsresultater, officielle racetider eller overensstemmelse med specifikke kapsejladsregler (World Sailing RRS). Endelig tidstagning, startsignaler og resultatfastsættelse påhviler altid den ansvarlige racekomité og dommerbåd.',
-          '7.2 Nøjagtighed og GPS-forbehold: Tidspræcision afhænger af enhedens ur, browserens ydeevne og dvaletilstand. GPS-funktioner (herunder Startlinje-ping, beregnet afstand/ETA, OCS-advarsel og GPS-rutesporing) afhænger af enhedens GPS-chip, signalforhold og bevægelse og kan være behæftet med væsentlig usikkerhed. Appen må aldrig anvendes som navigationsinstrument eller erstatte søkort, bådens instrumenter eller dommerbådens skøn om tyvstart (OCS).',
+          '7.1 Ingen garanti for sejladsresultater eller regelopslag: YachtRacing Timer er alene et uofficielt hjælpemiddel til tidsregistrering og logning. Appen yder ingen garanti for sejladsresultater, officielle racetider eller overensstemmelse med World Sailing RRS. Start Guide er udelukkende en forenklet huskeseddel og erstatter aldrig officielle kapsejladsregler, søvejsregler (COLREGs), indbydelse (NoR) eller sejladsbestemmelser (SI). Endelig tidstagning, startsignaler og resultatfastsættelse påhviler altid racekomitéen og dommerbåden.',
+          '7.2 Ikke navigationsinstrument, søkort eller redningsudstyr: Tidspræcision afhænger af enhedens ur, browser og strømstyring. GPS-funktioner (herunder Startlinje-ping, som måler til telefonen i cockpittet og ikke til bådens stævn, beregnet afstand/ETA, OCS-advarsel, Live SOG/COG, OpenSeaMap-visning, GPS-rutesporing og MOB-funktionen) afhænger af enhedens GPS-chip, signalforhold og batteri og kan være behæftet med væsentlig usikkerhed. Appen er IKKE en navigationsapp og må aldrig erstatte officielle søkort, bådens instrumenter eller dommerbådens skøn om tyvstart (OCS). MOB-knappen er kun et supplerende cockpit-hjælpemiddel og er ikke certificeret rednings- eller nødudstyr (erstatter aldrig plotter-MOB, VHF/DSC kanal 16, AIS SART eller EPIRB/PLB). Lokal vindvisning er vejrprognose-/modeldata (Open-Meteo) og ikke lokal mastetop-måling. Appen kontrollerer heller ikke gyldigheden af brugerindtastede målebreve, radiodata eller sikkerhedsudstyr under Min båd / Stævne-/Sikkerhedsseddel.',
           '7.3 Brug på eget ansvar: Anvendelse af appen under sejlads sker på eget ansvar. Skipper og besætning er selv ansvarlige for sikker sejlads, behørigt udkig, overholdelse af søvejsregler og at undgå distraktion på vandet.',
         ],
       },
@@ -113,14 +113,14 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
 
   en: {
     title: 'Terms, Data & Privacy',
-    lastUpdated: 'Last updated: December 1, 2026',
+    lastUpdated: 'Last updated: December 4, 2026',
     closeLabel: 'Close',
     sections: [
       {
         num: '1.',
         title: 'About YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer is a digital service (web app / PWA) designed to help sailors time race starts, manage countdown intervals, ping start lines, and log races and GPS tracks. The service is provided by Yachtracing.dk (see contact details in Section 10).',
+          'YachtRacing Timer is a digital service (web app / PWA) designed to help sailors time race starts, manage countdown intervals, ping start lines, monitor post-start SOG/COG, mark a temporary MOB position, and log races, boat details, and GPS tracks. The service is provided by Yachtracing.dk (see contact details in Section 10).',
           'By installing, accessing, or using YachtRacing Timer, you agree to these terms. If you do not agree, please discontinue use of the service.',
         ],
       },
@@ -146,10 +146,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Data, Privacy & Third Parties (GDPR)',
         paragraphs: [
-          '4.1 Local Browser Storage (localStorage): The app can be used without an account during the free trial. By default, the following data is stored locally on your device: timer and display preferences (sound, vibration, language, theme, units), optional boat and certificate profile ("My Boat"), Race Log entries, start-line GPS pings, recorded race GPS tracks/speeds, cached local wind readings, trial start timestamp, and local account cache.',
-          '4.2 User Account, Email Verification & Cloud Sync (Google Firebase): If you sign in with Google or email and password (with mandatory email verification), your email address, optional boat/sailor name, trial start timestamp, and approval status are stored in Google Firebase Authentication and Cloud Firestore (/users/{uid}). Once verified, your Race Log entries and attached GPS tracks (/users/{uid}/races/{raceId}) sync automatically across your devices whenever online. Access is restricted strictly to your authenticated account (plus admin approval of free access requests).',
-          '4.3 Weather Data (Open-Meteo): When local wind telemetry is active, the app sends your rounded GPS coordinates (4 decimal places) without any user identifier to Open-Meteo (api.open-meteo.com) to fetch current wind conditions.',
-          '4.4 Nautical Charts (OpenSeaMap), Exports & Account Deletion: When viewing a track in the OpenSeaMap tab or opening the OpenSeaMap link, your browser requests chart and seamark tiles from OpenStreetMap (tile.openstreetmap.org) and OpenSeaMap (tiles.openseamap.org / map.openseamap.org) without any user identifier, subject to their respective terms. CSV/GPX exports run locally. You can permanently delete your account and all cloud-synced Race Log & GPS records anytime inside Settings → Account → Delete account & cloud data.',
+          '4.1 Local Browser Storage (localStorage): The app can be used without an account during the free trial. By default, the following data is stored locally on your device: timer, audio, screen, SOG/COG, and MOB preferences, optional boat, radio (VHF/MMSI/AIS), and certificate profile ("My Boat"), Race Log entries, start-line GPS pings, any active locked MOB position, recorded race GPS tracks/speeds, cached local wind readings, trial start timestamp, and local account cache.',
+          '4.2 User Account, Email Verification & Cloud Sync (Google Firebase): If you sign in with Google or email and password (with mandatory email verification), your email address, optional boat/sailor name, trial start timestamp, and approval status are stored in Google Firebase Authentication and Cloud Firestore (/users/{uid}). Once verified, your Race Log entries and attached GPS tracks (/users/{uid}/races/{raceId}) as well as your My Boat profile (/users/{uid}/boat/profile) sync automatically across your devices whenever online. Access is restricted strictly to your authenticated account (plus admin approval of free access requests).',
+          '4.3 Weather Data (Open-Meteo): When local wind telemetry is active, the app sends your rounded GPS coordinates (4 decimal places) without any user identifier to Open-Meteo (api.open-meteo.com) to fetch current model wind conditions.',
+          '4.4 Nautical Charts (OpenSeaMap), Exports & Account Deletion: When viewing a track in the OpenSeaMap tab or opening the OpenSeaMap link, your browser requests chart and seamark tiles from OpenStreetMap (tile.openstreetmap.org) and OpenSeaMap (tiles.openseamap.org / map.openseamap.org) without any user identifier, subject to their respective terms. CSV/GPX exports and the Race & Safety Card run locally on your device. You can permanently delete your account and all cloud-synced Race Log, boat, and GPS records anytime inside Settings → Account → Delete account & cloud data.',
           '4.5 No Advertising Cookies or Tracking: YachtRacing Timer uses zero ad cookies, tracking pixels, or behavioral analytics.',
         ],
       },
@@ -173,10 +173,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '7.',
-        title: 'Sailing, GPS & Racing Rules Disclaimer',
+        title: 'Disclaimer — Not Navigation, Safety Equipment, or Official Timing',
         paragraphs: [
-          '7.1 No Official Timing Guarantee: YachtRacing Timer is an unofficial timing and logging aid. It provides no guarantee of race results, official elapsed times, or compliance with World Sailing Racing Rules of Sailing (RRS). Official timing, signals, and scoring always rest solely with the race committee.',
-          '7.2 Timing & GPS Accuracy: Countdown precision depends on device clock stability, browser performance, and power-saving modes. GPS features (Start Line Ping, distance/ETA, OCS warnings, and GPS route tracking) depend on device GPS hardware and reception and carry inherent inaccuracy. Never use this app as a primary navigation tool or rely on it instead of nautical charts, boat instruments, or the race committee’s OCS call.',
+          '7.1 No Official Timing or Rules Guarantee: YachtRacing Timer is an unofficial timing and logging aid. It provides no guarantee of race results, official elapsed times, or compliance with World Sailing RRS. Start Guide is only a simplified quick-reference and never replaces official racing rules, COLREGs, Notice of Race, or Sailing Instructions. Official timing, signals, and scoring always rest solely with the race committee.',
+          '7.2 Not a Navigation App, Chart, or Certified Safety Equipment: Countdown precision depends on device clock stability, browser performance, and power-saving modes. GPS features (Start Line Ping, which measures to the phone in the cockpit rather than the bow, distance/ETA, OCS warnings, Live SOG/COG, OpenSeaMap chart tiles, route tracking, and the MOB button) depend on device GPS hardware, reception, and battery and carry inherent inaccuracy. This app is NOT a navigation app and must never replace official nautical charts, boat instruments, or the race committee’s OCS call. The MOB button is strictly a supplemental cockpit aid and is not certified lifesaving or distress equipment (never replaces a dedicated chartplotter MOB, VHF/DSC Ch 16, AIS SART, or EPIRB/PLB). Local wind relies on Open-Meteo weather model data rather than masthead sensors, and the app does not verify the validity of certificates, radio details, or safety gear entered under My Boat / Race & Safety Card.',
           '7.3 Use at Your Own Risk: Using the app on the water is entirely at your own risk. Skipper and crew remain solely responsible for vessel safety, proper lookout, COLREGs compliance, and avoiding distraction.',
         ],
       },
@@ -209,14 +209,14 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
 
   de: {
     title: 'Bedingungen, Datenschutz & Haftung',
-    lastUpdated: 'Stand: 1. Dezember 2026',
+    lastUpdated: 'Stand: 4. Dezember 2026',
     closeLabel: 'Schließen',
     sections: [
       {
         num: '1.',
         title: 'Über YachtRacing Timer',
         paragraphs: [
-          'YachtRacing Timer ist ein digitaler Dienst (Web-App / PWA) zur Unterstützung von Seglern bei Startzeit-Countdowns, Zeitintervallen, Startlinien-Pings sowie dem Protokollieren von Wettfahrten und GPS-Tracks. Anbieter ist Yachtracing.dk (Kontaktdaten in Abschnitt 10).',
+          'YachtRacing Timer ist ein digitaler Dienst (Web-App / PWA) zur Unterstützung von Seglern bei Startzeit-Countdowns, Zeitintervallen, Startlinien-Pings, SOG/COG-Anzeige nach dem Start, temporärer MOB-Positionsmarkierung sowie dem Protokollieren von Wettfahrten, Bootsdaten und GPS-Tracks. Anbieter ist Yachtracing.dk (Kontaktdaten in Abschnitt 10).',
           'Mit Installation, Aufruf oder Nutzung von YachtRacing Timer akzeptierst du diese Bedingungen. Wenn du nicht einverstanden bist, nutze den Dienst bitte nicht.',
         ],
       },
@@ -242,10 +242,10 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '4.',
         title: 'Daten, Datenschutz & Drittanbieter (DSGVO)',
         paragraphs: [
-          '4.1 Lokale Speicherung (localStorage): Die App lässt sich während der Testphase ohne Benutzerkonto nutzen. Standardmäßig werden lokal auf deinem Gerät gespeichert: Timer- und Anzeigeeinstellungen (Ton, Vibration, Sprache, Design, Einheiten), optionale Boots- und Messbriefdaten („Mein Boot“), Regattalog-Einträge, Startlinien-Pings, aufgezeichnete GPS-Tracks/Geschwindigkeiten, zwischengespeicherte Windwerte, Beginn der Testphase sowie lokaler Kontostatus.',
-          '4.2 Benutzerkonto, E-Mail-Bestätigung & Cloud-Sync (Google Firebase): Wenn du dich mit Google oder E-Mail & Passwort (mit verpflichtender E-Mail-Bestätigung) anmeldest, werden deine E-Mail-Adresse, optionaler Name/Bootsname, Beginn der Testphase und Freigabestatus in Google Firebase Authentication und Cloud Firestore (/users/{uid}) gespeichert. Nach Bestätigung werden dein Regattalog und verknüpfte GPS-Tracks (/users/{uid}/races/{raceId}) automatisch geräteübergreifend synchronisiert, sobald eine Verbindung besteht. Der Zugriff ist streng auf dein Konto beschränkt (sowie auf die Admin-Freigabe kostenloser Zugangsanfragen).',
-          '4.3 Wetterdaten (Open-Meteo): Bei aktiver Lokalwind-Anzeige sendet die App auf 4 Nachkommastellen gerundete GPS-Koordinaten ohne Nutzer-ID an Open-Meteo (api.open-meteo.com), um aktuelle Windwerte abzurufen.',
-          '4.4 Seekarten (OpenSeaMap), Exporte & Kontolöschung: Beim Öffnen der OpenSeaMap-Ansicht oder des OpenSeaMap-Links lädt dein Browser Karten- und Seezeichen-Kacheln von OpenStreetMap (tile.openstreetmap.org) und OpenSeaMap (tiles.openseamap.org / map.openseamap.org) ohne Nutzerkennung (es gelten deren jeweilige Nutzungsbedingungen). CSV-/GPX-Exporte erfolgen lokal. Du kannst dein Konto samt allen in der Cloud synchronisierten Regattalog- und GPS-Daten jederzeit unter Einstellungen → Konto → Konto & Cloud-Daten löschen dauerhaft entfernen.',
+          '4.1 Lokale Speicherung (localStorage): Die App lässt sich während der Testphase ohne Benutzerkonto nutzen. Standardmäßig werden lokal auf deinem Gerät gespeichert: Timer-, Ton-, Display-, SOG/COG- und MOB-Einstellungen, optionale Boots-, Funk- (VHF/MMSI/AIS) und Messbriefdaten („Mein Boot“), Regattalog-Einträge, Startlinien-Pings, eine ggf. aktive gesperrte MOB-Position, aufgezeichnete GPS-Tracks/Geschwindigkeiten, zwischengespeicherte Windwerte, Beginn der Testphase sowie lokaler Kontostatus.',
+          '4.2 Benutzerkonto, E-Mail-Bestätigung & Cloud-Sync (Google Firebase): Wenn du dich mit Google oder E-Mail & Passwort (mit verpflichtender E-Mail-Bestätigung) anmeldest, werden deine E-Mail-Adresse, optionaler Name/Bootsname, Beginn der Testphase und Freigabestatus in Google Firebase Authentication und Cloud Firestore (/users/{uid}) gespeichert. Nach Bestätigung werden dein Regattalog samt verknüpften GPS-Tracks (/users/{uid}/races/{raceId}) sowie dein Mein-Boot-Profil (/users/{uid}/boat/profile) automatisch geräteübergreifend synchronisiert, sobald eine Verbindung besteht. Der Zugriff ist streng auf dein Konto beschränkt (sowie auf die Admin-Freigabe kostenloser Zugangsanfragen).',
+          '4.3 Wetterdaten (Open-Meteo): Bei aktiver Lokalwind-Anzeige sendet die App auf 4 Nachkommastellen gerundete GPS-Koordinaten ohne Nutzer-ID an Open-Meteo (api.open-meteo.com), um aktuelle Modell-Windwerte abzurufen.',
+          '4.4 Seekarten (OpenSeaMap), Exporte & Kontolöschung: Beim Öffnen der OpenSeaMap-Ansicht oder des OpenSeaMap-Links lädt dein Browser Karten- und Seezeichen-Kacheln von OpenStreetMap (tile.openstreetmap.org) und OpenSeaMap (tiles.openseamap.org / map.openseamap.org) ohne Nutzerkennung (es gelten deren jeweilige Nutzungsbedingungen). CSV-/GPX-Exporte und die Regatta-/Sicherheitskarte laufen lokal auf deinem Gerät. Du kannst dein Konto samt allen in der Cloud synchronisierten Regattalog-, Boots- und GPS-Daten jederzeit unter Einstellungen → Konto → Konto & Cloud-Daten löschen dauerhaft entfernen.',
           '4.5 Keine Werbe-Cookies oder Tracking: YachtRacing Timer verwendet keinerlei Werbe-Cookies, Tracking-Pixel oder Nutzungsanalyse.',
         ],
       },
@@ -269,11 +269,11 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
       },
       {
         num: '7.',
-        title: 'Haftungsausschluss – Segeln, GPS & Wettfahrtregeln',
+        title: 'Haftungsausschluss – Keine Navigation, Sicherheitsausrüstung oder offizielle Zeit',
         paragraphs: [
-          '7.1 Keine Gewähr für Wettfahrtergebnisse: YachtRacing Timer ist ein inoffizielles Hilfsmittel für Zeitnahme und Logbuch. Es besteht keine Gewähr für Ergebnisse, offizielle Laufzeiten oder Konformität mit den World Sailing Wettfahrtregeln (WR/RRS). Maßgeblich sind stets die Signale und Entscheidungen der Wettfahrtleitung.',
-          '7.2 Genauigkeit & GPS-Vorbehalt: Die Zeitgenauigkeit hängt von Geräteuhr, Browserleistung und Energiesparmodi ab. GPS-Funktionen (Startlinien-Ping, Distanz/ETA, OCS-Warnung, Track-Aufzeichnung) hängen vom GPS-Empfänger und den Empfangsbedingungen ab und können erheblich abweichen. Die App darf niemals als Navigationsinstrument genutzt werden und ersetzt weder Seekarten, Bordinstrumente noch die OCS-Entscheidung des Startschiffs.',
-          '7.3 Nutzung auf eigene Gefahr: Die Nutzung auf dem Wasser erfolgt auf eigene Gefahr. Schiffsführer und Crew bleiben allein verantwortlich für Sicherheit, Ausguck, Einhaltung der KVR/Kollisionsverhütungsregeln und Vermeidung von Ablenkung.',
+          '7.1 Keine Gewähr für Ergebnisse oder Regelübersicht: YachtRacing Timer ist ein inoffizielles Hilfsmittel für Zeitnahme und Logbuch. Es besteht keine Gewähr für Ergebnisse, offizielle Laufzeiten oder Konformität mit den World Sailing Wettfahrtregeln (WR/RRS). Der Start Guide ist nur eine vereinfachte Gedächtnisstütze und ersetzt niemals offizielle Wettfahrtregeln, KVR, Ausschreibung (NoR) oder Segelanweisungen (SI). Maßgeblich sind stets die Signale und Entscheidungen der Wettfahrtleitung.',
+          '7.2 Kein Navigationsinstrument, Seekarte oder Rettungsgerät: Die Zeitgenauigkeit hängt von Geräteuhr, Browserleistung und Energiesparmodi ab. GPS-Funktionen (Startlinien-Ping, der zum Handy im Cockpit statt zum Bug misst, Distanz/ETA, OCS-Warnung, Live-SOG/COG, OpenSeaMap-Seekarten, Track-Aufzeichnung und die MOB-Taste) hängen vom GPS-Empfänger, Empfang und Akku ab und können erheblich abweichen. Diese App ist KEINE Navigations-App und darf niemals amtliche Seekarten, Bordinstrumente oder die OCS-Entscheidung des Startschiffs ersetzen. Die MOB-Taste ist lediglich ein ergänzendes Cockpit-Hilfsmittel und keine zertifizierte Rettungs- oder Notfallausrüstung (ersetzt niemals Kartenplotter-MOB, UKW/DSC Kanal 16, AIS SART oder EPIRB/PLB). Lokalwind basiert auf Open-Meteo-Wettermodellen statt Masttopp-Sensoren; zudem prüft die App nicht die Gültigkeit selbst eingetragener Messbrief-, Funk- oder Sicherheitsdaten unter Mein Boot / Regatta- & Sicherheitskarte.',
+          '7.3 Nutzung auf eigene Gefahr: Die Nutzung auf dem Wasser erfolgt auf eigene Gefahr. Schiffsführer und Crew bleiben allein verantwortlich für Sicherheit, Ausguck, Einhaltung der KVR und Vermeidung von Ablenkung.',
         ],
       },
       {
