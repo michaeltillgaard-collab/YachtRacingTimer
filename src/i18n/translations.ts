@@ -286,6 +286,17 @@ export interface Translations {
   myBoatAutoFilledHint: string;
   myBoatInsertBtn: string;
   myBoatSetupLink: string;
+  myBoatSafetyCardBtn: string;
+  myBoatSafetyCardTitle: string;
+  myBoatSafetyCardSubtitle: string;
+  myBoatSafetyCardShareBtn: string;
+  myBoatSafetyCardSharedNote: string;
+  myBoatSafetyCardCloseAria: string;
+  myBoatSafetyCardUnnamedBoat: string;
+  myBoatSafetyCardIdentitySection: string;
+  myBoatSafetyCardCertSection: string;
+  myBoatSafetyCardRadioSection: string;
+  myBoatSafetyCardUpdatedLabel: string;
 
   // Start Guide
   sgTitle: string;
@@ -636,8 +647,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Race Log, Season Summary, My Boat & GPX Export',
-        body: 'View your Season summary (races, total nm, top speed, and placements per year) at the top of Race Log. Under My Boat you can save boat name, sail number, class, VHF/MMSI, AIS onboard, and optional DH/ORC measurement details to auto-fill new races. Tap View track on logged races for an offline plot, OpenSeaMap chart, or .gpx / CSV export.',
+        title: 'Race Log, Season Summary, My Boat & Safety Card',
+        body: 'View your Season summary (races, total nm, top speed, and placements per year) at the top of Race Log. Under My Boat you can save boat name, sail number, class, VHF/MMSI, AIS onboard, and optional DH/ORC measurement details to auto-fill new races or open a Race & Safety Card ready to show or share at check-in. Tap View track on logged races for an offline plot, OpenSeaMap chart, or .gpx / CSV export.',
       },
       {
         num: '07.',
@@ -795,6 +806,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatAutoFilledHint: 'From My Boat',
     myBoatInsertBtn: 'Use My Boat',
     myBoatSetupLink: 'Set up My Boat →',
+    myBoatSafetyCardBtn: 'Race & Safety Card',
+    myBoatSafetyCardTitle: 'Race & Safety Card',
+    myBoatSafetyCardSubtitle: 'Ready for race office check-in & safety inspection',
+    myBoatSafetyCardShareBtn: 'Share',
+    myBoatSafetyCardSharedNote: 'Yachtracing.dk',
+    myBoatSafetyCardCloseAria: 'Close race & safety card',
+    myBoatSafetyCardUnnamedBoat: 'Unnamed Boat',
+    myBoatSafetyCardIdentitySection: 'Vessel Identification',
+    myBoatSafetyCardCertSection: 'Measurement & Rig',
+    myBoatSafetyCardRadioSection: 'VHF & Safety Electronics',
+    myBoatSafetyCardUpdatedLabel: 'Updated',
 
     sgTitle: 'Know the signals. Find your focus.',
     sgSubtitle: 'The standard five-minute start, at a glance.',
@@ -1246,8 +1268,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Race Log, Sæsonstatistik, Min båd & GPX',
-        body: 'Øverst i Race Log får du en kompakt Sæsonstatistik med antal sejladser, total distance (nm), topfart og placeringer pr. år. Under Min båd kan du gemme bådnavn, sejlnummer, klasse, VHF/MMSI, AIS ombord samt valgfrie DH/ORC-måledata, som automatisk udfylder nye sejladser. Tryk Se rute for offline banetegning, OpenSeaMap-søkort eller eksport til .gpx og CSV.',
+        title: 'Race Log, Sæsonstatistik, Min båd & Sikkerhedsseddel',
+        body: 'Øverst i Race Log får du en kompakt Sæsonstatistik med antal sejladser, total distance (nm), topfart og placeringer pr. år. Under Min båd kan du gemme bådnavn, sejlnummer, klasse, VHF/MMSI, AIS ombord samt valgfrie DH/ORC-måledata og åbne en samlet Stævne-/Sikkerhedsseddel klar til fremvisning eller deling ved stævnekontor. Tryk Se rute for offline banetegning, OpenSeaMap-søkort eller .gpx/CSV-eksport.',
       },
       {
         num: '07.',
@@ -1405,6 +1427,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatAutoFilledHint: 'Fra Min båd',
     myBoatInsertBtn: 'Indsæt Min båd',
     myBoatSetupLink: 'Udfyld Min båd →',
+    myBoatSafetyCardBtn: 'Stævne-/Sikkerhedsseddel',
+    myBoatSafetyCardTitle: 'Stævne- & Sikkerhedsseddel',
+    myBoatSafetyCardSubtitle: 'Klar til fremvisning ved stævnekontor eller sikkerhedstjek',
+    myBoatSafetyCardShareBtn: 'Del',
+    myBoatSafetyCardSharedNote: 'Yachtracing.dk',
+    myBoatSafetyCardCloseAria: 'Luk stævne- og sikkerhedsseddel',
+    myBoatSafetyCardUnnamedBoat: 'Unavngiven båd',
+    myBoatSafetyCardIdentitySection: 'Fartøjsidentifikation',
+    myBoatSafetyCardCertSection: 'Målebrev & rig',
+    myBoatSafetyCardRadioSection: 'VHF & sikkerhedsudstyr',
+    myBoatSafetyCardUpdatedLabel: 'Opdateret',
 
     sgTitle: 'Kend signalerne. Hold fokus.',
     sgSubtitle: 'Den klassiske 5-minutters startprocedure i overblik.',
@@ -1859,8 +1892,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       {
         num: '06.',
-        title: 'Regattalog, Saisonstatistik, Mein Boot & GPX',
-        body: 'Oben im Regattalog fasst die Saisonstatistik deine Wettfahrten, Gesamtdistanz (nm), Max-Speed und Platzierungen pro Jahr zusammen. Unter Mein Boot speicherst du Bootsname, Segelnummer, Klasse, VHF/MMSI, AIS an Bord und optionale DH-/ORC-Messbriefdaten für automatisches Ausfüllen. Tippe auf Track ansehen für Offline-Grafik, OpenSeaMap-Seekarte oder .gpx-/CSV-Export.',
+        title: 'Regattalog, Saisonstatistik, Mein Boot & Karte',
+        body: 'Oben im Regattalog fasst die Saisonstatistik deine Wettfahrten, Gesamtdistanz (nm), Max-Speed und Platzierungen pro Jahr zusammen. Unter Mein Boot speicherst du Bootsname, Segelnummer, Klasse, VHF/MMSI, AIS an Bord und optionale DH-/ORC-Messbriefdaten und öffnest eine kompakte Regatta- & Sicherheitskarte zum Vorzeigen oder Teilen. Tippe auf Track ansehen für Offline-Grafik, OpenSeaMap-Seekarte oder .gpx-/CSV-Export.',
       },
       {
         num: '07.',
@@ -2018,6 +2051,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     myBoatAutoFilledHint: 'Aus Mein Boot',
     myBoatInsertBtn: 'Mein Boot einfügen',
     myBoatSetupLink: 'Mein Boot einrichten →',
+    myBoatSafetyCardBtn: 'Regatta-/Sicherheitskarte',
+    myBoatSafetyCardTitle: 'Regatta- & Sicherheitskarte',
+    myBoatSafetyCardSubtitle: 'Bereit für Regattabüro & Sicherheitskontrolle',
+    myBoatSafetyCardShareBtn: 'Teilen',
+    myBoatSafetyCardSharedNote: 'Yachtracing.dk',
+    myBoatSafetyCardCloseAria: 'Regatta- und Sicherheitskarte schließen',
+    myBoatSafetyCardUnnamedBoat: 'Unbenanntes Boot',
+    myBoatSafetyCardIdentitySection: 'Schiffsidentifikation',
+    myBoatSafetyCardCertSection: 'Messbrief & Takelung',
+    myBoatSafetyCardRadioSection: 'UKW & Sicherheitsausrüstung',
+    myBoatSafetyCardUpdatedLabel: 'Aktualisiert',
 
     sgTitle: 'Signale kennen. Fokus behalten.',
     sgSubtitle: 'Die klassische 5-Minuten-Startsequenz auf einen Blick.',

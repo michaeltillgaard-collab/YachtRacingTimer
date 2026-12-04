@@ -673,6 +673,7 @@ export const RaceLogView: React.FC<RaceLogViewProps> = ({
             readOnlyPreview={readOnlyPreview}
             onRequireAuth={onRequireAuth}
             isDay={isDay}
+            lang={lang}
             t={t}
           />
         ) : (

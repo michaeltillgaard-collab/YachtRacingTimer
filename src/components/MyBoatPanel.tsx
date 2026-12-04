@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Award, Check, Copy, Lock, Radio, Sailboat, Trash2 } from 'lucide-react';
-import type { Translations } from '../i18n/translations';
+import { Award, Check, Copy, Lock, Radio, Sailboat, ShieldCheck, Trash2 } from 'lucide-react';
+import type { Language, Translations } from '../i18n/translations';
 import {
   EMPTY_BOAT_PROFILE,
   formatBoatLogSummary,
@@ -10,6 +10,7 @@ import {
   type CertificateType,
   type SailConfigType,
 } from '../services/boatProfile';
+import { BoatSafetyCardModal } from './BoatSafetyCardModal';
 
 interface MyBoatPanelProps {
   profile: BoatProfile;
@@ -17,6 +18,7 @@ interface MyBoatPanelProps {
   readOnlyPreview?: boolean;
   onRequireAuth?: () => void;
   isDay: boolean;
+  lang: Language;
   t: Translations;
 }
 
@@ -34,12 +36,14 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
   readOnlyPreview = false,
   onRequireAuth,
   isDay,
+  lang,
   t,
 }) => {
   const [draft, setDraft] = useState<BoatProfile>(profile);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [safetyCardOpen, setSafetyCardOpen] = useState(false);
   const savedTimerRef = useRef<number | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
 
@@ -101,7 +105,7 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
     setConfirmClear(false);
   };
 
-  const handleCopyInfo = async () => {
+  const formattedShareText = useMemo(() => {
     const lines: string[] = [];
     if (draft.boatName.trim()) lines.push(`${t.myBoatNameLabel}: ${draft.boatName.trim()}`);
     if (draft.sailNumber.trim()) lines.push(`${t.myBoatSailNoLabel}: ${draft.sailNumber.trim()}`);
@@ -131,12 +135,15 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
         `${t.myBoatAisLabel}: ${draft.aisOnboard === 'yes' ? t.myBoatAisYes : t.myBoatAisNo}`
       );
     }
+    return lines.join('\n');
+  }, [draft, t]);
 
-    if (lines.length === 0) return;
+  const handleCopyInfo = async () => {
+    if (!formattedShareText) return;
 
     try {
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        await navigator.clipboard.writeText(lines.join('\n'));
+        await navigator.clipboard.writeText(formattedShareText);
         setCopiedFeedback(true);
         if (copiedTimerRef.current !== null) window.clearTimeout(copiedTimerRef.current);
         copiedTimerRef.current = window.setTimeout(() => {
@@ -190,22 +197,39 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
         <p className={`m-0 text-xs leading-relaxed ${mutedCls}`}>{t.myBoatSubtitle}</p>
 
         <div
-          className={`mt-3 rounded-xl border px-3 py-2.5 ${
+          className={`mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-xl border px-3 py-2.5 ${
             isDay
               ? 'border-slate-200 bg-slate-50'
               : 'border-neutral-800 bg-black/60'
           }`}
         >
-          <div className={`text-[11px] font-semibold uppercase tracking-wider ${mutedCls}`}>
-            {t.myBoatAutoFillPreviewLabel}
+          <div className="min-w-0 flex-1">
+            <div className={`text-[11px] font-semibold uppercase tracking-wider ${mutedCls}`}>
+              {t.myBoatAutoFillPreviewLabel}
+            </div>
+            <div className="mt-1 text-sm font-semibold">
+              {previewSummary ? (
+                <span className={isDay ? 'text-slate-900' : 'text-white'}>{previewSummary}</span>
+              ) : (
+                <span className={`font-normal ${mutedCls}`}>{t.myBoatAutoFillEmpty}</span>
+              )}
+            </div>
           </div>
-          <div className="mt-1 text-sm font-semibold">
-            {previewSummary ? (
-              <span className={isDay ? 'text-slate-900' : 'text-white'}>{previewSummary}</span>
-            ) : (
-              <span className={`font-normal ${mutedCls}`}>{t.myBoatAutoFillEmpty}</span>
-            )}
-          </div>
+
+          {hasAny && (
+            <button
+              type="button"
+              onClick={() => setSafetyCardOpen(true)}
+              className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition ${
+                isDay
+                  ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 active:bg-emerald-100'
+                  : 'border-[#18ff4d]/35 bg-[#18ff4d]/10 text-[#18ff4d] hover:bg-[#18ff4d]/15 active:bg-[#18ff4d]/20'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.myBoatSafetyCardBtn}</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -438,9 +462,22 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
 
       {/* Action Footer */}
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {hasAny && (
             <>
+              <button
+                type="button"
+                onClick={() => setSafetyCardOpen(true)}
+                className={`inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border px-3.5 text-xs font-semibold transition ${
+                  isDay
+                    ? 'border-emerald-300 bg-emerald-50 text-emerald-800 active:bg-emerald-100'
+                    : 'border-[#18ff4d]/35 bg-[#18ff4d]/10 text-[#18ff4d] active:bg-[#18ff4d]/20'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                {t.myBoatSafetyCardBtn}
+              </button>
+
               <button
                 type="button"
                 onClick={handleCopyInfo}
@@ -506,6 +543,16 @@ export const MyBoatPanel: React.FC<MyBoatPanelProps> = ({
           )}
         </button>
       </div>
+
+      <BoatSafetyCardModal
+        open={safetyCardOpen}
+        onClose={() => setSafetyCardOpen(false)}
+        profile={draft}
+        formattedShareText={formattedShareText}
+        isDay={isDay}
+        lang={lang}
+        t={t}
+      />
     </form>
   );
 };
