@@ -38,6 +38,8 @@ interface SettingsModalProps {
   onToggleShowSog: () => void;
   showCogEnabled: boolean;
   onToggleShowCog: () => void;
+  mobEnabled: boolean;
+  onToggleMob: () => void;
   windUnit: WindUnit;
   onChangeWindUnit: (unit: WindUnit) => void;
   theme: DisplayTheme;
@@ -80,6 +82,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onToggleShowSog,
   showCogEnabled,
   onToggleShowCog,
+  mobEnabled,
+  onToggleMob,
   windUnit,
   onChangeWindUnit,
   theme,
@@ -526,6 +530,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <span
                   className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                     showCogEnabled ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* MOB emergency button */}
+            <div className="flex items-center justify-between gap-4 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.mobSettingLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.mobSettingDesc}</div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={mobEnabled}
+                aria-label={t.toggleMobAria}
+                onClick={onToggleMob}
+                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                  mobEnabled ? 'bg-[#22c55e]' : isDay ? 'bg-slate-300' : 'bg-neutral-700'
+                }`}
+              >
+                <span
+                  className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                    mobEnabled ? 'translate-x-5' : 'translate-x-0'
                   }`}
                 />
               </button>

@@ -127,6 +127,27 @@ export interface Translations {
   showCogLabel: string;
   showCogDesc: string;
   toggleShowCogAria: string;
+  mobSettingLabel: string;
+  mobSettingDesc: string;
+  toggleMobAria: string;
+  mobBtnLabel: string;
+  mobBtnAria: string;
+  mobTitle: string;
+  mobSubtitle: string;
+  mobAcquiringGps: string;
+  mobGpsDenied: string;
+  mobGpsUnavailable: string;
+  mobBearingLabel: string;
+  mobDistanceLabel: string;
+  mobElapsedLabel: string;
+  mobSogLabel: string;
+  mobCoordsLabel: string;
+  mobCopyCoordsBtn: string;
+  mobCopiedCoordsBtn: string;
+  mobMinimizeBtn: string;
+  mobClearBtn: string;
+  mobClearConfirmBtn: string;
+  mobBannerRestoreHint: string;
   windUnitLabel: string;
   windUnitDesc: string;
   displayLabel: string;
@@ -577,6 +598,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     showCogLabel: 'Live COG after start (GPS)',
     showCogDesc: 'Show course over ground (°) in large digits after 00:00.',
     toggleShowCogAria: 'Toggle live COG display',
+    mobSettingLabel: 'MOB button (Man Overboard)',
+    mobSettingDesc: 'Show dedicated emergency button in top bar to lock GPS and navigate back.',
+    toggleMobAria: 'Toggle MOB emergency button',
+    mobBtnLabel: 'MOB',
+    mobBtnAria: 'Man Overboard emergency marker',
+    mobTitle: 'MOB — Man Overboard',
+    mobSubtitle: 'Locked GPS position & return navigation',
+    mobAcquiringGps: 'Locking GPS position...',
+    mobGpsDenied: 'Location permission denied. Enable GPS to track distance & bearing.',
+    mobGpsUnavailable: 'GPS unavailable on this device.',
+    mobBearingLabel: 'Bearing to MOB',
+    mobDistanceLabel: 'Distance',
+    mobElapsedLabel: 'Elapsed time',
+    mobSogLabel: 'Boat SOG',
+    mobCoordsLabel: 'Locked MOB position',
+    mobCopyCoordsBtn: 'Copy position',
+    mobCopiedCoordsBtn: 'Copied',
+    mobMinimizeBtn: 'Minimize',
+    mobClearBtn: 'Clear MOB',
+    mobClearConfirmBtn: 'Confirm clear MOB',
+    mobBannerRestoreHint: 'Tap to open',
     windUnitLabel: 'Wind speed unit',
     windUnitDesc: 'Local wind measured at your current position.',
     displayLabel: 'Display',
@@ -659,6 +701,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '08.',
         title: 'Account, Cloud Sync & Free Access',
         body: 'New users get a 30-day free trial. Sign in with Google or verified email under Settings → Account to sync your My Boat profile, Race Log & GPS tracks across devices and request free continued access directly in the app — approved manually by the administrator (or email support@yachtracing.dk).',
+      },
+      {
+        num: '09.',
+        title: 'MOB Emergency Button (Man Overboard)',
+        body: 'Tap MOB in the top bar (can be toggled on/off in Settings) to immediately lock the GPS position, start an elapsed rescue timer, and display live bearing (°), distance back to the point, and VHF-ready coordinates.',
       },
     ],
 
@@ -1198,6 +1245,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     showCogLabel: 'Live COG efter start (GPS)',
     showCogDesc: 'Vis aktuel kurs over grund (°) med store tal efter 00:00.',
     toggleShowCogAria: 'Slå live COG-visning til eller fra',
+    mobSettingLabel: 'MOB-knap (Mand over bord)',
+    mobSettingDesc: 'Vis dedikeret nødknap øverst til at låse GPS-position og vise pejling & afstand tilbage.',
+    toggleMobAria: 'Slå MOB-nødknap til eller fra',
+    mobBtnLabel: 'MOB',
+    mobBtnAria: 'Mand over bord-nødknap',
+    mobTitle: 'MOB — Mand over bord',
+    mobSubtitle: 'Låst GPS-position & navigation tilbage',
+    mobAcquiringGps: 'Låser GPS-position...',
+    mobGpsDenied: 'GPS-tilladelse afvist. Tillad placering for at vise pejling & afstand.',
+    mobGpsUnavailable: 'GPS ikke tilgængelig på denne enhed.',
+    mobBearingLabel: 'Pejling til MOB',
+    mobDistanceLabel: 'Afstand',
+    mobElapsedLabel: 'Forløbet tid',
+    mobSogLabel: 'Bådens SOG',
+    mobCoordsLabel: 'Låst MOB-position',
+    mobCopyCoordsBtn: 'Kopiér position',
+    mobCopiedCoordsBtn: 'Kopieret',
+    mobMinimizeBtn: 'Minimer',
+    mobClearBtn: 'Afslut MOB',
+    mobClearConfirmBtn: 'Bekræft afslutning',
+    mobBannerRestoreHint: 'Tryk for at åbne',
     windUnitLabel: 'Vindenhed',
     windUnitDesc: 'Lokal vind målt på din aktuelle position.',
     displayLabel: 'Visning',
@@ -1280,6 +1348,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '08.',
         title: 'Konto, Cloud-synkronisering & Gratis adgang',
         body: 'Nye brugere får 30 dages gratis prøveperiode. Log ind med Google eller bekræftet e-mail under Indstillinger → Konto for at synkronisere Min båd, Race Log & GPS-ruter på tværs af enheder og anmode om gratis fortsat adgang direkte i appen (godkendes manuelt i Admin-styring, eller skriv til support@yachtracing.dk).',
+      },
+      {
+        num: '09.',
+        title: 'MOB-nødknap (Mand over bord)',
+        body: 'Tryk på MOB i topbjælken (kan slås til/fra i Indstillinger) for øjeblikkeligt at låse GPS-positionen, starte tidtagning og vise live pejling (°), afstand tilbage til punktet samt VHF-klare koordinater.',
       },
     ],
 
@@ -1822,6 +1895,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     showCogLabel: 'Live-COG nach Start (GPS)',
     showCogDesc: 'Kurs über Grund (°) ab 00:00 mit großen Zahlen anzeigen.',
     toggleShowCogAria: 'Live-COG-Anzeige umschalten',
+    mobSettingLabel: 'MOB-Taste (Mann über Bord)',
+    mobSettingDesc: 'Notfalltaste oben anzeigen, um GPS zu sperren und Peilung, Distanz & Zeit zu zeigen.',
+    toggleMobAria: 'MOB-Notfalltaste umschalten',
+    mobBtnLabel: 'MOB',
+    mobBtnAria: 'Mann-über-Bord-Notfalltaste',
+    mobTitle: 'MOB — Mann über Bord',
+    mobSubtitle: 'Gesperrte GPS-Position & Rückkehr-Navigation',
+    mobAcquiringGps: 'GPS-Position wird gesperrt...',
+    mobGpsDenied: 'Standortzugriff verweigert. GPS für Peilung & Distanz erlauben.',
+    mobGpsUnavailable: 'GPS auf diesem Gerät nicht verfügbar.',
+    mobBearingLabel: 'Peilung zu MOB',
+    mobDistanceLabel: 'Distanz',
+    mobElapsedLabel: 'Verstrichene Zeit',
+    mobSogLabel: 'Boots-SOG',
+    mobCoordsLabel: 'Gesperrte MOB-Position',
+    mobCopyCoordsBtn: 'Position kopieren',
+    mobCopiedCoordsBtn: 'Kopiert',
+    mobMinimizeBtn: 'Minimieren',
+    mobClearBtn: 'MOB beenden',
+    mobClearConfirmBtn: 'Beenden bestätigen',
+    mobBannerRestoreHint: 'Zum Öffnen tippen',
     windUnitLabel: 'Windeinheit',
     windUnitDesc: 'Lokaler Wind an deiner aktuellen Position.',
     displayLabel: 'Darstellung',
@@ -1904,6 +1998,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         num: '08.',
         title: 'Konto, Cloud-Sync & Kostenloser Zugang',
         body: 'Neue Nutzer erhalten 30 Tage Testphase. Melde dich unter Einstellungen → Konto mit Google oder bestätigter E-Mail an, um Mein Boot, Regattalog & GPS-Tracks geräteübergreifend zu synchronisieren und direkt kostenlosen Zugang anzufragen — die Freigabe erfolgt manuell im Admin-Manager (oder per E-Mail an support@yachtracing.dk).',
+      },
+      {
+        num: '09.',
+        title: 'MOB-Notfalltaste (Mann über Bord)',
+        body: 'Tippe oben auf MOB (in den Einstellungen ein-/ausschaltbar), um sofort die GPS-Position zu sperren, die Rettungszeit zu starten und live Peilung (°), Distanz zum Punkt sowie UKW-taugliche Koordinaten anzuzeigen.',
       },
     ],
 

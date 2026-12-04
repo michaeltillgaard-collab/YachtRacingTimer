@@ -7,6 +7,7 @@ import {
   Clock,
   Compass,
   Flag,
+  LifeBuoy,
   Lock,
   Maximize2,
   Minimize2,
@@ -26,6 +27,7 @@ import type { DisplayTheme } from './components/SettingsModal';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
+import { formatMobElapsed, useMobTracker } from './hooks/useMobTracker';
 import { useRaceTracker } from './hooks/useRaceTracker';
 import { useStartLinePing } from './hooks/useStartLinePing';
 import { formatCompassLocalized, TRANSLATIONS, type Language } from './i18n/translations';
@@ -48,6 +50,9 @@ const AuthModal = lazy(() =>
 );
 const LicenseGate = lazy(() =>
   import('./components/LicenseGate').then((m) => ({ default: m.LicenseGate }))
+);
+const MobEmergencyModal = lazy(() =>
+  import('./components/MobEmergencyModal').then((m) => ({ default: m.MobEmergencyModal }))
 );
 const RaceLogView = lazy(() =>
   import('./components/RaceLogView').then((m) => ({ default: m.RaceLogView }))
@@ -95,6 +100,7 @@ const STORE = {
   raceTrack: 'racetimer.raceTrackEnabled',
   showSog: 'racetimer.showSog',
   showCog: 'racetimer.showCog',
+  mob: 'racetimer.mobEnabled',
   windUnit: 'racetimer.windUnit',
   theme: 'racetimer.theme',
   lang: 'racetimer.lang',
@@ -287,6 +293,10 @@ export default function App() {
     return loadStorage(STORE.raceTrack) === '1';
   });
 
+  const [mobEnabled, setMobEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.mob) !== '0';
+  });
+
   const [windUnit, setWindUnit] = useState<WindUnit>(() => {
     return loadStorage(STORE.windUnit) === 'kts' ? 'kts' : 'ms';
   });
@@ -377,6 +387,28 @@ export default function App() {
     target,
     countdownNowMs
   );
+  const mobTracker = useMobTracker();
+  const [mobMinimized, setMobMinimized] = useState(false);
+
+  const handleTriggerMob = useCallback(() => {
+    if (mobTracker.isActive) {
+      setMobMinimized(false);
+      return;
+    }
+    setMobMinimized(false);
+    mobTracker.triggerMob();
+    if (
+      vibrationEnabled &&
+      typeof navigator !== 'undefined' &&
+      typeof navigator.vibrate === 'function'
+    ) {
+      try {
+        navigator.vibrate([120, 60, 120]);
+      } catch {
+        // Ignore vibration restrictions
+      }
+    }
+  }, [mobTracker, vibrationEnabled]);
 
   const hourRef = useRef<HTMLInputElement>(null);
   const minuteRef = useRef<HTMLInputElement>(null);
@@ -1451,6 +1483,26 @@ export default function App() {
         )}
 
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          {(mobEnabled || mobTracker.isActive) && (
+            <button
+              type="button"
+              onClick={handleTriggerMob}
+              aria-label={t.mobBtnAria}
+              title={t.mobTitle}
+              className={`inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-extrabold tracking-wider uppercase transition ${
+                mobTracker.isActive
+                  ? isDay
+                    ? 'animate-pulse border-red-700 bg-red-600 text-white'
+                    : 'animate-pulse border-[#ff453a] bg-[#ff2a1f] text-black'
+                  : isDay
+                  ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100 active:bg-red-200'
+                  : 'border-[#ff2a1f]/60 bg-[#ff2a1f]/15 text-[#ff5a47] hover:bg-[#ff2a1f]/25 active:bg-[#ff2a1f]/35'
+              }`}
+            >
+              <LifeBuoy className="h-3.5 w-3.5 shrink-0" />
+              <span>{t.mobBtnLabel}</span>
+            </button>
+          )}
           <PWAInstallButton t={t} isDay={isDay} btnCls={iconBtnCls} />
 
           <button
@@ -1525,6 +1577,40 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {mobTracker.isActive && mobMinimized && (
+        <button
+          type="button"
+          onClick={() => setMobMinimized(false)}
+          className={`flex w-full shrink-0 items-center justify-between gap-2 border-b px-4 py-2 text-left text-xs font-bold transition ${
+            isDay
+              ? 'border-red-700 bg-red-600 text-white active:bg-red-700'
+              : 'border-red-800 bg-[#ff2a1f] text-black active:bg-[#ff453a]'
+          }`}
+        >
+          <span className="flex items-center gap-2 font-mono tabular-nums">
+            <LifeBuoy className="h-4 w-4 shrink-0" />
+            <span className="font-sans font-extrabold uppercase">{t.mobBtnLabel}</span>
+            <span>·</span>
+            <span>{formatMobElapsed(mobTracker.elapsedSec)}</span>
+            {mobTracker.telemetry && (
+              <>
+                <span>·</span>
+                <span>
+                  {mobTracker.telemetry.distanceM >= 1000
+                    ? `${(mobTracker.telemetry.distanceM / 1852).toFixed(2)} nm`
+                    : `${mobTracker.telemetry.distanceM} m`}
+                </span>
+                <span>·</span>
+                <span>{String(mobTracker.telemetry.bearingDeg).padStart(3, '0')}°</span>
+              </>
+            )}
+          </span>
+          <span className="shrink-0 text-[11px] underline underline-offset-2 opacity-90">
+            {t.mobBannerRestoreHint}
+          </span>
+        </button>
+      )}
 
       {/* Active Countdown Screen */}
       {target !== null ? (
@@ -2582,6 +2668,12 @@ export default function App() {
               setShowCogEnabled(next);
               saveStorage(STORE.showCog, next ? '1' : '0');
             }}
+            mobEnabled={mobEnabled}
+            onToggleMob={() => {
+              const next = !mobEnabled;
+              setMobEnabled(next);
+              saveStorage(STORE.mob, next ? '1' : '0');
+            }}
             windUnit={windUnit}
             onChangeWindUnit={(unit) => {
               setWindUnit(unit);
@@ -2640,6 +2732,26 @@ export default function App() {
       {termsOpen && (
         <Suspense fallback={null}>
           <TermsModal open onClose={() => setTermsOpen(false)} theme={theme} lang={lang} />
+        </Suspense>
+      )}
+
+      {mobTracker.isActive && !mobMinimized && (
+        <Suspense fallback={null}>
+          <MobEmergencyModal
+            open
+            elapsedSec={mobTracker.elapsedSec}
+            mobPoint={mobTracker.mobPoint}
+            telemetry={mobTracker.telemetry}
+            gpsError={mobTracker.gpsError}
+            onMinimize={() => setMobMinimized(true)}
+            onClearMob={() => {
+              mobTracker.clearMob();
+              setMobMinimized(false);
+            }}
+            isDay={isDay}
+            lang={lang}
+            t={t}
+          />
         </Suspense>
       )}
 
