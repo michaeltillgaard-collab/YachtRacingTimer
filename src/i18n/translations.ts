@@ -106,6 +106,9 @@ export interface Translations {
   hornDesc: string;
   testBtn: string;
   toggleHornAria: string;
+  voiceCountdownLabel: string;
+  voiceCountdownDesc: string;
+  toggleVoiceCountdownAria: string;
   flashAtStartLabel: string;
   flashAtStartDesc: string;
   toggleFlashAria: string;
@@ -580,6 +583,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     hornDesc: 'Audio signals at 4:00, 1:00, final 10s & start gun.',
     testBtn: 'Test',
     toggleHornAria: 'Toggle horn sound',
+    voiceCountdownLabel: 'Voice countdown (5–1)',
+    voiceCountdownDesc: 'Speak the final 5 seconds out loud in the selected language.',
+    toggleVoiceCountdownAria: 'Toggle voice countdown for final 5 seconds',
     flashAtStartLabel: 'Flash at start',
     flashAtStartDesc: 'Flash green START! for the 5-second start window.',
     toggleFlashAria: 'Toggle flash at start',
@@ -678,7 +684,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Sound, Vibration, Screen Lock & Wind',
-        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. You can turn Keep screen awake off above to save battery, and configure Sound signals, Vibration cues, Night/Day display, and live GPS wind (m/s or kts).',
+        body: 'Before the sequence, check the top status bar: tap Sound if it is amber (or press Test above) to unlock audio, and tap Screen to keep the display awake. You can turn Keep screen awake off above to save battery, and configure Sound signals, Voice countdown (5–1), Vibration cues, Night/Day display, and live GPS wind (m/s or kts).',
       },
       {
         num: '04.',
@@ -1236,6 +1242,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     hornDesc: 'Lydsignaler ved 4:00, 1:00, sidste 10 sek. & start.',
     testBtn: 'Test',
     toggleHornAria: 'Slå lydhorn til eller fra',
+    voiceCountdownLabel: 'Talt nedtælling (5–1)',
+    voiceCountdownDesc: 'Læs de sidste 5 sekunder højt på det valgte sprog.',
+    toggleVoiceCountdownAria: 'Slå talt nedtælling for de sidste 5 sekunder til eller fra',
     flashAtStartLabel: 'Blink ved start',
     flashAtStartDesc: 'Blink grønt START! i de første 5 sekunder efter start.',
     toggleFlashAria: 'Slå blink ved start til eller fra',
@@ -1334,7 +1343,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Lyd, Vibration, Skærmlås & Vind',
-        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Under Indstillinger kan du også slå Hold skærmen tændt fra for at spare strøm samt styre Lydhorn, Vibration, Nat/Dag-visning og lokal GPS-vind (m/s eller kn).',
+        body: 'Tjek statuslinjen øverst før start: Tryk på Lyd, hvis prikken er gul (eller brug Test herover), for at aktivere telefonens lyd, og tryk på Skærm for at holde displayet vågent. Under Indstillinger kan du også slå Hold skærmen tændt fra for at spare strøm samt styre Lydhorn, Talt nedtælling (5–1), Vibration, Nat/Dag-visning og lokal GPS-vind (m/s eller kn).',
       },
       {
         num: '04.',
@@ -1895,6 +1904,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     hornDesc: 'Tonsignale bei 4:00, 1:00, letzten 10s & Start.',
     testBtn: 'Test',
     toggleHornAria: 'Signalhorn umschalten',
+    voiceCountdownLabel: 'Sprach-Countdown (5–1)',
+    voiceCountdownDesc: 'Letzte 5 Sekunden in der gewählten Sprache laut ansagen.',
+    toggleVoiceCountdownAria: 'Sprach-Countdown für die letzten 5 Sekunden umschalten',
     flashAtStartLabel: 'Blinken beim Start',
     flashAtStartDesc: 'Grünes START!-Blinken für 5 Sekunden ab Startsignal.',
     toggleFlashAria: 'Blinken beim Start umschalten',
@@ -1993,7 +2005,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       {
         num: '03.',
         title: 'Ton, Vibration, Displaysperre & Wind',
-        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Oben kannst du zudem Display aktiv halten ausschalten, um Akku zu sparen, sowie Tonhorn, Vibration, Nacht-/Tagmodus und GPS-Lokalwind (m/s oder kts) einstellen.',
+        body: 'Prüfe vor dem Start die obere Statusleiste: Tippe auf Ton, wenn der Punkt gelb ist (oder nutze Test oben), um Audio freizuschalten, und auf Display, damit der Bildschirm aktiv bleibt. Oben kannst du zudem Display aktiv halten ausschalten, um Akku zu sparen, sowie Tonhorn, Sprach-Countdown (5–1), Vibration, Nacht-/Tagmodus und GPS-Lokalwind (m/s oder kts) einstellen.',
       },
       {
         num: '04.',

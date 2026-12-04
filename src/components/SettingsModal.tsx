@@ -25,6 +25,9 @@ interface SettingsModalProps {
   hornEnabled: boolean;
   onToggleHorn: () => void;
   onTestSound: () => void;
+  voiceCountdownEnabled: boolean;
+  onToggleVoiceCountdown: () => void;
+  onTestVoice: () => void;
   startFlashEnabled: boolean;
   onToggleStartFlash: () => void;
   vibrationEnabled: boolean;
@@ -69,6 +72,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   hornEnabled,
   onToggleHorn,
   onTestSound,
+  voiceCountdownEnabled,
+  onToggleVoiceCountdown,
+  onTestVoice,
   startFlashEnabled,
   onToggleStartFlash,
   vibrationEnabled,
@@ -400,6 +406,43 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span
                     className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
                       hornEnabled ? 'translate-x-5' : 'translate-x-0'
+                    }`}
+                  />
+                </button>
+              </div>
+            </div>
+
+            {/* Voice countdown 5-1 + Test voice */}
+            <div className="flex items-center justify-between gap-3 py-3.5">
+              <div className="min-w-0">
+                <div className="text-sm font-semibold">{t.voiceCountdownLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.voiceCountdownDesc}</div>
+              </div>
+              <div className="flex shrink-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={onTestVoice}
+                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                >
+                  {t.testBtn}
+                </button>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={voiceCountdownEnabled}
+                  aria-label={t.toggleVoiceCountdownAria}
+                  onClick={onToggleVoiceCountdown}
+                  className={`relative h-7 w-12 rounded-full transition-colors ${
+                    voiceCountdownEnabled
+                      ? 'bg-[#22c55e]'
+                      : isDay
+                      ? 'bg-slate-300'
+                      : 'bg-neutral-700'
+                  }`}
+                >
+                  <span
+                    className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
+                      voiceCountdownEnabled ? 'translate-x-5' : 'translate-x-0'
                     }`}
                   />
                 </button>

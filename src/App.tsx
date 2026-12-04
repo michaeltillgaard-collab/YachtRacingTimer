@@ -41,6 +41,13 @@ import {
   getInstantAccessStatus,
   type AccessStatus,
 } from './services/licensingLocal';
+import {
+  SPOKEN_COUNTDOWN_TEST_PHRASE,
+  SPOKEN_COUNTDOWN_WORDS,
+  speakCountdownWord,
+  stopSpeechCountdown,
+  unlockSpeechSynthesis,
+} from './services/speechCountdown';
 
 const AdminLicenseModal = lazy(() =>
   import('./components/AdminLicenseModal').then((m) => ({ default: m.AdminLicenseModal }))
@@ -93,6 +100,7 @@ const STORE = {
   mode: 'racetimer.mode',
   fleetMin: 'racetimer.fleetMin',
   horn: 'racetimer.horn',
+  voiceCountdown: 'racetimer.voiceCountdown',
   flash: 'racetimer.flash',
   vibration: 'racetimer.vibration',
   wakeLock: 'racetimer.wakeLock',
@@ -261,6 +269,10 @@ export default function App() {
     return loadStorage(STORE.horn) !== '0';
   });
 
+  const [voiceCountdownEnabled, setVoiceCountdownEnabled] = useState<boolean>(() => {
+    return loadStorage(STORE.voiceCountdown) === '1';
+  });
+
   const [startFlashEnabled, setStartFlashEnabled] = useState<boolean>(() => {
     return loadStorage(STORE.flash) !== '0';
   });
@@ -364,6 +376,7 @@ export default function App() {
   const [wakeLockActive, setWakeLockActive] = useState(false);
   const [wakeLockSupported] = useState(() => 'wakeLock' in navigator);
   const [soundReady, setSoundReady] = useState(false);
+  const [speechReady, setSpeechReady] = useState(false);
   const [fullscreenActive, setFullscreenActive] = useState(false);
   const [canFullscreen] = useState(
     () => typeof document !== 'undefined' && !!document.documentElement.requestFullscreen
@@ -418,6 +431,7 @@ export default function App() {
   const audioCtxRef = useRef<AudioContext | null>(null);
   const scheduledRef = useRef<Set<string>>(new Set());
   const vibratedRef = useRef<Set<string>>(new Set());
+  const spokenRef = useRef<Set<string>>(new Set());
   const activeNodesRef = useRef<OscillatorNode[]>([]);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -668,6 +682,9 @@ export default function App() {
   }, []);
 
   const ensureAudioReady = useCallback(() => {
+    if (unlockSpeechSynthesis()) {
+      setSpeechReady(true);
+    }
     try {
       if (!audioCtxRef.current) {
         const AC =
@@ -721,15 +738,18 @@ export default function App() {
     activeNodesRef.current = [];
     scheduledRef.current.clear();
     vibratedRef.current.clear();
+    spokenRef.current.clear();
+    stopSpeechCountdown();
   }, []);
 
   const scheduleAudio = useCallback(
     (now: number, currentTarget: number, mode: StartMode) => {
       const ctx = audioCtxRef.current;
       const canPlayAudio = hornEnabled && !!ctx && ctx.state === 'running';
+      const canSpeak = voiceCountdownEnabled;
       const canVibrate =
         vibrationEnabled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-      if (!canPlayAudio && !canVibrate) return;
+      if (!canPlayAudio && !canVibrate && !canSpeak) return;
 
       const latency = canPlayAudio
         ? (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0
@@ -777,6 +797,21 @@ export default function App() {
         }
 
         if (
+          canSpeak &&
+          cue.sec <= BEEP_LAST_SEC &&
+          (cue.sec >= 1 || (!hornEnabled && cue.sec === 0)) &&
+          dt >= -150 &&
+          dt <= 120 &&
+          !spokenRef.current.has(key)
+        ) {
+          spokenRef.current.add(key);
+          const word = SPOKEN_COUNTDOWN_WORDS[lang][cue.sec];
+          if (word) {
+            speakCountdownWord(word, lang);
+          }
+        }
+
+        if (
           canVibrate &&
           cue.vibrate &&
           dt >= -80 &&
@@ -792,7 +827,7 @@ export default function App() {
         }
       }
     },
-    [hornEnabled, playBeep, vibrationEnabled]
+    [hornEnabled, lang, playBeep, vibrationEnabled, voiceCountdownEnabled]
   );
 
   const releaseWakeLock = useCallback(async () => {
@@ -1254,6 +1289,13 @@ export default function App() {
       .catch(() => {});
   };
 
+  const handleTestVoice = () => {
+    if (unlockSpeechSynthesis()) {
+      setSpeechReady(true);
+    }
+    speakCountdownWord(SPOKEN_COUNTDOWN_TEST_PHRASE[lang], lang, true);
+  };
+
   const handleStopPointerDown = () => {
     setHoldingCancel(true);
     holdTimerRef.current = setTimeout(() => {
@@ -1289,6 +1331,8 @@ export default function App() {
   }
 
   const isFlashing = target !== null && timerPhase === 'go' && startFlashEnabled;
+  const anyAudioEnabled = hornEnabled || voiceCountdownEnabled;
+  const isAudioReady = (!hornEnabled || soundReady) && (!voiceCountdownEnabled || speechReady);
 
   // Theme tokens
   const bgPage = isFlashing
@@ -1460,23 +1504,23 @@ export default function App() {
               type="button"
               onClick={ensureAudioReady}
               className={`inline-flex min-h-[36px] min-w-0 items-center gap-1.5 bg-transparent px-1 py-1 text-left whitespace-nowrap font-inherit ${
-                !hornEnabled || soundReady ? mutedText : warnText
+                !anyAudioEnabled || isAudioReady ? mutedText : warnText
               }`}
             >
               <span
                 className={`h-[9px] w-[9px] shrink-0 rounded-full ${
-                  !hornEnabled
+                  !anyAudioEnabled
                     ? 'bg-neutral-500'
-                    : soundReady
+                    : isAudioReady
                     ? 'bg-[#18ff4d]'
                     : 'bg-[#ffb020]'
                 }`}
               />
               <span className="sm:hidden">
-                {!hornEnabled ? t.muted : soundReady ? t.soundReadyShort : t.soundTapShort}
+                {!anyAudioEnabled ? t.muted : isAudioReady ? t.soundReadyShort : t.soundTapShort}
               </span>
               <span className="hidden sm:inline">
-                {!hornEnabled ? t.muted : soundReady ? t.soundReady : t.soundTap}
+                {!anyAudioEnabled ? t.muted : isAudioReady ? t.soundReady : t.soundTap}
               </span>
             </button>
           </div>
@@ -1993,20 +2037,20 @@ export default function App() {
                   type="button"
                   onClick={ensureAudioReady}
                   className={`inline-flex min-h-[34px] items-center gap-1.5 bg-transparent px-1 py-1 whitespace-nowrap ${
-                    !hornEnabled || soundReady ? mutedText : warnText
+                    !anyAudioEnabled || isAudioReady ? mutedText : warnText
                   }`}
                 >
                   <span
                     className={`h-2 w-2 rounded-full ${
-                      !hornEnabled
+                      !anyAudioEnabled
                         ? 'bg-neutral-500'
-                        : soundReady
+                        : isAudioReady
                         ? 'bg-[#18ff4d]'
                         : 'bg-[#ffb020]'
                     }`}
                   />
                   <span>
-                    {!hornEnabled ? t.muted : soundReady ? t.soundReady : t.soundTapFront}
+                    {!anyAudioEnabled ? t.muted : isAudioReady ? t.soundReady : t.soundTapFront}
                   </span>
                 </button>
               </div>
@@ -2616,6 +2660,20 @@ export default function App() {
               if (!next) stopAllAudio();
             }}
             onTestSound={handleTestSound}
+            voiceCountdownEnabled={voiceCountdownEnabled}
+            onToggleVoiceCountdown={() => {
+              const next = !voiceCountdownEnabled;
+              setVoiceCountdownEnabled(next);
+              saveStorage(STORE.voiceCountdown, next ? '1' : '0');
+              if (next) {
+                if (unlockSpeechSynthesis()) {
+                  setSpeechReady(true);
+                }
+              } else {
+                stopSpeechCountdown();
+              }
+            }}
+            onTestVoice={handleTestVoice}
             startFlashEnabled={startFlashEnabled}
             onToggleStartFlash={() => {
               const next = !startFlashEnabled;
