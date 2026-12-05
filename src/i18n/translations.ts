@@ -427,8 +427,13 @@ export interface Translations {
   adminUserBadgeApproved: string;
   adminUserBadgeRequested: string;
   adminUserBadgeTrial: string;
+  adminUserBadgeAdmin: string;
   adminApproveUserBtn: string;
   adminRevokeUserBtn: string;
+  adminGrantAdminBtn: string;
+  adminGrantAdminConfirmBtn: string;
+  adminRevokeAdminBtn: string;
+  adminRevokeAdminConfirmBtn: string;
 
   // Auth & Account Modal
   authModalTitle: string;
@@ -1087,8 +1092,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminUserBadgeApproved: 'Approved',
     adminUserBadgeRequested: 'Requested',
     adminUserBadgeTrial: 'Trial',
+    adminUserBadgeAdmin: 'Admin',
     adminApproveUserBtn: 'Approve free access',
     adminRevokeUserBtn: 'Revoke',
+    adminGrantAdminBtn: 'Make admin',
+    adminGrantAdminConfirmBtn: 'Confirm admin',
+    adminRevokeAdminBtn: 'Remove admin',
+    adminRevokeAdminConfirmBtn: 'Confirm remove',
 
     authModalTitle: 'Account & Sync',
     authModalSubtitle: 'Sync Race Log & manage your free access',
@@ -1751,8 +1761,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminUserBadgeApproved: 'Godkendt',
     adminUserBadgeRequested: 'Anmodet',
     adminUserBadgeTrial: 'Prøve',
+    adminUserBadgeAdmin: 'Admin',
     adminApproveUserBtn: 'Godkend gratis adgang',
     adminRevokeUserBtn: 'Tilbagekald',
+    adminGrantAdminBtn: 'Gør til admin',
+    adminGrantAdminConfirmBtn: 'Bekræft admin',
+    adminRevokeAdminBtn: 'Fjern admin',
+    adminRevokeAdminConfirmBtn: 'Bekræft fjern',
 
     authModalTitle: 'Konto & Synkronisering',
     authModalSubtitle: 'Synkronisér Race Log & administrér gratis adgang',
@@ -2414,8 +2429,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     adminUserBadgeApproved: 'Freigegeben',
     adminUserBadgeRequested: 'Angefragt',
     adminUserBadgeTrial: 'Test',
+    adminUserBadgeAdmin: 'Admin',
     adminApproveUserBtn: 'Kostenlosen Zugang freigeben',
     adminRevokeUserBtn: 'Entziehen',
+    adminGrantAdminBtn: 'Zum Admin',
+    adminGrantAdminConfirmBtn: 'Admin bestätigen',
+    adminRevokeAdminBtn: 'Admin entziehen',
+    adminRevokeAdminConfirmBtn: 'Entziehen bestätigen',
 
     authModalTitle: 'Konto & Synchronisierung',
     authModalSubtitle: 'Regattalog synchronisieren & Zugang verwalten',

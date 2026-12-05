@@ -7,11 +7,13 @@ import {
   checkIsUserAdmin,
   fetchAdminDashboardData,
   saveLicensingPolicy,
+  setUserAdminRole,
   setUserLicenseApproval,
   signInAdminWithGoogle,
   signOutAdmin,
 } from '../services/adminLicensing';
 import {
+  ADMIN_PRIMARY_EMAIL,
   expireLocalTrialForTesting,
   resetLocalTrial,
   type AdminUserAccount,
@@ -42,6 +44,8 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
   const [actionError, setActionError] = useState('');
 
   const [users, setUsers] = useState<AdminUserAccount[]>([]);
+  const [adminUids, setAdminUids] = useState<Set<string>>(() => new Set());
+  const [confirmAdminUid, setConfirmAdminUid] = useState<string | null>(null);
   const [licensingEnabled, setLicensingEnabled] = useState(true);
   const [trialDays, setTrialDays] = useState(30);
   const [savingPolicy, setSavingPolicy] = useState(false);
@@ -69,6 +73,8 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
       setLicensingEnabled(data.policy.licensingEnabled);
       setTrialDays(data.policy.trialDays);
       setUsers(data.users);
+      setAdminUids(new Set(data.adminUids));
+      setConfirmAdminUid(null);
     } catch (err) {
       setActionError(formatAdminError(err));
     } finally {
@@ -100,6 +106,7 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
       setAuthError('');
       setActionError('');
       setSavedNotice(false);
+      setConfirmAdminUid(null);
       return;
     }
     if (user && isAdmin) {
@@ -133,6 +140,8 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
     await signOutAdmin();
     setIsAdmin(false);
     setUsers([]);
+    setAdminUids(new Set());
+    setConfirmAdminUid(null);
   };
 
   const handleToggleLicensing = async () => {
@@ -178,6 +187,30 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
         prev.map((u) => (u.uid === account.uid ? { ...u, licenseApproved: nextApproved } : u))
       );
       onLicensePolicyChanged();
+    } catch (err) {
+      setActionError(formatAdminError(err));
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleToggleUserAdmin = async (account: AdminUserAccount, currentlyAdmin: boolean) => {
+    if (confirmAdminUid !== account.uid) {
+      setConfirmAdminUid(account.uid);
+      return;
+    }
+    setBusyId(account.uid);
+    setActionError('');
+    const grant = !currentlyAdmin;
+    try {
+      await setUserAdminRole(account.uid, account.email, grant);
+      setAdminUids((prev) => {
+        const next = new Set(prev);
+        if (grant) next.add(account.uid);
+        else next.delete(account.uid);
+        return next;
+      });
+      setConfirmAdminUid(null);
     } catch (err) {
       setActionError(formatAdminError(err));
     } finally {
@@ -446,14 +479,19 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                       ? t.adminUserBadgeRequested
                       : t.adminUserBadgeTrial;
 
+                    const isPrimaryAdmin = u.email.trim().toLowerCase() === ADMIN_PRIMARY_EMAIL;
+                    const isUserAdmin = isPrimaryAdmin || adminUids.has(u.uid);
+                    const canToggleAdmin = !isPrimaryAdmin && user?.uid !== u.uid;
+                    const isConfirmingAdmin = confirmAdminUid === u.uid;
+
                     return (
                       <div
                         key={u.uid}
                         className={`flex flex-col gap-2 rounded-xl border p-3 ${dividerCls}`}
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between">
                           <div className="min-w-0">
-                            <div className="flex flex-wrap items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-1.5">
                               <span className="truncate text-sm font-bold">
                                 {u.displayName || u.email}
                               </span>
@@ -462,6 +500,17 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                               >
                                 {badgeText}
                               </span>
+                              {isUserAdmin && (
+                                <span
+                                  className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold uppercase ${
+                                    isDay
+                                      ? 'bg-sky-100 text-sky-800'
+                                      : 'bg-sky-500/20 text-sky-300'
+                                  }`}
+                                >
+                                  {t.adminUserBadgeAdmin}
+                                </span>
+                              )}
                             </div>
                             <div className={`mt-0.5 truncate text-xs ${subCls}`}>{u.email}</div>
                             {u.note && (
@@ -469,18 +518,47 @@ export const AdminLicenseModal: React.FC<AdminLicenseModalProps> = ({
                             )}
                           </div>
 
-                          <button
-                            type="button"
-                            disabled={busyId === u.uid}
-                            onClick={() => handleToggleUserApproval(u)}
-                            className={`min-h-[34px] shrink-0 rounded-lg px-3 text-xs font-bold transition disabled:opacity-60 ${
-                              u.licenseApproved
-                                ? `border ${btnMutedCls}`
-                                : 'bg-[#22c55e] text-black active:bg-[#16a34a]'
-                            }`}
-                          >
-                            {u.licenseApproved ? t.adminRevokeUserBtn : t.adminApproveUserBtn}
-                          </button>
+                          <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:justify-end">
+                            <button
+                              type="button"
+                              disabled={busyId === u.uid}
+                              onClick={() => handleToggleUserApproval(u)}
+                              className={`min-h-[34px] shrink-0 rounded-lg px-3 text-xs font-bold transition disabled:opacity-60 ${
+                                u.licenseApproved
+                                  ? `border ${btnMutedCls}`
+                                  : 'bg-[#22c55e] text-black active:bg-[#16a34a]'
+                              }`}
+                            >
+                              {u.licenseApproved ? t.adminRevokeUserBtn : t.adminApproveUserBtn}
+                            </button>
+
+                            {canToggleAdmin && (
+                              <button
+                                type="button"
+                                disabled={busyId === u.uid}
+                                onClick={() => void handleToggleUserAdmin(u, isUserAdmin)}
+                                className={`min-h-[34px] shrink-0 rounded-lg border px-2.5 text-xs font-semibold transition disabled:opacity-60 ${
+                                  isConfirmingAdmin
+                                    ? isUserAdmin
+                                      ? 'border-[#ff5a47] bg-[#ff5a47] text-black'
+                                      : 'border-sky-500 bg-sky-500 text-black'
+                                    : isUserAdmin
+                                    ? isDay
+                                      ? 'border-sky-300 bg-sky-50 text-sky-800'
+                                      : 'border-sky-500/40 bg-sky-500/10 text-sky-300'
+                                    : btnMutedCls
+                                }`}
+                              >
+                                {isConfirmingAdmin
+                                  ? isUserAdmin
+                                    ? t.adminRevokeAdminConfirmBtn
+                                    : t.adminGrantAdminConfirmBtn
+                                  : isUserAdmin
+                                  ? t.adminRevokeAdminBtn
+                                  : t.adminGrantAdminBtn}
+                              </button>
+                            )}
+                          </div>
                         </div>
                       </div>
                     );
