@@ -15,6 +15,7 @@ import type { Language, Translations } from '../i18n/translations';
 import type { AccessStatus } from '../services/licensingLocal';
 
 export type DisplayTheme = 'night' | 'day';
+export type FinalCountdownAudio = 'beep' | 'voice' | 'off';
 
 interface SettingsModalProps {
   open: boolean;
@@ -25,9 +26,9 @@ interface SettingsModalProps {
   hornEnabled: boolean;
   onToggleHorn: () => void;
   onTestSound: () => void;
-  voiceCountdownEnabled: boolean;
-  onToggleVoiceCountdown: () => void;
-  onTestVoice: () => void;
+  finalCountdownAudio: FinalCountdownAudio;
+  onChangeFinalCountdownAudio: (mode: FinalCountdownAudio) => void;
+  onTestFinalCountdown: () => void;
   startFlashEnabled: boolean;
   onToggleStartFlash: () => void;
   vibrationEnabled: boolean;
@@ -72,9 +73,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   hornEnabled,
   onToggleHorn,
   onTestSound,
-  voiceCountdownEnabled,
-  onToggleVoiceCountdown,
-  onTestVoice,
+  finalCountdownAudio,
+  onChangeFinalCountdownAudio,
+  onTestFinalCountdown,
   startFlashEnabled,
   onToggleStartFlash,
   vibrationEnabled,
@@ -412,40 +413,44 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             </div>
 
-            {/* Voice countdown 5-1 + Test voice */}
-            <div className="flex items-center justify-between gap-3 py-3.5">
+            {/* Final 5s countdown: Beep / Voice / Off */}
+            <div className="flex flex-col gap-2.5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
               <div className="min-w-0">
-                <div className="text-sm font-semibold">{t.voiceCountdownLabel}</div>
-                <div className={`text-xs ${subCls}`}>{t.voiceCountdownDesc}</div>
+                <div className="text-sm font-semibold">{t.finalCountdownAudioLabel}</div>
+                <div className={`text-xs ${subCls}`}>{t.finalCountdownAudioDesc}</div>
               </div>
-              <div className="flex shrink-0 items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={onTestVoice}
-                  className={`rounded-xl border px-3 py-1.5 text-xs font-semibold ${btnMutedCls}`}
-                >
-                  {t.testBtn}
-                </button>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={voiceCountdownEnabled}
-                  aria-label={t.toggleVoiceCountdownAria}
-                  onClick={onToggleVoiceCountdown}
-                  className={`relative h-7 w-12 rounded-full transition-colors ${
-                    voiceCountdownEnabled
-                      ? 'bg-[#22c55e]'
-                      : isDay
-                      ? 'bg-slate-300'
-                      : 'bg-neutral-700'
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 left-0.5 h-6 w-6 rounded-full bg-white shadow transition-transform ${
-                      voiceCountdownEnabled ? 'translate-x-5' : 'translate-x-0'
-                    }`}
-                  />
-                </button>
+              <div className="flex shrink-0 items-center justify-end gap-2">
+                {finalCountdownAudio !== 'off' && (
+                  <button
+                    type="button"
+                    onClick={onTestFinalCountdown}
+                    className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold ${btnMutedCls}`}
+                  >
+                    {t.testBtn}
+                  </button>
+                )}
+                <div className={`inline-flex shrink-0 rounded-xl border p-0.5 ${segWrapCls}`}>
+                  {(['beep', 'voice', 'off'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => onChangeFinalCountdownAudio(mode)}
+                      className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
+                        finalCountdownAudio === mode
+                          ? 'bg-[#22c55e] text-black'
+                          : isDay
+                          ? 'text-slate-600'
+                          : 'text-neutral-300'
+                      }`}
+                    >
+                      {mode === 'beep'
+                        ? t.finalCountdownBeepOpt
+                        : mode === 'voice'
+                        ? t.finalCountdownVoiceOpt
+                        : t.finalCountdownOffOpt}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 

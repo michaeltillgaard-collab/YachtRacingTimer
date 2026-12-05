@@ -23,7 +23,7 @@ import heroImg from './assets/images/yacht_racing_hero_1795955051910.jpg';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import type { RaceLogDraft, RaceLogEntry, RaceSyncStatus } from './components/RaceLogView';
-import type { DisplayTheme } from './components/SettingsModal';
+import type { DisplayTheme, FinalCountdownAudio } from './components/SettingsModal';
 import { StartLinePingBar } from './components/StartLinePingBar';
 import { WindBadge } from './components/WindBadge';
 import { formatWindSpeed, useLocalWind, type WindUnit } from './hooks/useLocalWind';
@@ -100,6 +100,7 @@ const STORE = {
   mode: 'racetimer.mode',
   fleetMin: 'racetimer.fleetMin',
   horn: 'racetimer.horn',
+  finalCountdownAudio: 'racetimer.finalCountdownAudio',
   voiceCountdown: 'racetimer.voiceCountdown',
   flash: 'racetimer.flash',
   vibration: 'racetimer.vibration',
@@ -269,8 +270,10 @@ export default function App() {
     return loadStorage(STORE.horn) !== '0';
   });
 
-  const [voiceCountdownEnabled, setVoiceCountdownEnabled] = useState<boolean>(() => {
-    return loadStorage(STORE.voiceCountdown) === '1';
+  const [finalCountdownAudio, setFinalCountdownAudio] = useState<FinalCountdownAudio>(() => {
+    const saved = loadStorage(STORE.finalCountdownAudio);
+    if (saved === 'beep' || saved === 'voice' || saved === 'off') return saved;
+    return loadStorage(STORE.voiceCountdown) === '1' ? 'voice' : 'beep';
   });
 
   const [startFlashEnabled, setStartFlashEnabled] = useState<boolean>(() => {
@@ -745,15 +748,18 @@ export default function App() {
   const scheduleAudio = useCallback(
     (now: number, currentTarget: number, mode: StartMode) => {
       const ctx = audioCtxRef.current;
-      const canPlayAudio = hornEnabled && !!ctx && ctx.state === 'running';
-      const canSpeak = voiceCountdownEnabled;
+      const canPlayHornCues = hornEnabled && !!ctx && ctx.state === 'running';
+      const canPlayBeepCountdown =
+        finalCountdownAudio === 'beep' && !!ctx && ctx.state === 'running';
+      const canSpeakCountdown = finalCountdownAudio === 'voice';
       const canVibrate =
         vibrationEnabled && typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-      if (!canPlayAudio && !canVibrate && !canSpeak) return;
+      if (!canPlayHornCues && !canPlayBeepCountdown && !canVibrate && !canSpeakCountdown) return;
 
-      const latency = canPlayAudio
-        ? (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0
-        : 0;
+      const latency =
+        (canPlayHornCues || canPlayBeepCountdown) && ctx
+          ? (ctx as AudioContext & { outputLatency?: number }).outputLatency || ctx.baseLatency || 0
+          : 0;
 
       const cues: Array<{
         sec: number;
@@ -789,15 +795,17 @@ export default function App() {
       for (const cue of cues) {
         const key = `${currentTarget}:${cue.sec}`;
         const dt = currentTarget - cue.sec * 1000 - now;
+        const isFinalFiveCue = cue.sec >= 1 && cue.sec <= BEEP_LAST_SEC;
+        const shouldPlayBeep = isFinalFiveCue ? canPlayBeepCountdown : canPlayHornCues;
 
-        if (canPlayAudio && ctx && dt >= -80 && dt <= 400 && !scheduledRef.current.has(key)) {
+        if (shouldPlayBeep && ctx && dt >= -80 && dt <= 400 && !scheduledRef.current.has(key)) {
           scheduledRef.current.add(key);
           const at = Math.max(ctx.currentTime, ctx.currentTime + dt / 1000 - latency);
           playBeep(at, cue.duration, cue.freq, cue.vol);
         }
 
         if (
-          canSpeak &&
+          canSpeakCountdown &&
           cue.sec <= BEEP_LAST_SEC &&
           (cue.sec >= 1 || (!hornEnabled && cue.sec === 0)) &&
           dt >= -150 &&
@@ -827,7 +835,7 @@ export default function App() {
         }
       }
     },
-    [hornEnabled, lang, playBeep, vibrationEnabled, voiceCountdownEnabled]
+    [finalCountdownAudio, hornEnabled, lang, playBeep, vibrationEnabled]
   );
 
   const releaseWakeLock = useCallback(async () => {
@@ -1289,11 +1297,24 @@ export default function App() {
       .catch(() => {});
   };
 
-  const handleTestVoice = () => {
-    if (unlockSpeechSynthesis()) {
-      setSpeechReady(true);
+  const handleTestFinalCountdown = () => {
+    if (finalCountdownAudio === 'voice') {
+      if (unlockSpeechSynthesis()) {
+        setSpeechReady(true);
+      }
+      speakCountdownWord(SPOKEN_COUNTDOWN_TEST_PHRASE[lang], lang, true);
+      return;
     }
-    speakCountdownWord(SPOKEN_COUNTDOWN_TEST_PHRASE[lang], lang, true);
+    if (finalCountdownAudio === 'beep') {
+      const ctx = ensureAudioReady();
+      if (!ctx) return;
+      (ctx.state === 'running' ? Promise.resolve() : ctx.resume())
+        .then(() => {
+          playBeep(ctx.currentTime + 0.05, 0.12, 1000, 0.5);
+          playBeep(ctx.currentTime + 0.55, 0.12, 1000, 0.5);
+        })
+        .catch(() => {});
+    }
   };
 
   const handleStopPointerDown = () => {
@@ -1331,8 +1352,10 @@ export default function App() {
   }
 
   const isFlashing = target !== null && timerPhase === 'go' && startFlashEnabled;
-  const anyAudioEnabled = hornEnabled || voiceCountdownEnabled;
-  const isAudioReady = (!hornEnabled || soundReady) && (!voiceCountdownEnabled || speechReady);
+  const needsBeepAudio = hornEnabled || finalCountdownAudio === 'beep';
+  const needsSpeechAudio = finalCountdownAudio === 'voice';
+  const anyAudioEnabled = needsBeepAudio || needsSpeechAudio;
+  const isAudioReady = (!needsBeepAudio || soundReady) && (!needsSpeechAudio || speechReady);
 
   // Theme tokens
   const bgPage = isFlashing
@@ -2660,20 +2683,22 @@ export default function App() {
               if (!next) stopAllAudio();
             }}
             onTestSound={handleTestSound}
-            voiceCountdownEnabled={voiceCountdownEnabled}
-            onToggleVoiceCountdown={() => {
-              const next = !voiceCountdownEnabled;
-              setVoiceCountdownEnabled(next);
-              saveStorage(STORE.voiceCountdown, next ? '1' : '0');
-              if (next) {
+            finalCountdownAudio={finalCountdownAudio}
+            onChangeFinalCountdownAudio={(mode) => {
+              setFinalCountdownAudio(mode);
+              saveStorage(STORE.finalCountdownAudio, mode);
+              if (mode === 'voice') {
                 if (unlockSpeechSynthesis()) {
                   setSpeechReady(true);
                 }
               } else {
                 stopSpeechCountdown();
+                if (mode === 'beep') {
+                  ensureAudioReady();
+                }
               }
             }}
-            onTestVoice={handleTestVoice}
+            onTestFinalCountdown={handleTestFinalCountdown}
             startFlashEnabled={startFlashEnabled}
             onToggleStartFlash={() => {
               const next = !startFlashEnabled;
