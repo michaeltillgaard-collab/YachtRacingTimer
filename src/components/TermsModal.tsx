@@ -1,5 +1,5 @@
 import React from 'react';
-import { Mail, Scale, X } from 'lucide-react';
+import { Globe, Mail, Scale, X } from 'lucide-react';
 import { LEGAL_CONTENT } from '../i18n/legalContent';
 import type { Language } from '../i18n/translations';
 import type { DisplayTheme } from './SettingsModal';
@@ -93,13 +93,25 @@ export const TermsModal: React.FC<TermsModalProps> = ({ open, onClose, theme, la
 
                   {section.showContactLink && (
                     <div
-                      className={`mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border px-3 py-2 ${
+                      className={`mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 rounded-lg border px-3 py-2 ${
                         isDay
                           ? 'border-slate-200 bg-white text-slate-800'
                           : 'border-neutral-800 bg-[#0b0f10] text-neutral-200'
                       }`}
                     >
                       <span className="font-semibold">Yachtracing.dk</span>
+                      <span aria-hidden="true">·</span>
+                      <a
+                        href="https://www.yachtracing.dk"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex items-center gap-1 font-semibold underline underline-offset-2 ${
+                          isDay ? 'text-[#dc2626]' : 'text-[#ff5a47]'
+                        }`}
+                      >
+                        <Globe className="h-3.5 w-3.5 shrink-0" />
+                        www.yachtracing.dk
+                      </a>
                       <span aria-hidden="true">·</span>
                       <a
                         href="mailto:support@yachtracing.dk?subject=YachtRacing%20Timer"

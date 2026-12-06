@@ -104,7 +104,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Kontakt & Sprogversioner',
         paragraphs: [
-          'Har du spørgsmål til disse vilkår, dine lokale data eller ønsker du gratis adgang, kan du kontakte udbyderen direkte. Ved eventuel fortolkningstvivl mellem den danske, engelske og tyske udgave af disse vilkår har den danske udgave forrang.',
+          'Har du spørgsmål til disse vilkår, dine lokale data eller ønsker du gratis adgang, kan du kontakte udbyderen direkte eller finde yderligere oplysninger på www.yachtracing.dk. Ved eventuel fortolkningstvivl mellem den danske, engelske og tyske udgave af disse vilkår har den danske udgave forrang.',
         ],
         showContactLink: true,
       },
@@ -200,7 +200,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Contact & Language Precedence',
         paragraphs: [
-          'For questions about these terms, your local data, or to request free access, please contact the publisher directly. In the event of any discrepancy between the Danish, English, and German versions, the Danish version prevails.',
+          'For questions about these terms, your local data, or to request free access, please contact the publisher directly or visit www.yachtracing.dk for further information. In the event of any discrepancy between the Danish, English, and German versions, the Danish version prevails.',
         ],
         showContactLink: true,
       },
@@ -296,7 +296,7 @@ export const LEGAL_CONTENT: Record<Language, LegalDocument> = {
         num: '10.',
         title: 'Kontakt & Sprachfassung',
         paragraphs: [
-          'Bei Fragen zu diesen Bedingungen, deinen lokalen Daten oder für einen kostenlosen Zugang wende dich direkt an den Anbieter. Bei Auslegungsunterschieden zwischen der dänischen, englischen und deutschen Fassung ist die dänische Fassung maßgeblich.',
+          'Bei Fragen zu diesen Bedingungen, deinen lokalen Daten oder für einen kostenlosen Zugang wende dich direkt an den Anbieter oder besuche www.yachtracing.dk für weitere Informationen. Bei Auslegungsunterschieden zwischen der dänischen, englischen und deutschen Fassung ist die dänische Fassung maßgeblich.',
         ],
         showContactLink: true,
       },
