@@ -1,0 +1,17 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls",
+      "delegate_permission/common.get_login_creds"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dk.yachtracing.timer",
+      "sha256_cert_fingerprints": [
+        "0A:C0:C5:DE:65:D5:7A:F7:87:7A:4F:24:5E:A7:22:28:31:85:58:5D:72:0F:59:CA:C5:0E:0A:2E:20:0F:57:62",
+        "07:A2:1E:3D:FD:15:2B:B4:3A:2D:69:C1:0D:01:B4:F6:FF:A5:48:B5:41:5B:AE:E5:C4:46:C3:42:A6:5F:0E:FD",
+        "60:01:B9:07:ED:27:4B:FD:BA:EA:E3:A1:65:34:4A:EF:C0:76:67:FC:9F:A5:EC:0F:5E:9B:01:38:08:BA:BA:DC"
+      ]
+    }
+  }
+]
